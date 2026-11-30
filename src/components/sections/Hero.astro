@@ -33,7 +33,7 @@ const t = useTranslations(lang);
         <div class="hero-crumbs">
             <slot name="crumbs" />
         </div>
-        <div class="hero-content">
+        <div class:list={["hero-content", { "with-preview": Astro.slots.has("preview") }]}>
             <div class={`hero-text ${variant === 'services' ? 'services-text' : ''}`}>
                 <div class="retro-hero-hud" aria-label="Retro HUD Status">
                     <button type="button" class="retro-hero-chip play-arcade-btn" data-open-arcade title={t("retro_arcade_play_btn")}>
@@ -82,6 +82,7 @@ const t = useTranslations(lang);
                     </a>
                 </div>
             </div>
+            <slot name="preview" />
         </div>
     </div>
 </section>
@@ -274,6 +275,11 @@ const t = useTranslations(lang);
             padding-bottom: 60px;
         }
     }
+    .hero-section:has(.with-preview) { min-height:auto; padding-block:clamp(7rem,12vw,11rem) clamp(2rem,5vw,5rem); }
+    .hero-content.with-preview { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); align-items:center; gap:clamp(2rem,5vw,5rem); max-width:none; text-align:start; }
+    .with-preview .hero-text h1 { font-size:clamp(2rem,4vw,3.8rem); text-wrap:balance; overflow-wrap:anywhere; }
+    .with-preview .cta-group { justify-content:flex-start; }
+    @media(max-width:800px) { .hero-content.with-preview { grid-template-columns:minmax(0,1fr); } }
 </style>
 
 <!-- Фоновые частицы: инициализация на idle -->

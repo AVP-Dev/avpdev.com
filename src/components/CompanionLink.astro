@@ -1,0 +1,13 @@
+---
+interface Props { kind: "blog" | "project"; id: string; }
+const { kind, id } = Astro.props;
+const [lang, slug] = id.split("/");
+const pairs = [
+  {project:"project-nyx-vox", blog:"nyx-vox-ai-voice-interface", name:"NYX Vox", ru:"Как я заменил клавиатуру голосом", en:"Replacing the keyboard with voice input"},
+  {project:"project-pair-mailbox", blog:"pair-programming-two-ai-agents", name:"Pair Mailbox", ru:"Как два агента работают над одним проектом", en:"How two agents work on one project"},
+];
+const pair = pairs.find(item => item[kind] === slug);
+const target = kind === "blog" ? "project" : "blog";
+---
+{pair && <aside><a href={`/${lang}/${target}/${pair[target]}/`}>{kind === "blog" ? (lang === "ru" ? "Проект" : "Project") + " · " + pair.name : (lang === "ru" ? pair.ru : pair.en)} →</a></aside>}
+<style>aside { margin-block:2rem; border-inline-start:2px solid var(--accent-color-start); padding-inline-start:1rem; }</style>

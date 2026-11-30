@@ -1,0 +1,31 @@
+---
+import { getEntry } from "astro:content";
+import { Image } from "astro:assets";
+import { getLangFromUrl } from "../../i18n/utils";
+const lang = getLangFromUrl(Astro.url);
+const ru = lang === "ru";
+const selection = [
+  {slug:"project-pravia", name:"Pravia", summary:ru ? "Поиск ответов во внутренних документах компании." : "Answers grounded in a company’s internal documents."},
+  {slug:"project-pair-mailbox", name:"Pair Mailbox", summary:ru ? "Обмен задачами и правками между двумя агентами разработки." : "Task and patch exchange between two coding agents."},
+  {slug:"project-nyx-vox", name:"NYX Vox", summary:ru ? "Голосовой ввод с локальным распознаванием речи." : "Voice input with local speech recognition."},
+];
+const projects = await Promise.all(selection.map(async item => {
+  const entry = await getEntry("projects", `${lang}/${item.slug}`);
+  if (!entry) throw new Error(`Missing selected project: ${lang}/${item.slug}`);
+  return {...item, image:entry.data.heroImage};
+}));
+---
+<section id="portfolio"><div class="container">
+  <h2 class="section-title">{ru ? "Избранные проекты" : "Selected projects"}</h2>
+  <div class="work-grid">{projects.map(project => <a class="portfolio-card" href={`/${lang}/project/${project.slug}/`}>
+    <Image src={project.image} alt="" widths={[360,720]} sizes="(max-width:700px) 95vw, 32vw" loading="lazy" />
+    <div><h3>{project.name}</h3><p>{project.summary}</p></div>
+  </a>)}</div>
+  <a class="cta-button secondary" href={`/${lang}/project/`}>{ru ? "Все проекты" : "All projects"} →</a>
+</div></section>
+<style>
+  .work-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:1.5rem; margin-bottom:2rem; }
+  .work-grid a { color:inherit; text-decoration:none; }
+  img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; height:auto; }
+  .work-grid a div { padding:1.25rem; } h3 { margin-bottom:.5rem; }
+</style>

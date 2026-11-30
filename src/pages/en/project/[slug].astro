@@ -1,4 +1,5 @@
 ---
+import CompanionLink from "../../../components/CompanionLink.astro";
 // src/pages/en/project/[slug].astro
 import { getCollection, render } from "astro:content";
 import { Image } from "astro:assets";
@@ -155,6 +156,7 @@ const projectSchema = {
         }
 
         <Content />
+        <CompanionLink kind="project" id={project.id} />
 
         <h2 set:html={t(content.keyFeatures.titleKey as TranslationKey)} />
         {

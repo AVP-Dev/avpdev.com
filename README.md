@@ -1,6 +1,6 @@
 # AVP-Dev Portfolio Core
 
-[🇷🇺 Russian Version](./README.ru.md) | [⚙️ Technical Specs](./docs/TECHNICAL.md)
+[🇷🇺 Russian Version](./README.ru.md) | [Site product decisions](./docs/site-decisions.md) | [⚙️ Technical Specs](./docs/TECHNICAL.md)
 
 ---
 

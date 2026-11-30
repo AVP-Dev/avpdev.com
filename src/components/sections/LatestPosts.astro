@@ -2,7 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import { getLangFromUrl, useTranslations } from "../../i18n/utils";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import BlogCard from "../BlogCard.astro";
+
 
 interface Props {
     posts: CollectionEntry<"blog">[];
@@ -17,10 +17,13 @@ const t = useTranslations(lang);
     <div class="container">
         <div class="latest-posts-header fade-in">
             <h2 class="section-title" set:html={t('blog_latest_section_h2')}></h2>
-            <p class="latest-posts-subtitle">{t('blog_latest_section_subtitle')}</p>
         </div>
         <div class="latest-posts-grid">
-            {posts.map(post => <BlogCard post={post} />)}
+            {posts.map(post => <article>
+              <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toLocaleDateString(lang, {day:"numeric", month:"short", year:"numeric", timeZone:"UTC"})}</time>
+              <div><h3><a href={`/${lang}/blog/${post.id.split("/").pop()}/`}>{post.data.title}</a></h3>
+              <p>{post.data.description}</p></div>
+            </article>)}
         </div>
         <div class="latest-posts-footer fade-in">
             <a href={getRelativeLocaleUrl(lang, 'blog')} class="latest-posts-view-all">
@@ -46,7 +49,7 @@ const t = useTranslations(lang);
     }
     .latest-posts-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        grid-template-columns: 1fr;
         gap: 2rem;
         max-width: 1200px;
         margin: 0 auto;
@@ -78,4 +81,7 @@ const t = useTranslations(lang);
             grid-template-columns: 1fr;
         }
     }
+  article { display:grid; grid-template-columns:9rem minmax(0,1fr); gap:1rem; padding-top:1.25rem; border-top:1px solid var(--border-color); }
+  time { font-family:var(--font-mono); font-size:.85rem; } h3 a { color:inherit; } article p { margin-top:.4rem; max-width:75ch; }
+  @media(max-width:600px) { article { grid-template-columns:1fr; gap:.35rem; } }
 </style>

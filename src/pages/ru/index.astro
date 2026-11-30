@@ -5,7 +5,8 @@ export const prerender = true;
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Hero from "../../components/sections/Hero.astro";
-import Portfolio from "../../components/sections/Portfolio.astro";
+import SelectedWork from "../../components/sections/SelectedWork.astro";
+import ProjectPreview from "../../components/sections/ProjectPreview.astro";
 import LatestPosts from "../../components/sections/LatestPosts.astro";
 import Contact from "../../components/sections/Contact.astro";
 import SuccessModal from "../../components/modals/SuccessModal.astro";
@@ -58,8 +59,8 @@ const schema = {
 ---
 
 <BaseLayout title={pageTitleKey} description={pageDescKey} schema={schema}>
-  <Hero />
-  <Portfolio limit={6} />
+  <Hero><ProjectPreview slot="preview" /></Hero>
+  <SelectedWork />
   <LatestPosts posts={latestPosts} />
   <Contact />
 
