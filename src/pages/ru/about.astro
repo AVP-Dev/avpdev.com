@@ -3,8 +3,6 @@ export const prerender = true;
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import About from "../../components/sections/About.astro";
-import HowWeWork from "../../components/sections/HowWeWork.astro";
-import Process from "../../components/sections/Process.astro";
 import Contact from "../../components/sections/Contact.astro";
 
 const seoTitle = "Обо мне — Алексей Пацкевич | AVPdev";
@@ -21,7 +19,5 @@ const schema = {
 
 <BaseLayout title={seoTitle} description={seoDescription} isTranslationKey={false} schema={schema}>
   <About />
-  <HowWeWork />
-  <Process />
   <Contact />
 </BaseLayout>

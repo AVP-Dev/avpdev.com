@@ -73,11 +73,11 @@ const t = useTranslations(lang);
                 )}
                 
                 <div class="cta-group">
-                    <a href={variant === "home" ? `/${lang}/project/` : `/${lang}/#contact`} class="cta-button">
-                        {variant === "home" ? (lang === "ru" ? "Смотреть проекты" : "View projects") : t("hero_cta")}
+                    <a href={`/${lang}/#contact`} class="cta-button">
+                        {variant === "home" ? (lang === "ru" ? "Обсудить задачу" : "Discuss a project") : t("hero_cta")}
                     </a>
-                    <a href={variant === "home" ? `/${lang}/#contact` : "https://t.me/AVP_Dev"} class="cta-button secondary">
-                        {variant === "home" ? (lang === "ru" ? "Связаться" : "Get in touch") : t("hero_cta_secondary")}
+                    <a href={variant === "home" ? `/${lang}/project/` : "https://t.me/AVP_Dev"} class="cta-button secondary">
+                        {variant === "home" ? (lang === "ru" ? "Посмотреть проекты" : "View projects") : t("hero_cta_secondary")}
                         {variant !== "home" && <i class="fa-brands fa-telegram" style="margin-left: 0.5rem;"></i>}
                     </a>
                 </div>

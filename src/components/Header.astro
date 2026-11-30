@@ -36,9 +36,10 @@ const homePath = `/${lang}/`;
         </a>
         <ul class="nav-links">
             <li><a href={getRelativeLocaleUrl(lang, 'project')}>{t("nav_portfolio")}</a></li>
+            <li><a href={lang === "ru" ? "/ru/uslugi/" : "/en/services/"}>{t("nav_services")}</a></li>
             <li><a href={`/${lang}/blog/`}>{t("nav_blog")}</a></li>
             <li><a href={getRelativeLocaleUrl(lang, 'about')}>{t("nav_about")}</a></li>
-            <li><a href={`${homePath}#contact`}>{lang === "ru" ? "Сотрудничество" : "Collaborate"}</a></li>
+            <li><a href={`/${lang}/contacts/`}>{lang === "ru" ? "Контакты" : "Contact"}</a></li>
         </ul>
         <div class="controls">
             <div class="retro-hud-badge" aria-hidden="true">
@@ -96,9 +97,10 @@ const homePath = `/${lang}/`;
 <div id="mobile-nav" class="mobile-nav">
     <ul class="mobile-menu-list">
             <li><a href={getRelativeLocaleUrl(lang, 'project')}>{t("nav_portfolio")}</a></li>
+            <li><a href={lang === "ru" ? "/ru/uslugi/" : "/en/services/"}>{t("nav_services")}</a></li>
             <li><a href={`/${lang}/blog/`}>{t("nav_blog")}</a></li>
             <li><a href={getRelativeLocaleUrl(lang, 'about')}>{t("nav_about")}</a></li>
-            <li><a href={`${homePath}#contact`}>{lang === "ru" ? "Сотрудничество" : "Collaborate"}</a></li>
+            <li><a href={`/${lang}/contacts/`}>{lang === "ru" ? "Контакты" : "Contact"}</a></li>
         </ul>
     <div class="mobile-controls">
         <div class="mobile-mode-row">
