@@ -62,9 +62,8 @@ const schema = {
 <BaseLayout title={pageTitleKey} description={pageDescKey} schema={schema}>
   <Hero><ProjectPreview slot="preview" /></Hero>
   <SelectedWork />
-  <PracticeShelf topic="tools" />
   <LatestPosts posts={latestPosts} />
-  <PracticeShelf topic="engineering" />
+  <PracticeShelf />
   <Contact />
 
   <SuccessModal />
