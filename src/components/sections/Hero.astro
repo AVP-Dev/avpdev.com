@@ -279,7 +279,19 @@ const t = useTranslations(lang);
     .hero-content.with-preview { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); align-items:center; gap:clamp(2rem,5vw,5rem); max-width:none; text-align:start; }
     .with-preview .hero-text h1 { font-size:clamp(2rem,4vw,3.8rem); text-wrap:balance; overflow-wrap:anywhere; }
     .with-preview .cta-group { justify-content:flex-start; }
-    @media(max-width:800px) { .hero-content.with-preview { grid-template-columns:minmax(0,1fr); } }
+    @media(max-width:800px) {
+        .hero-content.with-preview { grid-template-columns:minmax(0,1fr); text-align:center; gap:1.75rem; }
+        .with-preview .hero-text { width:100%; min-width:0; margin-inline:auto; }
+        .with-preview .hero-text h1 { font-size:clamp(1.7rem,6.6vw,2.7rem); margin:0 auto .8rem; }
+        .with-preview .hero-text p { max-width:38ch; font-size:1rem; line-height:1.5; margin:0 auto 1.25rem; }
+        .with-preview .cta-group { justify-content:center; gap:.65rem; }
+        .with-preview .cta-button { padding:.75rem 1rem; }
+        :global(html.retro-mode) #hero.home:has(.with-preview) { padding-top:8.5rem !important; }
+        :global(html.retro-mode) .with-preview .retro-hero-hud { justify-content:center; margin:.25rem auto 1rem !important; }
+    }
+    @media(max-width:460px) {
+        .with-preview .cta-group { display:grid; grid-template-columns:minmax(0,19rem); }
+    }
 </style>
 
 <!-- Фоновые частицы: инициализация на idle -->

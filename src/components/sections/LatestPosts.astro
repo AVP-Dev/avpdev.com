@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
 import { getLangFromUrl, useTranslations } from "../../i18n/utils";
 import { getRelativeLocaleUrl } from "astro:i18n";
 
@@ -23,6 +24,7 @@ const t = useTranslations(lang);
               <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toLocaleDateString(lang, {day:"numeric", month:"short", year:"numeric", timeZone:"UTC"})}</time>
               <div><h3><a href={`/${lang}/blog/${post.id.split("/").pop()}/`}>{post.data.title}</a></h3>
               <p>{post.data.description}</p></div>
+              {post.data.heroImage && <Image class="thumbnail" src={post.data.heroImage} alt="" widths={[96,192]} sizes="(max-width:600px) 64px, 96px" loading="lazy" />}
             </article>)}
         </div>
         <div class="latest-posts-footer fade-in">
@@ -83,5 +85,15 @@ const t = useTranslations(lang);
     }
   article { display:grid; grid-template-columns:9rem minmax(0,1fr); gap:1rem; padding-top:1.25rem; border-top:1px solid var(--border-color); }
   time { font-family:var(--font-mono); font-size:.85rem; } h3 a { color:inherit; } article p { margin-top:.4rem; max-width:75ch; }
-  @media(max-width:600px) { article { grid-template-columns:1fr; gap:.35rem; } }
+  article:has(.thumbnail) { grid-template-columns:9rem minmax(0,1fr) 6rem; }
+  .thumbnail { width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:.5rem; }
+  @media(max-width:600px) {
+    article, article:has(.thumbnail) { grid-template-columns:minmax(0,1fr); gap:.45rem; }
+    article:has(.thumbnail) { grid-template-columns:minmax(0,1fr) 4rem; column-gap:.85rem; }
+    article > div { grid-column:1/-1; }
+    article:has(.thumbnail) > div { display:contents; }
+    article h3 { grid-column:1; }
+    article p { grid-column:1/-1; }
+    .thumbnail { grid-column:2; grid-row:1/3; align-self:center; }
+  }
 </style>

@@ -5,7 +5,7 @@ import { getLangFromUrl } from "../../i18n/utils";
 const lang = getLangFromUrl(Astro.url);
 const ru = lang === "ru";
 const selection = [
-  {slug:"project-pravia", name:"Pravia", summary:ru ? "Поиск ответов во внутренних документах компании." : "Answers grounded in a company’s internal documents."},
+  {slug:"project-nyx-system", name:"NYX System", summary:ru ? "Заказы, операции и учёт выпуска продукции в одной системе." : "Orders, shop-floor operations and production records in one system."},
   {slug:"project-pair-mailbox", name:"Pair Mailbox", summary:ru ? "Обмен задачами и правками между двумя агентами разработки." : "Task and patch exchange between two coding agents."},
   {slug:"project-nyx-vox", name:"NYX Vox", summary:ru ? "Голосовой ввод с локальным распознаванием речи." : "Voice input with local speech recognition."},
 ];
@@ -21,9 +21,11 @@ const projects = await Promise.all(selection.map(async item => {
     <Image src={project.image} alt="" widths={[360,720]} sizes="(max-width:700px) 95vw, 32vw" loading="lazy" />
     <div><h3>{project.name}</h3><p>{project.summary}</p></div>
   </a>)}</div>
-  <a class="cta-button secondary" href={`/${lang}/project/`}>{ru ? "Все проекты" : "All projects"} →</a>
+  <div class="all-work"><a class="cta-button secondary" href={`/${lang}/project/`}>{ru ? "Все проекты" : "All projects"} →</a></div>
 </div></section>
 <style>
+  .all-work { display:flex; justify-content:center; }
+  @media(max-width:700px) { #portfolio { padding-block:3rem; } .work-grid a div { text-align:center; } }
   .work-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:1.5rem; margin-bottom:2rem; }
   .work-grid a { color:inherit; text-decoration:none; }
   img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; height:auto; }

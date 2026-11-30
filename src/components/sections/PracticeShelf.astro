@@ -1,0 +1,34 @@
+---
+import { getLangFromUrl } from "../../i18n/utils";
+interface Props { topic: "tools" | "engineering"; }
+const { topic } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const ru = lang === "ru";
+const tools = topic === "tools";
+const title = tools ? (ru ? "Открытые инструменты" : "Open tools") : (ru ? "Инженерная практика" : "Engineering practice");
+const links = tools ? [
+  {title:"Agent Starter Kit", text:ru ? "Как вести документацию и фиксировать решения при работе с агентами." : "Documenting decisions and coordinating work with coding agents.", href:"https://github.com/AVP-Dev/agent-starter-kit"},
+  {title:"AVPdev", text:ru ? "Исходники этого сайта: от коллекций Astro до двуязычных страниц." : "The source of this site, from Astro collections to bilingual pages.", href:"https://github.com/AVP-Dev/avpdev.com"}
+] : [
+  {title:ru ? "Когда достаточно скрипта?" : "When is a script enough?", text:ru ? "Выбор между обычным кодом и языковой моделью для автоматизации." : "Choosing between ordinary code and a language model for automation.", href:`/${lang}/blog/ai-vs-scripts/`},
+  {title:ru ? "Как защитить данные в своей CRM?" : "How do you protect CRM data?", text:ru ? "Резервные копии и восстановление на примере собственной системы." : "Backups and recovery for a custom CRM.", href:`/${lang}/blog/custom-crm-security-backups/`}
+];
+---
+<section class:list={["shelf", {tools}]} aria-labelledby={topic}>
+  <div class="container">
+    <h2 class="section-title" id={topic}>{title}</h2>
+    <div class="entries">{links.map(link => <a href={link.href}>
+      <h3>{link.title} <span aria-hidden="true">{tools ? "↗" : "→"}</span></h3>
+      <p>{link.text}</p>
+    </a>)}</div>
+  </div>
+</section>
+<style>
+  .shelf { padding-block:clamp(3rem,6vw,5rem); }
+  .entries { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2rem; }
+  a { color:inherit; text-decoration:none; padding-block:1.1rem; border-top:1px solid var(--border-color); }
+  a:hover h3, a:focus-visible h3 { text-decoration:underline; }
+  p { color:var(--text-secondary-color); line-height:1.55; margin-top:.4rem; }
+  .tools a { background:var(--card-bg); border:1px solid var(--border-color); border-radius:.85rem; padding:1.3rem; }
+  @media(max-width:700px) { .entries { grid-template-columns:1fr; gap:.75rem; } .shelf { text-align:center; } }
+</style>
