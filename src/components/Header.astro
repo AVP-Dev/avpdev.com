@@ -36,11 +36,9 @@ const homePath = `/${lang}/`;
         </a>
         <ul class="nav-links">
             <li><a href={getRelativeLocaleUrl(lang, 'project')}>{t("nav_portfolio")}</a></li>
-            <li><a href={`${homePath}#expertise`}>{lang === "ru" ? "Экспертиза" : "Expertise"}</a></li>
             <li><a href={`/${lang}/blog/`}>{t("nav_blog")}</a></li>
             <li><a href={getRelativeLocaleUrl(lang, 'about')}>{t("nav_about")}</a></li>
             <li><a href={`${homePath}#contact`}>{lang === "ru" ? "Сотрудничество" : "Collaborate"}</a></li>
-            <li><a class="apps-nav-link" href="https://apps.avpdev.com/">Apps ↗</a></li>
         </ul>
         <div class="controls">
             <div class="retro-hud-badge" aria-hidden="true">
@@ -98,11 +96,9 @@ const homePath = `/${lang}/`;
 <div id="mobile-nav" class="mobile-nav">
     <ul class="mobile-menu-list">
             <li><a href={getRelativeLocaleUrl(lang, 'project')}>{t("nav_portfolio")}</a></li>
-            <li><a href={`${homePath}#expertise`}>{lang === "ru" ? "Экспертиза" : "Expertise"}</a></li>
             <li><a href={`/${lang}/blog/`}>{t("nav_blog")}</a></li>
             <li><a href={getRelativeLocaleUrl(lang, 'about')}>{t("nav_about")}</a></li>
             <li><a href={`${homePath}#contact`}>{lang === "ru" ? "Сотрудничество" : "Collaborate"}</a></li>
-            <li><a class="apps-nav-link" href="https://apps.avpdev.com/">Apps ↗</a></li>
         </ul>
     <div class="mobile-controls">
         <div class="mobile-mode-row">
@@ -141,7 +137,6 @@ const homePath = `/${lang}/`;
 </div>
 
 <style>
-    .apps-nav-link { border: 1px solid currentColor; border-radius: 8px; padding: .45rem .7rem; white-space: nowrap; }
     .retro-hud-badge {
         display: none !important;
     }

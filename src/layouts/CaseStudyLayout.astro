@@ -37,7 +37,6 @@ const {
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const homePath = `/${lang}/`;
-const hasApp = /\/project-(pravia|nyx-vox|pair-mailbox)\/?$/.test(Astro.url.pathname);
 ---
 
 <BaseLayout
@@ -90,7 +89,6 @@ const hasApp = /\/project-(pravia|nyx-vox|pair-mailbox)\/?$/.test(Astro.url.path
             <!-- Основной контент кейса -->
             <slot name="content" />
 
-            {hasApp && <div class="case-cta-section"><a class="cta-button secondary" href="https://apps.avpdev.com/">AVP Apps ↗</a></div>}
             <div class="case-cta-section">
                 <div class="case-cta-card">
                     <h3>{lang === "ru" ? "Сотрудничество" : "Collaboration"}</h3>

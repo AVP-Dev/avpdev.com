@@ -4,7 +4,6 @@ export const prerender = true;
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Hero from "../../../components/sections/Hero.astro";
 import Portfolio from "../../../components/sections/Portfolio.astro";
-import AppsLink from "../../../components/sections/AppsLink.astro";
 import Contact from "../../../components/sections/Contact.astro";
 
 const seoTitle = "Проекты — продукты, Open Source и инженерные кейсы | AVPdev";
@@ -26,6 +25,5 @@ const schema = {
     variant="services"
   />
   <Portfolio all />
-  <AppsLink />
   <Contact />
 </BaseLayout>
