@@ -78,6 +78,8 @@ const t = useTranslations(lang);
     <nav class="footer-nav">
         <a href={getRelativeLocaleUrl(lang, 'project')}>{t("nav_portfolio")}</a>
         <a href={`/${lang}/blog/`}>{t("nav_blog")}</a>
+        <a href={getRelativeLocaleUrl(lang, lang === "ru" ? "uslugi" : "services")}>{t("nav_services")}</a>
+        <a href="https://apps.avpdev.com/">Apps ↗</a>
         <a href={`/${lang}/faq/`}>{t("nav_faq")}</a>
         <a href={`/${lang}/reviews/`}>{t("nav_reviews")}</a>
         <a href={`/${lang}/brief/`}>{t("nav_brief")}</a>

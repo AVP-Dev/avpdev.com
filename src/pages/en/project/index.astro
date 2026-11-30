@@ -4,10 +4,11 @@ export const prerender = true;
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Hero from "../../../components/sections/Hero.astro";
 import Portfolio from "../../../components/sections/Portfolio.astro";
+import AppsLink from "../../../components/sections/AppsLink.astro";
 import Contact from "../../../components/sections/Contact.astro";
 
-const seoTitle = "Case Studies — Automation, AI Platforms, ERP & E-commerce | AVPdev";
-const seoDescription = "Real projects: task, solution, stack and outcome. Business process automation, AI systems, SaaS, Telegram Mini Apps and online stores.";
+const seoTitle = "Projects — Products, Open Source & Engineering Cases | AVPdev";
+const seoDescription = "Products, open-source work and applied projects: problems, architecture, technologies and outcomes.";
 
 const schema = {
   "@context": "https://schema.org",
@@ -20,10 +21,11 @@ const schema = {
 
 <BaseLayout title={seoTitle} description={seoDescription} isTranslationKey={false} schema={schema}>
   <Hero
-    title="Case Studies: Before & After"
-    subtitle="Task, solution, stack and outcome for every project. No client names — just the substance of the work."
+    title="Projects and engineering work"
+    subtitle="Products, open-source software and applied solutions."
     variant="services"
   />
   <Portfolio all />
+  <AppsLink />
   <Contact />
 </BaseLayout>

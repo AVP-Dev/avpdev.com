@@ -4,10 +4,11 @@ export const prerender = true;
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Hero from "../../../components/sections/Hero.astro";
 import Portfolio from "../../../components/sections/Portfolio.astro";
+import AppsLink from "../../../components/sections/AppsLink.astro";
 import Contact from "../../../components/sections/Contact.astro";
 
-const seoTitle = "Кейсы — автоматизация, AI-платформы, ERP и магазины | AVPdev";
-const seoDescription = "Реальные проекты: задачи, решения, стек и результат. Автоматизация бизнес-процессов, AI-системы, SaaS, Telegram Mini Apps и интернет-магазины.";
+const seoTitle = "Проекты — продукты, Open Source и инженерные кейсы | AVPdev";
+const seoDescription = "Собственные продукты, открытые разработки и прикладные проекты: задачи, архитектура, технологии и результаты.";
 
 const schema = {
   "@context": "https://schema.org",
@@ -20,10 +21,11 @@ const schema = {
 
 <BaseLayout title={seoTitle} description={seoDescription} isTranslationKey={false} schema={schema}>
   <Hero
-    title="Кейсы: что было, что стало"
-    subtitle="Задача, решение, стек и результат по каждому проекту. Без имён клиентов — только суть работы."
+    title="Проекты и разработки"
+    subtitle="Собственные продукты, открытый код и прикладные решения."
     variant="services"
   />
   <Portfolio all />
+  <AppsLink />
   <Contact />
 </BaseLayout>

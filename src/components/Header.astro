@@ -7,7 +7,6 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import LanguageSwitcher from "./LanguageSwitcher.astro";
 import Icon from "./Icon.astro";
 import RetroAudioPlayer from "./RetroAudioPlayer.astro";
-import { NAV_ORDER, servicePath, NAV_LABEL_KEYS } from "../data/services";
 
 interface Props {
     translationSlug?: string;
@@ -18,20 +17,6 @@ const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const homePath = `/${lang}/`;
 
-// Иконки пунктов меню услуг (порядок — NAV_ORDER из services.ts)
-const navIcons: Record<string, string> = {
-    websites: 'fa-solid fa-laptop-code',
-    shop: 'fa-solid fa-cart-shopping',
-    tma: 'fa-brands fa-telegram',
-    ai: 'fa-solid fa-brain',
-    bots: 'fa-solid fa-robot',
-    saas: 'fa-solid fa-rocket',
-};
-const navServiceLinks = NAV_ORDER.map((id) => ({
-    id,
-    icon: navIcons[id],
-    labelKey: NAV_LABEL_KEYS[id] as Parameters<typeof t>[0],
-}));
 ---
 
 <header class="site-header">
@@ -50,26 +35,12 @@ const navServiceLinks = NAV_ORDER.map((id) => ({
             <span class="logo-text">AVP<span class="gradient-text">dev.com</span></span>
         </a>
         <ul class="nav-links">
-            <div class="nav-dropdown">
-          <a href={getRelativeLocaleUrl(lang, lang === 'ru' ? 'uslugi' : 'services')} class="nav-dropbtn" aria-haspopup="true" aria-expanded="false" aria-controls="services-dropdown">
-            {t('nav_services')} <i class="fa-solid fa-chevron-down text-xs ml-1 transition-transform duration-300"></i>
-          </a>
-          <div id="services-dropdown" class="nav-dropdown-content">
-            {navServiceLinks.map((s) => (
-              <a href={servicePath(s.id, lang)} class="dropdown-item">
-                <i class={s.icon}></i>
-                <div class="dropdown-text">
-                  <span class="dropdown-title">{t(s.labelKey)}</span>
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
             <li><a href={getRelativeLocaleUrl(lang, 'project')}>{t("nav_portfolio")}</a></li>
-<li><a href={`/${lang}/brief/`}>{t("nav_brief")}</a></li>
-<li><a href={`/${lang}/blog/`}>{t("nav_blog")}</a></li>
-        <li><a href={`/${lang}/faq/`}>{t("nav_faq")}</a></li>
-<li><a href={getRelativeLocaleUrl(lang, 'about')}>{t("nav_about")}</a></li>
+            <li><a href={`${homePath}#expertise`}>{lang === "ru" ? "Экспертиза" : "Expertise"}</a></li>
+            <li><a href={`/${lang}/blog/`}>{t("nav_blog")}</a></li>
+            <li><a href={getRelativeLocaleUrl(lang, 'about')}>{t("nav_about")}</a></li>
+            <li><a href={`${homePath}#contact`}>{lang === "ru" ? "Сотрудничество" : "Collaborate"}</a></li>
+            <li><a class="apps-nav-link" href="https://apps.avpdev.com/">Apps ↗</a></li>
         </ul>
         <div class="controls">
             <div class="retro-hud-badge" aria-hidden="true">
@@ -126,33 +97,13 @@ const navServiceLinks = NAV_ORDER.map((id) => ({
 <div class="mobile-nav-overlay"></div>
 <div id="mobile-nav" class="mobile-nav">
     <ul class="mobile-menu-list">
-        <li class="mobile-accordion-item">
-            <div class="mobile-accordion-row">
-                <a href={getRelativeLocaleUrl(lang, lang === 'ru' ? 'uslugi' : 'services')} class="mobile-accordion-link">
-                    {t("nav_services")}
-                </a>
-                <button type="button" class="mobile-accordion-toggle" aria-expanded="false" aria-label={lang === 'ru' ? 'Развернуть список услуг' : 'Expand services'}>
-                    <i class="fa-solid fa-chevron-down accordion-arrow"></i>
-                </button>
-            </div>
-            <div class="mobile-accordion-content">
-                <div class="mobile-accordion-inner">
-                    <a href={getRelativeLocaleUrl(lang, lang === 'ru' ? 'uslugi' : 'services')} class="mobile-nav-link mobile-nav-link--all">
-                        <i class="fa-solid fa-layer-group"></i>
-                        <span>{lang === 'ru' ? 'Все услуги (Обзор)' : 'All Services (Overview)'}</span>
-                    </a>
-                    {navServiceLinks.map((s) => (
-                        <a href={servicePath(s.id, lang)} class="mobile-nav-link"><i class={s.icon}></i> {t(s.labelKey)}</a>
-                    ))}
-                </div>
-            </div>
-        </li>
-        <li><a href={getRelativeLocaleUrl(lang, 'project')}>{t("nav_portfolio")}</a></li>
-        <li><a href={`/${lang}/brief/`}>{t("nav_brief")}</a></li>
-        <li><a href={`/${lang}/blog/`}>{t("nav_blog")}</a></li>
-<li><a href={`/${lang}/faq/`}>{t("nav_faq")}</a></li>
-        <li><a href={getRelativeLocaleUrl(lang, 'about')}>{t("nav_about")}</a></li>
-    </ul>
+            <li><a href={getRelativeLocaleUrl(lang, 'project')}>{t("nav_portfolio")}</a></li>
+            <li><a href={`${homePath}#expertise`}>{lang === "ru" ? "Экспертиза" : "Expertise"}</a></li>
+            <li><a href={`/${lang}/blog/`}>{t("nav_blog")}</a></li>
+            <li><a href={getRelativeLocaleUrl(lang, 'about')}>{t("nav_about")}</a></li>
+            <li><a href={`${homePath}#contact`}>{lang === "ru" ? "Сотрудничество" : "Collaborate"}</a></li>
+            <li><a class="apps-nav-link" href="https://apps.avpdev.com/">Apps ↗</a></li>
+        </ul>
     <div class="mobile-controls">
         <div class="mobile-mode-row">
             <button
@@ -190,6 +141,7 @@ const navServiceLinks = NAV_ORDER.map((id) => ({
 </div>
 
 <style>
+    .apps-nav-link { border: 1px solid currentColor; border-radius: 8px; padding: .45rem .7rem; white-space: nowrap; }
     .retro-hud-badge {
         display: none !important;
     }

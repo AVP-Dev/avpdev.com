@@ -46,6 +46,11 @@ const PROJECTS_DATA: Project[] = featuredProjects.map((project, index) => ({
   techStack: project.data.content.techStack,
   tags: project.data.stack,
 }));
+const groups = [
+  { title: lang === "ru" ? "Собственные продукты" : "Products", items: PROJECTS_DATA.filter(p => /\/project-pravia\/$/.test(p.link)) },
+  { title: "Open Source", items: PROJECTS_DATA.filter(p => /\/project-(nyx-vox|pair-mailbox)\/$/.test(p.link)) },
+  { title: lang === "ru" ? "Прикладные проекты" : "Applied projects", items: PROJECTS_DATA.filter(p => !/\/project-(pravia|nyx-vox|pair-mailbox)\/$/.test(p.link)) },
+];
 ---
 
 <section id="portfolio" aria-labelledby="portfolio-title">
@@ -69,7 +74,11 @@ const PROJECTS_DATA: Project[] = featuredProjects.map((project, index) => ({
 
     {
       PROJECTS_DATA.length > 0 ? (
-        <div
+        all ? groups.filter(group => group.items.length).map(group => (
+          <div class="portfolio-group"><h3>{group.title}</h3><div class="portfolio-grid">
+            {group.items.map(project => <div class="portfolio-card-wrapper"><PortfolioCard {...project} /></div>)}
+          </div></div>
+        )) : <div
           id="main-portfolio-grid"
           class="portfolio-grid fade-in"
           aria-live="polite"
@@ -90,6 +99,8 @@ const PROJECTS_DATA: Project[] = featuredProjects.map((project, index) => ({
 </section>
 
 <style>
+  .portfolio-group { margin: 0 0 3rem; }
+  .portfolio-group > h3 { margin: 0 0 1.5rem; text-align:center; }
   .section-header {
     display: flex;
     flex-direction: column;

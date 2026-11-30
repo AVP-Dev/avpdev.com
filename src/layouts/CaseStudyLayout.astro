@@ -37,6 +37,7 @@ const {
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const homePath = `/${lang}/`;
+const hasApp = /\/project-(pravia|nyx-vox|pair-mailbox)\/?$/.test(Astro.url.pathname);
 ---
 
 <BaseLayout
@@ -89,10 +90,11 @@ const homePath = `/${lang}/`;
             <!-- Основной контент кейса -->
             <slot name="content" />
 
+            {hasApp && <div class="case-cta-section"><a class="cta-button secondary" href="https://apps.avpdev.com/">AVP Apps ↗</a></div>}
             <div class="case-cta-section">
                 <div class="case-cta-card">
-                    <h3>{lang === 'ru' ? 'Понравился инженерный подход?' : 'Like our engineering approach?'}</h3>
-                    <p>{lang === 'ru' ? 'Спроектируем и запустим надежную систему под задачи вашего бизнеса — от архитектуры до релиза и поддержки.' : 'We will architect and deploy a robust system for your business — from architecture to launch and support.'}</p>
+                    <h3>{lang === "ru" ? "Сотрудничество" : "Collaboration"}</h3>
+                    <p>{lang === 'ru' ? 'Открыт к обсуждению инженерных задач, консультациям и разработке.' : 'Open to discussing engineering problems, consulting and development.'}</p>
                     <div class="case-cta-actions">
                         <a href={`/${lang}/brief/`} class="cta-button">{lang === 'ru' ? 'Заполнить бриф' : 'Fill out brief'}</a>
                         <a href="https://t.me/AVP_Dev" target="_blank" rel="noopener noreferrer" class="cta-button tg-button"><i class="fa-brands fa-telegram"></i> {lang === 'ru' ? 'Обсудить в Telegram' : 'Chat on Telegram'}</a>

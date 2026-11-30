@@ -6,10 +6,10 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Hero from "../../components/sections/Hero.astro";
 import ProofBar from "../../components/sections/ProofBar.astro";
-import Services from "../../components/sections/Services.astro";
+import Expertise from "../../components/sections/Expertise.astro";
+import AppsLink from "../../components/sections/AppsLink.astro";
 import Portfolio from "../../components/sections/Portfolio.astro";
 import QuickNav from "../../components/sections/QuickNav.astro";
-import FAQ from "../../components/sections/FAQ.astro";
 import LatestPosts from "../../components/sections/LatestPosts.astro";
 import Contact from "../../components/sections/Contact.astro";
 import SuccessModal from "../../components/modals/SuccessModal.astro";
@@ -35,8 +35,8 @@ const schema = {
       "@type": "WebSite",
       "@id": new URL("/#website", Astro.site).href,
       url: Astro.site,
-      name: "AVPdev - Full-Stack Development",
-      description: "Website development, online stores, SaaS, and Telegram Mini Apps with automation and AI integration.",
+      name: "AVPdev — Software Engineering & Architecture",
+      description: "Independent engineering practice by Aliaksei Patskevich: software systems, architecture, automation, projects and technical writing.",
       inLanguage: "en-US",
       publisher: {
         "@id": new URL("/#person", Astro.site).href,
@@ -46,7 +46,7 @@ const schema = {
       "@type": "Person",
       "@id": new URL("/#person", Astro.site).href,
       name: "Alexey Patskevich",
-      jobTitle: "AVPdev Founder, Full-Stack Engineer",
+      jobTitle: "Software Engineer · Solutions Architect",
       url: Astro.site,
       image: new URL(aboutPhoto.src, Astro.site).href,
       inLanguage: "en-US",
@@ -55,8 +55,7 @@ const schema = {
         "https://t.me/AVP_Dev",
         "https://wa.me/375291217371",
       ],
-      description:
-        "Web systems development and business process automation. Engineering approach: architecture, measurable results, post-launch support.",
+      description: "Aliaksei Patskevich — independent software engineer and solutions architect. I design systems, build digital products and automate processes.",
     },
   ],
 };
@@ -65,11 +64,11 @@ const schema = {
 <BaseLayout title={pageTitleKey} description={pageDescKey} schema={schema}>
   <Hero />
   <ProofBar />
-  <Services />
   <Portfolio limit={6} />
-  <QuickNav />
-  <FAQ />
+  <Expertise />
+  <AppsLink />
   <LatestPosts posts={latestPosts} />
+  <QuickNav />
   <Contact />
 
   <SuccessModal />
