@@ -42,6 +42,16 @@ const homePath = `/${lang}/`;
             <li><a href={`/${lang}/contacts/`}>{lang === "ru" ? "Контакты" : "Contact"}</a></li>
         </ul>
         <div class="controls">
+            <a
+                href="https://github.com/AVP-Dev"
+                class="control-btn github-profile-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={lang === "ru" ? "GitHub AVP-Dev" : "AVP-Dev on GitHub"}
+                title="GitHub"
+            >
+                <Icon name="fa-github" aria-hidden="true" />
+            </a>
             <div class="retro-hud-badge" aria-hidden="true">
                 <span class="hud-dot"></span>
                 <span>{t("retro_hud_p1")}</span>
@@ -101,6 +111,7 @@ const homePath = `/${lang}/`;
             <li><a href={`/${lang}/blog/`}>{t("nav_blog")}</a></li>
             <li><a href={getRelativeLocaleUrl(lang, 'about')}>{t("nav_about")}</a></li>
             <li><a href={`/${lang}/contacts/`}>{lang === "ru" ? "Контакты" : "Contact"}</a></li>
+            <li><a href="https://github.com/AVP-Dev" target="_blank" rel="noopener noreferrer"><Icon name="fa-github" aria-hidden="true" /> GitHub ↗</a></li>
         </ul>
     <div class="mobile-controls">
         <div class="mobile-mode-row">
