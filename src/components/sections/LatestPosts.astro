@@ -22,9 +22,11 @@ const t = useTranslations(lang);
         <div class="latest-posts-grid">
             {posts.map(post => <article>
               <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toLocaleDateString(lang, {day:"numeric", month:"short", year:"numeric", timeZone:"UTC"})}</time>
-              <div><h3><a href={`/${lang}/blog/${post.id.split("/").pop()}/`}>{post.data.title}</a></h3>
+              <div class="post-copy"><h3><a href={`/${lang}/blog/${post.id.split("/").pop()}/`}>{post.data.title}</a></h3>
               <p>{post.data.description}</p></div>
-              {post.data.heroImage && <Image class="thumbnail" src={post.data.heroImage} alt="" widths={[96,192]} sizes="(max-width:600px) 64px, 96px" loading="lazy" />}
+              <div class="thumbnail-slot">
+                {post.data.heroImage && <Image class="thumbnail" src={post.data.heroImage} alt="" widths={[96,192]} sizes="(max-width:600px) 64px, 96px" loading="lazy" />}
+              </div>
             </article>)}
         </div>
         <div class="latest-posts-footer fade-in">
@@ -83,17 +85,15 @@ const t = useTranslations(lang);
             grid-template-columns: 1fr;
         }
     }
-  article { display:grid; grid-template-columns:9rem minmax(0,1fr); gap:1rem; padding-top:1.25rem; border-top:1px solid var(--border-color); }
-  time { font-family:var(--font-mono); font-size:.85rem; } h3 a { color:inherit; } article p { margin-top:.4rem; max-width:75ch; }
-  article:has(.thumbnail) { grid-template-columns:9rem minmax(0,1fr) 6rem; }
-  .thumbnail { width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:.5rem; }
+  article { display:grid; grid-template-columns:9rem minmax(0,1fr) 6rem; grid-template-areas:"date copy image"; align-items:start; gap:1rem; padding-top:1.25rem; border-top:1px solid var(--border-color); }
+  time { grid-area:date; font-family:var(--font-mono); font-size:.85rem; }
+  .post-copy { grid-area:copy; min-width:0; }
+  .thumbnail-slot { grid-area:image; width:6rem; height:4.5rem; }
+  .thumbnail { display:block; width:6rem; height:4.5rem; object-fit:cover; border-radius:.5rem; }
+  h3 a { color:inherit; } article p { margin-top:.4rem; max-width:75ch; }
   @media(max-width:600px) {
-    article, article:has(.thumbnail) { grid-template-columns:minmax(0,1fr); gap:.45rem; }
-    article:has(.thumbnail) { grid-template-columns:minmax(0,1fr) 4rem; column-gap:.85rem; }
-    article > div { grid-column:1/-1; }
-    article:has(.thumbnail) > div { display:contents; }
-    article h3 { grid-column:1; }
-    article p { grid-column:1/-1; }
-    .thumbnail { grid-column:2; grid-row:1/3; align-self:center; }
+    article { grid-template-columns:minmax(0,1fr) 4rem; grid-template-areas:"date image" "copy copy"; gap:.45rem .85rem; }
+    .thumbnail-slot { width:4rem; height:3rem; }
+    .thumbnail { width:4rem; height:3rem; }
   }
 </style>
