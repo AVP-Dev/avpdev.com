@@ -7,6 +7,8 @@ import CaseStudyLayout from "../../../layouts/CaseStudyLayout.astro";
 import PortfolioCard from "../../../components/PortfolioCard.astro";
 import { useTranslations } from "../../../i18n/utils";
 import type { TranslationKey } from "../../../env.d.ts";
+import { getRelatedProjects } from "../../../utils/related";
+import { incrementalCacheKey } from "../../../utils/incrementalCacheKey";
 
 export const prerender = true;
 
@@ -17,6 +19,10 @@ export async function getStaticPaths() {
     return allProjects.map((project) => ({
         params: { slug: project.id.replace(/^ru\//, "").replace(/\.mdx?$/, "") },
         props: { project },
+        cacheKey: incrementalCacheKey({
+            project: { id: project.id, data: project.data, body: project.body },
+            relatedProjects: getRelatedProjects(project, allProjects, 2).map(({ id, data }) => ({ id, data })),
+        }),
     }));
 }
 
@@ -44,7 +50,7 @@ const {
 } = project.data;
 
 const allProjects = await getCollection("projects", ({ id }) => id.startsWith(`${lang}/`) && id !== project.id);
-import { getRelatedProjects, CATEGORY_SERVICE } from "../../../utils/related";
+import { CATEGORY_SERVICE } from "../../../utils/related";
 import { services, servicePath } from "../../../data/services";
 const relatedProjects = getRelatedProjects(project, allProjects, 2);
 // Обратная связка «кейс → услуга» (перелинковка каталога)

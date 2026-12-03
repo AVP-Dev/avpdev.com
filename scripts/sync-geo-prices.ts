@@ -221,20 +221,19 @@ async function run() {
         if (!loc) continue;
 
         const filePath = path.join(GEO_DIR, file);
-        const content = JSON.parse(readFileSync(filePath, 'utf-8'));
-        let changed = false;
+        const original = readFileSync(filePath, 'utf-8');
+        const content = JSON.parse(original);
 
         if (content.ru) {
             content.ru.faq = generateFaq(loc, 'ru', rates);
-            changed = true;
         }
         if (content.en) {
             content.en.faq = generateFaq(loc, 'en', rates);
-            changed = true;
         }
 
-        if (changed) {
-            writeFileSync(filePath, JSON.stringify(content, null, 2));
+        const serialized = JSON.stringify(content, null, 2);
+        if (serialized !== original.trimEnd()) {
+            writeFileSync(filePath, `${serialized}\n`);
             updatedCount++;
         }
     }

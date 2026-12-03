@@ -4,11 +4,15 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
 import SuccessModal from "../../../components/modals/SuccessModal.astro";
 import ErrorModal from "../../../components/modals/ErrorModal.astro";
 import { useTranslations } from "../../../i18n/utils";
+import { incrementalCacheKey } from "../../../utils/incrementalCacheKey";
 
 export const prerender = true;
 
 export async function getStaticPaths() {
-    return [{ params: { lang: "en" } }, { params: { lang: "ru" } }];
+    return ["en", "ru"].map((lang) => ({
+        params: { lang },
+        cacheKey: incrementalCacheKey({ lang }),
+    }));
 }
 
 const { lang } = Astro.params;

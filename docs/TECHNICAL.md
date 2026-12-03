@@ -54,6 +54,12 @@ bun run build
 bun run check
 ```
 
+## ⚡ Build caching
+
+The Dockerfile uses BuildKit cache mounts for Bun packages and `node_modules/.astro`. Astro incremental builds are enabled for `getStaticPaths()` routes with a `cacheKey`: unchanged pages can be copied from the previous build, while changed pages are rendered again. The first build after enabling the cache is a full build.
+
+For this to persist, Coolify must reuse the same BuildKit builder/cache between deployments. If a new builder is created for every build, cache mounts start empty. Changes to shared components invalidate dependent pages; ordinary static routes without `getStaticPaths()` are still built every time.
+
 ## 🚢 CI/CD Deployment Flow
 
 ```mermaid

@@ -1,7 +1,5 @@
 ---
 // src/components/Header.astro
-import { Image } from "astro:assets";
-import logo from "../assets/images/logo.svg";
 import { getLangFromUrl, useTranslations } from "../i18n/utils";
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import LanguageSwitcher from "./LanguageSwitcher.astro";
@@ -16,6 +14,15 @@ const { translationSlug } = Astro.props;
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const homePath = `/${lang}/`;
+const servicesHomePath = lang === "ru" ? "uslugi" : "services";
+const serviceMenuItems = [
+    { key: "nav_service_web", icon: "fa-laptop-code", path: lang === "ru" ? "uslugi/razrabotka-saitov" : "services/website-development" },
+    { key: "nav_service_shop", icon: "fa-shopping-cart", path: lang === "ru" ? "uslugi/internet-magaziny" : "services/ecommerce-development" },
+    { key: "nav_service_tma", icon: "fa-telegram-plane", path: lang === "ru" ? "uslugi/telegram-mini-apps" : "services/telegram-mini-apps" },
+    { key: "nav_service_ai", icon: "fa-brain", path: lang === "ru" ? "uslugi/ai-integracii" : "services/ai-integration" },
+    { key: "nav_service_bots", icon: "fa-robot", path: lang === "ru" ? "uslugi/razrabotka-botov-i-parserov" : "services/bot-and-scraper-development" },
+    { key: "nav_service_saas", icon: "fa-rocket", path: lang === "ru" ? "uslugi/saas-mvp" : "services/saas-mvp" },
+] as const;
 
 ---
 
@@ -37,33 +44,19 @@ const homePath = `/${lang}/`;
         <ul class="nav-links">
             <li><a href={getRelativeLocaleUrl(lang, 'project')}>{t("nav_portfolio")}</a></li>
             <li class="nav-dropdown">
-                <a class="nav-services-link" href={lang === "ru" ? "/ru/uslugi/" : "/en/services/"}>
+                <a class="nav-services-link" href={getRelativeLocaleUrl(lang, servicesHomePath)}>
                     {t("nav_services")} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                 </a>
                 <div class="nav-dropdown-content">
-                    <a href={getRelativeLocaleUrl(lang, lang === "ru" ? "uslugi/razrabotka-saitov" : "services/website-development")} class="dropdown-item">
-                        <Icon name="fa-laptop-code" /><span class="dropdown-title">{t("nav_service_web")}</span>
-                    </a>
-                    <a href={getRelativeLocaleUrl(lang, lang === "ru" ? "uslugi/internet-magaziny" : "services/ecommerce-development")} class="dropdown-item">
-                        <Icon name="fa-shopping-cart" /><span class="dropdown-title">{t("nav_service_shop")}</span>
-                    </a>
-                    <a href={getRelativeLocaleUrl(lang, lang === "ru" ? "uslugi/telegram-mini-apps" : "services/telegram-mini-apps")} class="dropdown-item">
-                        <Icon name="fa-telegram-plane" /><span class="dropdown-title">{t("nav_service_tma")}</span>
-                    </a>
-                    <a href={getRelativeLocaleUrl(lang, lang === "ru" ? "uslugi/ai-integracii" : "services/ai-integration")} class="dropdown-item">
-                        <Icon name="fa-brain" /><span class="dropdown-title">{t("nav_service_ai")}</span>
-                    </a>
-                    <a href={getRelativeLocaleUrl(lang, lang === "ru" ? "uslugi/razrabotka-botov-i-parserov" : "services/bot-and-scraper-development")} class="dropdown-item">
-                        <Icon name="fa-robot" /><span class="dropdown-title">{t("nav_service_bots")}</span>
-                    </a>
-                    <a href={getRelativeLocaleUrl(lang, lang === "ru" ? "uslugi/saas-mvp" : "services/saas-mvp")} class="dropdown-item">
-                        <Icon name="fa-rocket" /><span class="dropdown-title">{t("nav_service_saas")}</span>
-                    </a>
+                    {serviceMenuItems.map((item) => (
+                        <a href={getRelativeLocaleUrl(lang, item.path)} class="dropdown-item">
+                            <Icon name={item.icon} /><span class="dropdown-title">{t(item.key)}</span>
+                        </a>
+                    ))}
                 </div>
             </li>
             <li><a href={`/${lang}/blog/`}>{t("nav_blog")}</a></li>
-            <li><a href={getRelativeLocaleUrl(lang, 'about')}>{t("nav_about")}</a></li>
-            <li><a href={`/${lang}/contacts/`}>{lang === "ru" ? "Контакты" : "Contact"}</a></li>
+            <li><a class="nav-brief-link" href={`/${lang}/brief/`}>{t("nav_brief")}</a></li>
         </ul>
         <div class="controls">
             <a
@@ -138,13 +131,45 @@ const homePath = `/${lang}/`;
 <div class="mobile-nav-overlay"></div>
 <div id="mobile-nav" class="mobile-nav">
     <ul class="mobile-menu-list">
-            <li><a href={getRelativeLocaleUrl(lang, 'project')}>{t("nav_portfolio")}</a></li>
-            <li><a href={lang === "ru" ? "/ru/uslugi/" : "/en/services/"}>{t("nav_services")}</a></li>
-            <li><a href={`/${lang}/blog/`}>{t("nav_blog")}</a></li>
-            <li><a href={getRelativeLocaleUrl(lang, 'about')}>{t("nav_about")}</a></li>
-            <li><a href={`/${lang}/contacts/`}>{lang === "ru" ? "Контакты" : "Contact"}</a></li>
-            <li><a href="https://github.com/AVP-Dev" target="_blank" rel="noopener noreferrer"><Icon name="fa-github" aria-hidden="true" /> GitHub ↗</a></li>
-        </ul>
+        <li><a href={getRelativeLocaleUrl(lang, 'project')}>{t("nav_portfolio")}</a></li>
+        <li class="mobile-accordion-item">
+            <div class="mobile-accordion-row">
+                <a href={getRelativeLocaleUrl(lang, servicesHomePath)} class="mobile-accordion-link">{t("nav_services")}</a>
+                <button
+                    type="button"
+                    class="mobile-accordion-toggle"
+                    aria-expanded="false"
+                    aria-label={lang === "ru" ? "Показать разделы услуг" : "Show service categories"}
+                >
+                    <i class="fa-solid fa-chevron-down accordion-arrow" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="mobile-accordion-content">
+                <div class="mobile-accordion-inner">
+                    {serviceMenuItems.map((item) => (
+                        <a href={getRelativeLocaleUrl(lang, item.path)} class="mobile-nav-link">
+                            <Icon name={item.icon} /><span>{t(item.key)}</span>
+                        </a>
+                    ))}
+                </div>
+            </div>
+        </li>
+        <li><a href={`/${lang}/blog/`}>{t("nav_blog")}</a></li>
+        <li><a class="mobile-brief-link" href={`/${lang}/brief/`}>{t("nav_brief")}</a></li>
+        <li class="mobile-external-links">
+            <a
+                href="https://apps.avpdev.com/"
+                class="mobile-apps-link"
+                aria-label={lang === "ru" ? "Приложения AVP-Dev" : "AVP-Dev Apps"}
+                title={lang === "ru" ? "Приложения AVP-Dev" : "AVP-Dev Apps"}
+            >
+                <img src="/apps-mark.svg" alt="" width="28" height="28" />
+            </a>
+            <a href="https://github.com/AVP-Dev" target="_blank" rel="noopener noreferrer">
+                <Icon name="fa-github" aria-hidden="true" /> GitHub ↗
+            </a>
+        </li>
+    </ul>
     <div class="mobile-controls">
         <div class="mobile-mode-row">
             <button
@@ -186,12 +211,30 @@ const homePath = `/${lang}/`;
         flex: 0 0 40px;
     }
 
-    .apps-hub-link img {
+    .apps-hub-link img,
+    .mobile-apps-link img {
         display: block;
         flex: 0 0 28px;
         width: 28px;
         height: 28px;
         border-radius: 6px;
+    }
+
+    .mobile-external-links .mobile-apps-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+    }
+
+    .mobile-external-links > a:not(.mobile-apps-link) {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
     }
 
     .retro-hud-badge {

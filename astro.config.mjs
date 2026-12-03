@@ -59,6 +59,7 @@ function rehypeExternalLinks() {
 
 export default defineConfig({
   site: site,
+  cacheDir: './node_modules/.astro',
 
   // 1. Поддержка кастомных ID в заголовках Markdown и открытие внешних ссылок в новой вкладке
   markdown: {
@@ -70,6 +71,9 @@ export default defineConfig({
 
   // 2. Настройка серверного рендеринга (Node.js)
   output: 'server',
+  experimental: {
+    incrementalBuild: true,
+  },
   adapter: node({
     mode: 'standalone'
   }),

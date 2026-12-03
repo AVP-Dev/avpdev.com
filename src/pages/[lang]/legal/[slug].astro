@@ -2,6 +2,7 @@
 // src/pages/[lang]/legal/[slug].astro
 import { getCollection, render } from "astro:content";
 import LegalLayout from "../../../layouts/LegalLayout.astro";
+import { incrementalCacheKey } from "../../../utils/incrementalCacheKey";
 
 export async function getStaticPaths() {
   const legalEntries = await getCollection("legal");
@@ -10,6 +11,7 @@ export async function getStaticPaths() {
     return {
       params: { lang, slug: slugParts.join("/").replace(/\.mdx?$/, "") },
       props: { entry },
+      cacheKey: incrementalCacheKey({ id: entry.id, data: entry.data, body: entry.body }),
     };
   });
 }

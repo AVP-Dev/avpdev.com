@@ -4,11 +4,23 @@ import TrustPageShell from '../../components/TrustPageShell.astro';
 import { TRUST_PAGES } from '../../data/trust-pages';
 import type { Lang } from '../../data/services';
 import { useTranslations } from '../../i18n/utils';
+import { incrementalCacheKey } from '../../utils/incrementalCacheKey';
+import { reviewCases } from '../../data/review-cases';
 
 export const prerender = true;
 
 export async function getStaticPaths() {
-	return [{ params: { lang: 'ru' } }, { params: { lang: 'en' } }];
+	return Promise.all(['ru', 'en'].map(async (lang) => {
+		const projects = await getCollection('projects', ({ id }) => id.startsWith(`${lang}/`));
+		const cases = reviewCases.flatMap(({ slug }) => {
+			const entry = projects.find((project) => project.id === `${lang}/${slug}.md`);
+			return entry ? [{ id: entry.id, data: entry.data }] : [];
+		});
+		return {
+			params: { lang },
+			cacheKey: incrementalCacheKey({ lang, cases }),
+		};
+	}));
 }
 
 const { lang } = Astro.params;
@@ -17,12 +29,6 @@ const meta = TRUST_PAGES.reviews;
 const t = useTranslations(currentLang);
 
 // Кейсы, где есть блоки отзывов (подписи — из i18n проектов, тексты не выдуманы)
-const reviewCases = [
-	{ slug: 'project-cars', captionKey: 'gallery_caption_cars_testimonials' },
-	{ slug: 'project-tow-truck', captionKey: 'gallery_caption_tow_testimonials' },
-	{ slug: 'project-travel', captionKey: 'gallery_caption_travel_reviews' },
-] as const;
-
 const allProjects = await getCollection('projects', ({ id }) => id.startsWith(`${currentLang}/`));
 const cases = reviewCases.flatMap((c) => {
 	const entry = allProjects.find((p) => p.id === `${currentLang}/${c.slug}.md`);

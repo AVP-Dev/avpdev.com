@@ -3,14 +3,17 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { locations } from '../../../data/locations';
 import { getCollection } from 'astro:content';
 import { useTranslations } from '../../../i18n/utils';
+import { incrementalCacheKey } from '../../../utils/incrementalCacheKey';
 
 export const prerender = true;
 
 export async function getStaticPaths() {
-    return [
-        { params: { lang: 'ru' } },
-        { params: { lang: 'en' } },
-    ];
+    const allGeo = await getCollection('geo');
+    const geoData = allGeo.map(({ id, data }) => ({ id, data }));
+    return ['ru', 'en'].map((lang) => ({
+        params: { lang },
+        cacheKey: incrementalCacheKey({ lang, geoData }),
+    }));
 }
 
 const { lang } = Astro.params;

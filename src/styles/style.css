@@ -385,6 +385,23 @@ nav {
   background: rgba(var(--accent-color-start-rgb), 0.1);
 }
 
+.nav-links a.nav-brief-link {
+  color: #171717;
+  background: var(--accent-gradient);
+  box-shadow: 0 4px 14px rgba(var(--accent-color-start-rgb), 0.22);
+}
+
+.nav-links a.nav-brief-link:hover {
+  color: #171717;
+  filter: brightness(1.08);
+}
+
+html.retro-mode .nav-links a.nav-brief-link {
+  color: #040308;
+  background: #00f0ff;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+}
+
 .controls {
   display: flex;
   align-items: center;
@@ -919,6 +936,21 @@ nav {
 .mobile-menu-list li {
   width: 100%;
   text-align: center;
+}
+
+.mobile-menu-list .mobile-brief-link {
+  width: min(100%, 16rem);
+  margin: 0.3rem auto;
+  color: #171717;
+  background: var(--accent-gradient);
+}
+
+.mobile-menu-list .mobile-external-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
 }
 
 .mobile-menu-section-title {

@@ -2,11 +2,15 @@
 import TrustPageShell from '../../components/TrustPageShell.astro';
 import { TRUST_PAGES } from '../../data/trust-pages';
 import { FACTS, type Lang } from '../../data/services';
+import { incrementalCacheKey } from '../../utils/incrementalCacheKey';
 
 export const prerender = true;
 
 export async function getStaticPaths() {
-	return [{ params: { lang: 'ru' } }, { params: { lang: 'en' } }];
+	return ['ru', 'en'].map((lang) => ({
+		params: { lang },
+		cacheKey: incrementalCacheKey({ lang }),
+	}));
 }
 
 const { lang } = Astro.params;
