@@ -36,6 +36,7 @@ const homePath = `/${lang}/`;
         </a>
         <ul class="nav-links">
             <li><a href={getRelativeLocaleUrl(lang, 'project')}>{t("nav_portfolio")}</a></li>
+            <li><a href="https://apps.avpdev.com/">{lang === "ru" ? "Приложения" : "Apps"}</a></li>
             <li><a href={lang === "ru" ? "/ru/uslugi/" : "/en/services/"}>{t("nav_services")}</a></li>
             <li><a href={`/${lang}/blog/`}>{t("nav_blog")}</a></li>
             <li><a href={getRelativeLocaleUrl(lang, 'about')}>{t("nav_about")}</a></li>
@@ -107,6 +108,7 @@ const homePath = `/${lang}/`;
 <div id="mobile-nav" class="mobile-nav">
     <ul class="mobile-menu-list">
             <li><a href={getRelativeLocaleUrl(lang, 'project')}>{t("nav_portfolio")}</a></li>
+            <li><a href="https://apps.avpdev.com/">{lang === "ru" ? "Приложения" : "Apps"}</a></li>
             <li><a href={lang === "ru" ? "/ru/uslugi/" : "/en/services/"}>{t("nav_services")}</a></li>
             <li><a href={`/${lang}/blog/`}>{t("nav_blog")}</a></li>
             <li><a href={getRelativeLocaleUrl(lang, 'about')}>{t("nav_about")}</a></li>

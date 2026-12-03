@@ -21,10 +21,17 @@ const projects = await Promise.all(selection.map(async item => {
     <Image src={project.image} alt="" widths={[360,720]} sizes="(max-width:700px) 95vw, 32vw" loading="lazy" />
     <div><h3>{project.name}</h3><p>{project.summary}</p></div>
   </a>)}</div>
-  <div class="all-work"><a class="cta-button secondary" href={`/${lang}/project/`}>{ru ? "Все проекты" : "All projects"} →</a></div>
+  <div class="all-work">
+    <a class="cta-button secondary" href={`/${lang}/project/`}>{ru ? "Все проекты" : "All projects"} →</a>
+    <a class="apps-link" href="https://apps.avpdev.com/">
+      {ru ? "Каталог приложений и open-source инструментов AVP-Dev" : "AVP-Dev apps and open-source tools"} ↗
+    </a>
+  </div>
 </div></section>
 <style>
-  .all-work { display:flex; justify-content:center; }
+  .all-work { display:flex; flex-direction:column; align-items:center; gap:.75rem; }
+  .apps-link { color:var(--text-muted, #aaa); font-size:.95rem; text-underline-offset:.2em; text-align:center; }
+  .apps-link:hover { color:var(--text-color, #fff); }
   @media(max-width:700px) { #portfolio { padding-block:3rem; } .work-grid a div { text-align:center; } }
   .work-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:1.5rem; margin-bottom:2rem; }
   .work-grid a { color:inherit; text-decoration:none; }
