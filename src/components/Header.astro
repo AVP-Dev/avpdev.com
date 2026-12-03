@@ -163,10 +163,17 @@ const serviceMenuItems = [
                 aria-label={lang === "ru" ? "Приложения AVP-Dev" : "AVP-Dev Apps"}
                 title={lang === "ru" ? "Приложения AVP-Dev" : "AVP-Dev Apps"}
             >
-                {lang === "ru" ? "Приложения" : "AVP Apps"} ↗
+                <img src="/apps-mark.svg" alt="" width="28" height="28" />
             </a>
-            <a href="https://github.com/AVP-Dev" target="_blank" rel="noopener noreferrer">
-                <Icon name="fa-github" aria-hidden="true" /> GitHub ↗
+            <a
+                href="https://github.com/AVP-Dev"
+                class="mobile-github-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub AVP-Dev"
+                title="GitHub"
+            >
+                <Icon name="fa-github" aria-hidden="true" />
             </a>
         </li>
     </ul>
@@ -211,7 +218,8 @@ const serviceMenuItems = [
         flex: 0 0 40px;
     }
 
-    .apps-hub-link img {
+    .apps-hub-link img,
+    .mobile-apps-link img {
         display: block;
         flex: 0 0 28px;
         width: 28px;
@@ -223,12 +231,15 @@ const serviceMenuItems = [
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 0.45rem;
-        padding: 0.6rem 0.75rem;
+        width: 40px;
+        height: 40px;
+        padding: 0;
         border: 1px solid var(--glass-border);
         border-radius: 12px;
-        font-size: 0.95rem;
-        white-space: nowrap;
+    }
+
+    .mobile-github-link :global(i) {
+        font-size: 1.25rem;
     }
 
     .retro-hud-badge {
