@@ -44,6 +44,14 @@ const homePath = `/${lang}/`;
         </ul>
         <div class="controls">
             <a
+                href="https://apps.avpdev.com/"
+                class="control-btn apps-hub-link"
+                aria-label={lang === "ru" ? "Приложения AVP-Dev" : "AVP-Dev Apps"}
+                title={lang === "ru" ? "Приложения AVP-Dev" : "AVP-Dev Apps"}
+            >
+                <img src="/apps-mark.svg" alt="" width="28" height="28" />
+            </a>
+            <a
                 href="https://github.com/AVP-Dev"
                 class="control-btn github-profile-link"
                 target="_blank"
@@ -152,6 +160,18 @@ const homePath = `/${lang}/`;
 </div>
 
 <style>
+    .apps-hub-link {
+        flex: 0 0 40px;
+    }
+
+    .apps-hub-link img {
+        display: block;
+        flex: 0 0 28px;
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+    }
+
     .retro-hud-badge {
         display: none !important;
     }
