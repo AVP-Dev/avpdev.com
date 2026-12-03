@@ -36,7 +36,31 @@ const homePath = `/${lang}/`;
         </a>
         <ul class="nav-links">
             <li><a href={getRelativeLocaleUrl(lang, 'project')}>{t("nav_portfolio")}</a></li>
-            <li><a href={lang === "ru" ? "/ru/uslugi/" : "/en/services/"}>{t("nav_services")}</a></li>
+            <li class="nav-dropdown">
+                <a class="nav-services-link" href={lang === "ru" ? "/ru/uslugi/" : "/en/services/"}>
+                    {t("nav_services")} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </a>
+                <div class="nav-dropdown-content">
+                    <a href={getRelativeLocaleUrl(lang, lang === "ru" ? "uslugi/razrabotka-saitov" : "services/website-development")} class="dropdown-item">
+                        <Icon name="fa-laptop-code" /><span class="dropdown-title">{t("nav_service_web")}</span>
+                    </a>
+                    <a href={getRelativeLocaleUrl(lang, lang === "ru" ? "uslugi/internet-magaziny" : "services/ecommerce-development")} class="dropdown-item">
+                        <Icon name="fa-shopping-cart" /><span class="dropdown-title">{t("nav_service_shop")}</span>
+                    </a>
+                    <a href={getRelativeLocaleUrl(lang, lang === "ru" ? "uslugi/telegram-mini-apps" : "services/telegram-mini-apps")} class="dropdown-item">
+                        <Icon name="fa-telegram-plane" /><span class="dropdown-title">{t("nav_service_tma")}</span>
+                    </a>
+                    <a href={getRelativeLocaleUrl(lang, lang === "ru" ? "uslugi/ai-integracii" : "services/ai-integration")} class="dropdown-item">
+                        <Icon name="fa-brain" /><span class="dropdown-title">{t("nav_service_ai")}</span>
+                    </a>
+                    <a href={getRelativeLocaleUrl(lang, lang === "ru" ? "uslugi/razrabotka-botov-i-parserov" : "services/bot-and-scraper-development")} class="dropdown-item">
+                        <Icon name="fa-robot" /><span class="dropdown-title">{t("nav_service_bots")}</span>
+                    </a>
+                    <a href={getRelativeLocaleUrl(lang, lang === "ru" ? "uslugi/saas-mvp" : "services/saas-mvp")} class="dropdown-item">
+                        <Icon name="fa-rocket" /><span class="dropdown-title">{t("nav_service_saas")}</span>
+                    </a>
+                </div>
+            </li>
             <li><a href={`/${lang}/blog/`}>{t("nav_blog")}</a></li>
             <li><a href={getRelativeLocaleUrl(lang, 'about')}>{t("nav_about")}</a></li>
             <li><a href={`/${lang}/contacts/`}>{lang === "ru" ? "Контакты" : "Contact"}</a></li>
