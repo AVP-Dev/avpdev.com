@@ -1,0 +1,67 @@
+---
+/**
+ * Breadcrumbs — «Главная / Раздел / Подраздел».
+ * Последний элемент — текущая страница (aria-current="page").
+ */
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: Crumb[];
+  label?: string;
+  class?: string;
+}
+
+const { items, label = 'Хлебные крошки', class: className = '' } = Astro.props;
+---
+
+<nav class:list={['ds-breadcrumbs', className]} aria-label={label}>
+  {
+    items.map((item, index) => {
+      const isLast = index === items.length - 1;
+      return (
+        <>
+          {index > 0 && <span class="ds-breadcrumbs__sep" aria-hidden="true">/</span>}
+          {item.href && !isLast ? (
+            <a class="ds-breadcrumbs__link" href={item.href}>{item.label}</a>
+          ) : (
+            <span class="ds-breadcrumbs__current" aria-current={isLast ? 'page' : undefined}>{item.label}</span>
+          )}
+        </>
+      );
+    })
+  }
+</nav>
+
+<style>
+  .ds-breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-gutter-sm);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-label-sm-size);
+    line-height: var(--ds-label-sm-line);
+    letter-spacing: var(--ds-label-sm-tracking);
+  }
+
+  .ds-breadcrumbs__link {
+    color: var(--ds-color-on-surface-variant);
+    text-decoration: none;
+    transition: var(--ds-transition-state);
+  }
+
+  .ds-breadcrumbs__link:hover {
+    color: var(--ds-color-primary);
+  }
+
+  .ds-breadcrumbs__current {
+    color: var(--ds-color-on-surface);
+  }
+
+  .ds-breadcrumbs__sep {
+    color: var(--ds-color-outline);
+  }
+</style>

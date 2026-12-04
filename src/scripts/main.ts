@@ -49,8 +49,8 @@ function setupMobileMenu() {
             return;
         }
 
-        // Оверлей: закрыть
-        if (target.closest('.mobile-nav-overlay')) {
+        // Оверлей или явная кнопка закрытия (bottom sheet) — закрыть
+        if (target.closest('.mobile-nav-overlay') || target.closest('[data-close-menu]')) {
             toggleMenu(false);
             return;
         }
@@ -209,13 +209,13 @@ function initializePage() {
             }
         }
 
-        document.querySelectorAll('.theme-switcher').forEach(switcher => {
-            while (switcher.firstChild) {
-                switcher.removeChild(switcher.firstChild);
-            }
-            const icon = document.createElement('i');
-            icon.className = theme === 'dark-theme' ? 'fas fa-sun' : 'fas fa-moon';
-            switcher.appendChild(icon);
+        // Иконки переключателя не пересоздаются: показ управляется темой через CSS.
+        document.querySelectorAll<HTMLElement>('.theme-switcher').forEach(switcher => {
+            const isLight = theme === 'light-theme';
+            switcher.dataset.activeTheme = isLight ? 'light' : 'dark';
+            switcher.setAttribute('aria-pressed', String(isLight));
+            const state = switcher.querySelector<HTMLElement>('[data-theme-state]');
+            if (state) state.textContent = isLight ? 'light' : 'dark';
         });
 
         updateModeSwitcherButtons(isRetro);
@@ -237,6 +237,21 @@ function initializePage() {
             applyThemeClasses(newTheme, isRetro);
             document.dispatchEvent(new CustomEvent('theme:changed', { detail: { theme: newTheme } }));
 
+            setTimeout(() => {
+                document.body.classList.remove('theme-transitioning');
+            }, 400);
+        });
+
+        // Сегментированный переключатель темы (мобильное меню): явный выбор
+        document.addEventListener('click', (e) => {
+            const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-theme-set]');
+            if (!btn) return;
+            const newTheme = btn.dataset.themeSet === 'light' ? 'light-theme' : 'dark-theme';
+            const isRetro = document.documentElement.classList.contains('retro-mode');
+            localStorage.setItem('theme', newTheme);
+            document.body.classList.add('theme-transitioning');
+            applyThemeClasses(newTheme, isRetro);
+            document.dispatchEvent(new CustomEvent('theme:changed', { detail: { theme: newTheme } }));
             setTimeout(() => {
                 document.body.classList.remove('theme-transitioning');
             }, 400);

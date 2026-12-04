@@ -1,0 +1,126 @@
+---
+/**
+ * Card — единая поверхность (карточка) дизайн-системы.
+ *
+ * Варианты:
+ *  - elevated     — статичный блок (принципы, метрики, сайдбар);
+ *  - action       — блок с действием внизу (услуги, связанные статьи);
+ *  - interactive  — карточка-ссылка (проекты, кейсы);
+ *  - plain        — контейнер без рамки (форма на фоне секции).
+ *
+ * Слоты: `media` (превью 16:9), default (контент), `footer` (CTA).
+ * Внутренние тексты размечаются классами ролей: ds-title-md, ds-body-md и т.д.
+ * Для подсветки заголовка при hover используйте класс ds-card__title.
+ */
+interface Props {
+  variant?: 'elevated' | 'action' | 'interactive' | 'plain';
+  href?: string;
+  as?: 'div' | 'article' | 'li';
+  padding?: 'none' | 'md' | 'lg' | 'xl';
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  variant = 'elevated',
+  href,
+  as = 'div',
+  padding = 'lg',
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const classes = ['ds-card', `ds-card--${variant}`, `ds-card--pad-${padding}`, className].filter(Boolean).join(' ');
+const Tag = href ? 'a' : as;
+const hasMedia = Astro.slots.has('media');
+const hasFooter = Astro.slots.has('footer');
+---
+
+<Tag class={classes} href={href} {...rest}>
+  {
+    hasMedia && (
+      <div class="ds-card__media">
+        <slot name="media" />
+      </div>
+    )
+  }
+  <div class="ds-card__body">
+    <slot />
+  </div>
+  {hasFooter && <div class="ds-card__footer"><slot name="footer" /></div>}
+</Tag>
+
+<style>
+  .ds-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-md);
+    height: 100%;
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius-card);
+    background: var(--ds-color-surface-container);
+    color: var(--ds-color-on-surface);
+    text-decoration: none;
+    overflow: hidden;
+    transition: var(--ds-transition-state);
+  }
+
+  .ds-card--pad-none { padding: 0; }
+  .ds-card--pad-md { padding: var(--ds-gutter-md); }
+  .ds-card--pad-lg { padding: var(--ds-gutter-lg); }
+  .ds-card--pad-xl { padding: var(--ds-gutter-xl); }
+
+  .ds-card--plain {
+    background: transparent;
+    border-color: transparent;
+    border-radius: 0;
+  }
+
+  .ds-card__media {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    overflow: hidden;
+    background: var(--ds-color-surface-high);
+  }
+
+  .ds-card__media :global(img),
+  .ds-card__media :global(picture),
+  .ds-card__media :global(svg) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ds-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ds-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gutter-sm);
+    margin-top: auto;
+  }
+
+  .ds-card--interactive:hover,
+  .ds-card--action:hover {
+    border-color: var(--ds-color-primary);
+  }
+
+  :global(.ds-card--interactive:hover .ds-card__title),
+  :global(.ds-card--action:hover .ds-card__title) {
+    color: var(--ds-color-primary);
+  }
+
+  :global(.ds-card__title) {
+    transition: var(--ds-transition-state);
+    color: var(--ds-color-on-surface);
+  }
+</style>

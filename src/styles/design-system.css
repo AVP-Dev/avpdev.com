@@ -1,0 +1,304 @@
+/* ==========================================================================
+   AVPdev Design System — база (layout, typography, utilities, a11y)
+   Загружается после tokens.css и legacy-стилей, до retro.css.
+
+   Содержит только то, что описывает дизайн-систему:
+   контейнер, вертикальный ритм секций, типографические роли, сетки, a11y.
+   Стили конкретных компонентов живут внутри компонентов (scoped) и
+   используют те же токены.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. База документа
+   -------------------------------------------------------------------------- */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px; /* высота sticky-шапки */
+  scrollbar-gutter: stable;
+}
+
+body {
+  background-color: var(--ds-color-bg);
+  color: var(--ds-color-on-surface);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--ds-color-primary) 30%, transparent);
+  color: var(--ds-color-on-surface);
+}
+
+/* --------------------------------------------------------------------------
+   2. A11y
+   -------------------------------------------------------------------------- */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ds-color-primary);
+  outline-offset: 3px;
+  border-radius: var(--ds-radius-sm);
+}
+
+.ds-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ds-skip-link {
+  position: absolute;
+  left: var(--ds-gutter-md);
+  top: -100%;
+  z-index: var(--ds-z-toast);
+  padding: var(--ds-gutter-sm) var(--ds-gutter-md);
+  border-radius: var(--ds-radius);
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  font: var(--ds-weight-semibold) var(--ds-label-lg-size) / 1 var(--ds-font-body);
+}
+
+.ds-skip-link:focus {
+  top: var(--ds-gutter-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Сетка и вертикальный ритм
+   -------------------------------------------------------------------------- */
+.ds-container {
+  width: 100%;
+  max-width: var(--ds-container);
+  margin-inline: auto;
+  padding-inline: var(--ds-page-margin);
+}
+
+.ds-section {
+  padding-block: var(--ds-section-mobile);
+  border-bottom: var(--ds-border);
+}
+
+.ds-section--flush {
+  border-bottom: 0;
+}
+
+@media (min-width: 768px) {
+  .ds-section {
+    padding-block: var(--ds-section);
+  }
+}
+
+.ds-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-gutter-md);
+}
+
+.ds-stack--xs { gap: var(--ds-gutter-xs); }
+.ds-stack--sm { gap: var(--ds-gutter-sm); }
+.ds-stack--lg { gap: var(--ds-gutter-lg); }
+.ds-stack--xl { gap: var(--ds-gutter-xl); }
+
+.ds-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-gutter-md);
+}
+
+.ds-baseline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ds-gutter-md);
+}
+
+.ds-grid {
+  display: grid;
+  gap: var(--ds-gutter-lg);
+  align-items: stretch;
+}
+
+.ds-grid--2 { grid-template-columns: 1fr; }
+.ds-grid--3 { grid-template-columns: 1fr; }
+
+@media (min-width: 640px) {
+  .ds-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 768px) {
+  .ds-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* --------------------------------------------------------------------------
+   4. Типографические роли (единственный способ задать текстовый стиль)
+   -------------------------------------------------------------------------- */
+.ds-display-lg,
+.ds-headline-lg,
+.ds-headline-md,
+.ds-title-md {
+  font-family: var(--ds-font-headline);
+  color: var(--ds-color-on-surface);
+  text-wrap: balance;
+}
+
+.ds-display-lg {
+  font-size: var(--ds-display-lg-mobile-size);
+  line-height: var(--ds-display-lg-mobile-line);
+  letter-spacing: var(--ds-display-lg-mobile-tracking);
+  font-weight: var(--ds-display-lg-weight);
+}
+
+.ds-headline-lg {
+  font-size: var(--ds-headline-lg-mobile-size);
+  line-height: var(--ds-headline-lg-mobile-line);
+  letter-spacing: var(--ds-headline-lg-mobile-tracking);
+  font-weight: var(--ds-headline-lg-weight);
+}
+
+.ds-headline-md {
+  font-size: var(--ds-headline-md-size);
+  line-height: var(--ds-headline-md-line);
+  letter-spacing: var(--ds-headline-md-tracking);
+  font-weight: var(--ds-headline-md-weight);
+}
+
+.ds-title-md {
+  font-size: var(--ds-title-md-size);
+  line-height: var(--ds-title-md-line);
+  letter-spacing: var(--ds-title-md-tracking);
+  font-weight: var(--ds-title-md-weight);
+}
+
+@media (min-width: 768px) {
+  .ds-display-lg {
+    font-size: var(--ds-display-lg-size);
+    line-height: var(--ds-display-lg-line);
+    letter-spacing: var(--ds-display-lg-tracking);
+  }
+
+  .ds-headline-lg {
+    font-size: var(--ds-headline-lg-size);
+    line-height: var(--ds-headline-lg-line);
+    letter-spacing: var(--ds-headline-lg-tracking);
+  }
+}
+
+.ds-body-lg {
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-body-lg-size);
+  line-height: var(--ds-body-lg-line);
+  font-weight: var(--ds-weight-regular);
+  color: var(--ds-color-on-surface-variant);
+  text-wrap: pretty;
+}
+
+.ds-body-md {
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-body-md-size);
+  line-height: var(--ds-body-md-line);
+  font-weight: var(--ds-weight-regular);
+  color: var(--ds-color-on-surface-variant);
+  text-wrap: pretty;
+}
+
+.ds-label-lg {
+  font-family: var(--ds-font-label);
+  font-size: var(--ds-label-lg-size);
+  line-height: var(--ds-label-lg-line);
+  font-weight: var(--ds-label-lg-weight);
+}
+
+.ds-label-sm {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-label-sm-size);
+  line-height: var(--ds-label-sm-line);
+  letter-spacing: var(--ds-label-sm-tracking);
+  font-weight: var(--ds-label-sm-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-mono { font-family: var(--ds-font-mono); }
+.ds-accent { color: var(--ds-color-primary); }
+.ds-muted { color: var(--ds-color-on-surface-variant); }
+.ds-balance { text-wrap: balance; }
+
+/* Ссылка-действие внутри текста/карточки («Все проекты →») */
+.ds-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-gutter-xs);
+  color: var(--ds-color-primary);
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-label-lg-size);
+  line-height: var(--ds-label-lg-line);
+  font-weight: var(--ds-label-lg-weight);
+  text-decoration: none;
+  transition: var(--ds-transition-state);
+}
+
+.ds-link:hover {
+  color: var(--ds-color-primary-hover);
+}
+
+.ds-link--muted {
+  color: var(--ds-color-on-surface-variant);
+}
+
+.ds-link--muted:hover {
+  color: var(--ds-color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   5. Формы: базовые правила для нативных элементов, чтобы новые страницы
+   не зависели от legacy-стилей. Полные компоненты — ui/Field.astro
+   -------------------------------------------------------------------------- */
+.ds-input,
+.ds-textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: var(--ds-radius-input);
+  border: 1px solid var(--ds-color-outline);
+  background: var(--ds-color-surface-low);
+  color: var(--ds-color-on-surface);
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-body-md-size);
+  line-height: var(--ds-body-md-line);
+  outline: none;
+  transition: var(--ds-transition-state);
+}
+
+.ds-input::placeholder,
+.ds-textarea::placeholder {
+  color: var(--ds-color-on-surface-variant);
+}
+
+.ds-input:focus,
+.ds-textarea:focus {
+  border-color: var(--ds-color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   6. Слои поверхностей: пока открыт bottom sheet/модалка, cookie-баннер
+   уходит под оверлей и не перекрывает меню.
+   -------------------------------------------------------------------------- */
+body.modal-open #cookie-banner {
+  z-index: var(--ds-z-header);
+}

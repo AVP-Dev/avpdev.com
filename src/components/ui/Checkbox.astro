@@ -1,0 +1,55 @@
+---
+/**
+ * Checkbox — согласие с политикой/офертой (слот для ссылки в подписи).
+ */
+interface Props {
+  name: string;
+  id?: string;
+  required?: boolean;
+  checked?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { name, id = name, required = false, checked = false, class: className = '', ...rest } = Astro.props;
+---
+
+<label class:list={['ds-checkbox', className]} for={id}>
+  <input
+    class="ds-checkbox__input"
+    type="checkbox"
+    id={id}
+    name={name}
+    required={required}
+    checked={checked}
+    {...rest}
+  />
+  <span class="ds-checkbox__label ds-body-md"><slot /></span>
+</label>
+
+<style>
+  .ds-checkbox {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--ds-gutter-sm);
+    cursor: pointer;
+  }
+
+  .ds-checkbox__input {
+    width: 16px;
+    height: 16px;
+    margin-top: 3px;
+    flex: none;
+    accent-color: var(--ds-color-primary);
+  }
+
+  .ds-checkbox__label {
+    color: var(--ds-color-on-surface-variant);
+  }
+
+  .ds-checkbox__label :global(a) {
+    color: var(--ds-color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>

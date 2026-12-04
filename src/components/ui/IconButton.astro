@@ -1,0 +1,108 @@
+---
+/**
+ * IconButton — квадратная/круглая кнопка-иконка (утилитарные действия шапки,
+ * соцсети в подвале, переключатели).
+ *
+ * Обязательно передавайте `label`: он становится aria-label и title.
+ */
+import Icon from './Icon.astro';
+import type { IconName } from './Icon.astro';
+
+interface Props {
+  icon?: IconName;
+  label: string;
+  href?: string;
+  target?: string;
+  rel?: string;
+  variant?: 'surface' | 'ghost' | 'primary';
+  size?: number;
+  iconSize?: number;
+  type?: 'button' | 'submit';
+  title?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  icon,
+  label,
+  href,
+  target,
+  rel,
+  variant = 'surface',
+  size = 36,
+  iconSize = 18,
+  type = 'button',
+  title,
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const classes = ['ds-icon-btn', `ds-icon-btn--${variant}`, className].filter(Boolean).join(' ');
+const style = `--ds-icon-btn-size:${size}px`;
+---
+
+{
+  href ? (
+    <a
+      href={href}
+      class={classes}
+      style={style}
+      aria-label={label}
+      title={title ?? label}
+      target={target}
+      rel={target === '_blank' ? rel ?? 'noopener noreferrer' : rel}
+      {...rest}
+    >
+      {icon ? <Icon name={icon} size={iconSize} aria-hidden="true" /> : <slot />}
+    </a>
+  ) : (
+    <button type={type} class={classes} style={style} aria-label={label} title={title ?? label} {...rest}>
+      {icon ? <Icon name={icon} size={iconSize} aria-hidden="true" /> : <slot />}
+    </button>
+  )
+}
+
+<style>
+  .ds-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-icon-btn-size);
+    height: var(--ds-icon-btn-size);
+    flex: none;
+    border-radius: var(--ds-radius-full);
+    border: 1px solid var(--ds-color-outline-variant);
+    background: var(--ds-color-surface-container);
+    color: var(--ds-color-on-surface-variant);
+    cursor: pointer;
+    text-decoration: none;
+    transition: var(--ds-transition-state);
+  }
+
+  .ds-icon-btn:hover {
+    color: var(--ds-color-on-surface);
+    border-color: var(--ds-color-outline);
+  }
+
+  .ds-icon-btn--ghost {
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .ds-icon-btn--ghost:hover {
+    background: var(--ds-color-surface-container);
+  }
+
+  .ds-icon-btn--primary {
+    background: var(--ds-color-primary);
+    border-color: var(--ds-color-primary);
+    color: var(--ds-color-on-primary);
+  }
+
+  .ds-icon-btn--primary:hover {
+    background: var(--ds-color-primary-hover);
+    border-color: var(--ds-color-primary-hover);
+    color: var(--ds-color-on-primary);
+  }
+</style>

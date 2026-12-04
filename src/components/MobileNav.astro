@@ -1,0 +1,371 @@
+---
+/**
+ * MobileNav — мобильное меню в виде bottom sheet (спецификация
+ * avpdev_design_system: html/MobileMenuExpanded.html).
+ *
+ * Открывается снизу, содержит:
+ *  - основные разделы (Проекты / Услуги / Блог / Бриф) с пояснениями;
+ *  - второстепенные разделы (Обо мне / FAQ / Контакты);
+ *  - ярлыки Приложения и GitHub;
+ *  - переключатель темы (Тёмная / Светлая) и RU / EN.
+ *
+ * Поведение (open/close, focus trap, Esc, закрытие по ссылке) обеспечивает
+ * src/scripts/main.ts через классы-хуки mobile-nav / mobile-nav-overlay.
+ */
+import Logo from './ui/Logo.astro';
+import Icon from './ui/Icon.astro';
+import IconButton from './ui/IconButton.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import { MAIN_NAV, SECONDARY_NAV, UTILITY_LINKS, navForLang, localePath, type Lang } from '../lib/nav';
+import type { IconName } from './ui/Icon.astro';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
+interface Props {
+  translationSlug?: string;
+}
+
+const { translationSlug } = Astro.props;
+const lang = getLangFromUrl(Astro.url) as Lang;
+const t = useTranslations(lang);
+
+const homeHref = localePath(lang, '/');
+const primary = navForLang(lang, MAIN_NAV);
+const secondary = navForLang(lang, SECONDARY_NAV);
+
+const icons: Record<string, IconName> = {
+  projects: 'code',
+  services: 'bolt',
+  blog: 'article',
+  brief: 'document',
+  about: 'brain',
+  faq: 'chat',
+  contacts: 'mail',
+};
+---
+
+<div class="mobile-nav-overlay"></div>
+
+<div
+  id="mobile-nav"
+  class="mobile-nav"
+  role="dialog"
+  aria-modal="true"
+  aria-label={t('menu_label')}
+>
+  <div class="mobile-nav__handle" aria-hidden="true"></div>
+
+  <div class="mobile-nav__head">
+    <Logo href={homeHref} class="mobile-nav__logo" size={22} label={t('alt_logo')} />
+    <IconButton label={t('menu_close')} data-close-menu size={32} iconSize={16}>
+      <Icon name="close" size={16} />
+    </IconButton>
+  </div>
+
+  <nav class="mobile-menu-list mobile-nav__primary" aria-label={t('aria_main_nav')}>
+    {
+      primary.map((item) => (
+        <a class="mobile-nav__item" href={item.href}>
+          <span class="mobile-nav__item-icon">
+            <Icon name={icons[item.id] ?? 'code'} size={18} />
+          </span>
+          <span class="mobile-nav__item-text">
+            <span class="ds-title-md">{item.label[lang]}</span>
+            {item.hint && <span class="ds-body-md mobile-nav__hint">{item.hint[lang]}</span>}
+          </span>
+          <Icon name="arrow-right" size={18} class="mobile-nav__item-arrow" />
+        </a>
+      ))
+    }
+  </nav>
+
+  <nav class="mobile-nav__secondary" aria-label={t('aria_main_nav')}>
+    {
+      secondary.map((item) => (
+        <a class="mobile-nav__secondary-link" href={item.href}>
+          {item.label[lang]}
+        </a>
+      ))
+    }
+  </nav>
+
+  <div class="mobile-nav__tiles">
+    <a class="mobile-nav__tile" href={UTILITY_LINKS.apps.url} target="_blank" rel="noopener noreferrer">
+      <span class="mobile-nav__tile-icon"><Icon name="apps" size={16} /></span>
+      <span class="mobile-nav__tile-text">
+        <span class="ds-label-lg">{UTILITY_LINKS.apps.label[lang]}</span>
+        <span class="ds-label-sm ds-muted">{UTILITY_LINKS.apps.hint[lang]}</span>
+      </span>
+      <Icon name="arrow-up-right" size={14} class="ds-muted" />
+    </a>
+    <a class="mobile-nav__tile" href={UTILITY_LINKS.github.url} target="_blank" rel="noopener noreferrer">
+      <span class="mobile-nav__tile-icon"><Icon name="github" size={16} /></span>
+      <span class="mobile-nav__tile-text">
+        <span class="ds-label-lg">{UTILITY_LINKS.github.label[lang]}</span>
+        <span class="ds-label-sm ds-muted">{UTILITY_LINKS.github.hint[lang]}</span>
+      </span>
+      <Icon name="arrow-up-right" size={14} class="ds-muted" />
+    </a>
+  </div>
+
+  <div class="mobile-nav__settings">
+    <div class="mobile-nav__segment" role="group" aria-label={t('theme_segmented_label')}>
+      <button type="button" class="mobile-nav__segment-btn" data-theme-set="dark">
+        <Icon name="moon" size={14} />
+        <span class="ds-label-sm">{t('theme_dark')}</span>
+      </button>
+      <button type="button" class="mobile-nav__segment-btn" data-theme-set="light">
+        <Icon name="sun" size={14} />
+        <span class="ds-label-sm">{t('theme_light')}</span>
+      </button>
+    </div>
+    <div class="mobile-nav__tools">
+      <!-- Терминал доступен только в ретро-режиме (сохранение функциональности) -->
+      <IconButton label={t('aria_terminal')} data-open-terminal class="terminal-trigger mobile-nav__terminal" size={32} iconSize={16}>
+        <Icon name="terminal" size={16} />
+      </IconButton>
+      <LanguageSwitcher translationSlug={translationSlug} />
+    </div>
+  </div>
+</div>
+
+<style>
+  .mobile-nav-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--ds-z-drawer) - 1);
+    background: var(--ds-overlay);
+    backdrop-filter: blur(var(--ds-backdrop-blur));
+    -webkit-backdrop-filter: blur(var(--ds-backdrop-blur));
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--ds-duration-surface) var(--ds-ease-surface), visibility var(--ds-duration-surface);
+  }
+
+  .mobile-nav-overlay.visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .mobile-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--ds-z-drawer);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-md);
+    max-height: 92svh;
+    overflow-y: auto;
+    padding: var(--ds-gutter-sm) var(--ds-gutter-md) var(--ds-gutter-lg);
+    background: var(--ds-color-surface-low);
+    border-top: 1px solid var(--ds-color-outline);
+    border-radius: var(--ds-radius-lg) var(--ds-radius-lg) 0 0;
+    box-shadow: var(--ds-shadow-sheet);
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform var(--ds-duration-surface) var(--ds-ease-surface), visibility var(--ds-duration-surface);
+  }
+
+  .mobile-nav.open {
+    transform: translateY(0);
+    visibility: visible;
+  }
+
+  .mobile-nav__handle {
+    width: 40px;
+    height: 4px;
+    margin: 0 auto;
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-outline);
+  }
+
+  .mobile-nav__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gutter-md);
+  }
+
+  .mobile-nav__primary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .mobile-nav__item {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gutter-md);
+    padding: 10px var(--ds-gutter-sm);
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius);
+    background: var(--ds-color-surface-container);
+    color: var(--ds-color-on-surface);
+    text-decoration: none;
+    transition: var(--ds-transition-state);
+  }
+
+  .mobile-nav__item:hover {
+    border-color: var(--ds-color-primary);
+  }
+
+  .mobile-nav__item-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: var(--ds-radius-sm);
+    border: 1px solid var(--ds-color-outline-variant);
+    background: var(--ds-color-surface);
+    color: var(--ds-color-on-surface-variant);
+  }
+
+  .mobile-nav__item-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .mobile-nav__hint {
+    color: var(--ds-color-on-surface-variant);
+  }
+
+  .mobile-nav__item-arrow {
+    margin-left: auto;
+    color: var(--ds-color-on-surface-variant);
+  }
+
+  .mobile-nav__secondary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-gutter-sm) var(--ds-gutter-md);
+    padding-top: var(--ds-gutter-xs);
+  }
+
+  .mobile-nav__secondary-link {
+    color: var(--ds-color-on-surface-variant);
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-body-md-size);
+    line-height: var(--ds-body-md-line);
+    text-decoration: none;
+  }
+
+  .mobile-nav__secondary-link:hover {
+    color: var(--ds-color-primary);
+  }
+
+  .mobile-nav__tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ds-gutter-sm);
+  }
+
+  .mobile-nav__tile {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gutter-sm);
+    padding: 10px;
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius);
+    background: var(--ds-color-surface-container);
+    color: var(--ds-color-on-surface);
+    text-decoration: none;
+    transition: var(--ds-transition-state);
+  }
+
+  .mobile-nav__tile:hover {
+    border-color: var(--ds-color-primary);
+  }
+
+  .mobile-nav__tile-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    flex: none;
+    border-radius: var(--ds-radius-sm);
+    border: 1px solid var(--ds-color-outline-variant);
+    background: var(--ds-color-surface);
+    color: var(--ds-color-on-surface);
+  }
+
+  .mobile-nav__tile-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .mobile-nav__settings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gutter-sm);
+    padding: var(--ds-gutter-sm);
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius);
+    background: var(--ds-color-surface);
+  }
+
+  .mobile-nav__segment {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-surface-low);
+  }
+
+  .mobile-nav__segment-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-gutter-xs);
+    padding: 6px 10px;
+    border: 0;
+    border-radius: var(--ds-radius-full);
+    background: transparent;
+    color: var(--ds-color-on-surface-variant);
+    cursor: pointer;
+    transition: var(--ds-transition-state);
+  }
+
+  :global(html.dark-theme) .mobile-nav__segment-btn[data-theme-set='dark'],
+  :global(html.light-theme) .mobile-nav__segment-btn[data-theme-set='light'] {
+    background: var(--ds-color-primary);
+    color: var(--ds-color-on-primary);
+  }
+
+  .mobile-nav__tools {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gutter-sm);
+    margin-left: auto;
+  }
+
+  .mobile-nav__terminal {
+    display: none;
+  }
+
+  :global(html.retro-mode) .mobile-nav__terminal {
+    display: inline-flex;
+  }
+
+  @media (min-width: 900px) {
+    .mobile-nav,
+    .mobile-nav-overlay {
+      display: none;
+    }
+  }
+
+  /* Ретро-тема: нижний лист вместо правой панели */
+  :global(html.retro-mode) .mobile-nav {
+    border-left: 0;
+    border-top: 2px solid var(--retro-cyan, var(--ds-color-primary));
+  }
+</style>

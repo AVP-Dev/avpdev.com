@@ -7,6 +7,17 @@
 > [!IMPORTANT]
 > **Architectural Paradigm**: This project emphasizes extreme decoupling, built-in type-safety via Astro Content Collections, and stateless integrations. This completely removes the need for a database or backend administration panel, dramatically shrinking the attack surface while maintaining full interactivity and content dynamism.
 
+## 🎨 Design System
+
+Visual layer is token-driven: `src/styles/tokens.css` (semantic CSS variables, dark/light/retro),
+`src/styles/design-system.css` (layout, typography roles, a11y), `src/components/ui/*` (primitives).
+Navigation, contacts and payment metadata live in `src/lib/nav.ts`.
+
+- Canon: `docs/DESIGN_SYSTEM.md`
+- Migration order & acceptance: `docs/DESIGN_MANIFEST.md`
+
+Do not add raw hex/px values or duplicate button/card markup in pages.
+
 ## 🧩 Architectural Topology
 
 The data flow is strictly unilateral, securing environment variables and executing sensitive operations purely on the server side.

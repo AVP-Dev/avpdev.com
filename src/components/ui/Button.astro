@@ -1,0 +1,184 @@
+---
+/**
+ * Button — единственный способ отрисовать кнопку/CTA.
+ *
+ * Варианты: primary | secondary | ghost | retro | link
+ * Размеры:  sm | md
+ *
+ * Никаких цветов/радиусов в разметке: всё берётся из токенов.
+ * `href` превращает кнопку в ссылку, `type` — в submit/reset/button.
+ */
+import Icon from './Icon.astro';
+import type { IconName } from './Icon.astro';
+
+interface Props {
+  variant?: 'primary' | 'secondary' | 'ghost' | 'retro' | 'link';
+  size?: 'sm' | 'md';
+  href?: string;
+  target?: string;
+  rel?: string;
+  type?: 'button' | 'submit' | 'reset';
+  icon?: IconName;
+  iconPosition?: 'start' | 'end';
+  full?: boolean;
+  class?: string;
+  id?: string;
+  [key: string]: unknown;
+}
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  type = 'button',
+  icon,
+  iconPosition = 'start',
+  full = false,
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const classes = ['ds-btn', `ds-btn--${variant}`, `ds-btn--${size}`, full ? 'ds-btn--full' : '', className]
+  .filter(Boolean)
+  .join(' ');
+---
+
+{
+  href ? (
+    <a href={href} class={classes} {...rest}>
+      {icon && iconPosition === 'start' && <Icon name={icon} size={18} aria-hidden="true" />}
+      <span class="ds-btn__label"><slot /></span>
+      {icon && iconPosition === 'end' && <Icon name={icon} size={18} aria-hidden="true" />}
+    </a>
+  ) : (
+    <button type={type} class={classes} {...rest}>
+      {icon && iconPosition === 'start' && <Icon name={icon} size={18} aria-hidden="true" />}
+      <span class="ds-btn__label"><slot /></span>
+      {icon && iconPosition === 'end' && <Icon name={icon} size={18} aria-hidden="true" />}
+    </button>
+  )
+}
+
+<style>
+  .ds-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-gutter-sm);
+    border: 1px solid transparent;
+    border-radius: var(--ds-radius-control);
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-label-lg-size);
+    line-height: var(--ds-label-lg-line);
+    font-weight: var(--ds-label-lg-weight);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: var(--ds-transition-state);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ds-btn__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-gutter-xs);
+  }
+
+  .ds-btn--md {
+    min-height: 44px;
+    padding: 10px 24px;
+  }
+
+  .ds-btn--sm {
+    min-height: 36px;
+    padding: 6px 16px;
+  }
+
+  .ds-btn--full {
+    width: 100%;
+  }
+
+  /* primary */
+  .ds-btn--primary {
+    background: var(--ds-color-primary);
+    border-color: var(--ds-color-primary);
+    color: var(--ds-color-on-primary);
+  }
+
+  .ds-btn--primary:hover {
+    background: var(--ds-color-primary-hover);
+    border-color: var(--ds-color-primary-hover);
+    color: var(--ds-color-on-primary);
+  }
+
+  /* secondary */
+  .ds-btn--secondary {
+    background: var(--ds-color-surface-container);
+    border-color: var(--ds-color-outline);
+    color: var(--ds-color-on-surface);
+  }
+
+  .ds-btn--secondary:hover {
+    background: var(--ds-color-surface-high);
+    border-color: var(--ds-color-primary);
+    color: var(--ds-color-on-surface);
+  }
+
+  /* ghost */
+  .ds-btn--ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--ds-color-on-surface-variant);
+  }
+
+  .ds-btn--ghost:hover {
+    color: var(--ds-color-on-surface);
+    background: var(--ds-color-surface-container);
+  }
+
+  /* retro — брендовая кнопка входа в ретро-режим (единственный градиент) */
+  .ds-btn--retro {
+    background: var(--ds-retro-gradient);
+    border-color: var(--ds-retro-border);
+    color: #ffffff;
+    box-shadow: var(--ds-retro-glow);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-label-sm-size);
+    letter-spacing: var(--ds-label-sm-tracking);
+  }
+
+  .ds-btn--retro:hover {
+    transform: scale(1.03);
+    color: #ffffff;
+  }
+
+  .ds-btn--retro:active {
+    transform: scale(0.98);
+  }
+
+  /* link — текстовая CTA-ссылка */
+  .ds-btn--link {
+    padding: 0;
+    min-height: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ds-color-primary);
+    white-space: normal;
+    text-align: left;
+  }
+
+  .ds-btn--link:hover {
+    color: var(--ds-color-primary-hover);
+  }
+
+  .ds-btn:disabled,
+  .ds-btn[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  :global(html.retro-mode) .ds-btn--retro {
+    font-family: var(--font-pixel, monospace);
+  }
+</style>

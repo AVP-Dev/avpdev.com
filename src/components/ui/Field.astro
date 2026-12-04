@@ -1,0 +1,147 @@
+---
+/**
+ * Field — поле формы (input / textarea) с подписью, иконкой, подсказкой и ошибкой.
+ * Все состояния (hover/focus/invalid) заданы токенами, разметка не дублируется.
+ */
+import Icon from './Icon.astro';
+import type { IconName } from './Icon.astro';
+
+interface Props {
+  name: string;
+  label: string;
+  type?: 'text' | 'email' | 'tel' | 'url' | 'date' | 'password';
+  as?: 'input' | 'textarea';
+  placeholder?: string;
+  hint?: string;
+  error?: string;
+  icon?: IconName;
+  required?: boolean;
+  rows?: number;
+  value?: string;
+  autocomplete?: string;
+  id?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  name,
+  label,
+  type = 'text',
+  as = 'input',
+  placeholder,
+  hint,
+  error,
+  icon,
+  required = false,
+  rows = 4,
+  value,
+  autocomplete,
+  id = name,
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const describedBy = [hint ? `${id}-hint` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined;
+---
+
+<div class:list={['ds-field', className]}>
+  <label class="ds-field__label" for={id}>
+    {label}{required && <span class="ds-field__required" aria-hidden="true"> *</span>}
+  </label>
+  <div class:list={['ds-field__control', icon && 'ds-field__control--with-icon']}>
+    {icon && <Icon name={icon} size={18} class="ds-field__icon" aria-hidden="true" />}
+    {
+      as === 'textarea' ? (
+        <textarea
+          id={id}
+          name={name}
+          rows={rows}
+          placeholder={placeholder}
+          required={required}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={describedBy}
+          class="ds-textarea"
+          {...rest}
+        >{value}</textarea>
+      ) : (
+        <input
+          id={id}
+          name={name}
+          type={type}
+          placeholder={placeholder}
+          required={required}
+          value={value}
+          autocomplete={autocomplete}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={describedBy}
+          class="ds-input"
+          {...rest}
+        />
+      )
+    }
+  </div>
+  {hint && <p class="ds-field__hint" id={`${id}-hint`}>{hint}</p>}
+  {error && <p class="ds-field__error" id={`${id}-error`}>{error}</p>}
+</div>
+
+<style>
+  .ds-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+    min-width: 0;
+  }
+
+  .ds-field__label {
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-label-lg-size);
+    line-height: var(--ds-label-lg-line);
+    font-weight: var(--ds-label-lg-weight);
+    color: var(--ds-color-on-surface);
+  }
+
+  .ds-field__required {
+    color: var(--ds-color-primary);
+  }
+
+  .ds-field__control {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .ds-field__control--with-icon :global(.ds-input),
+  .ds-field__control--with-icon :global(.ds-textarea) {
+    padding-left: 40px;
+  }
+
+  .ds-field__control :global(.ds-field__icon) {
+    position: absolute;
+    left: 14px;
+    color: var(--ds-color-on-surface-variant);
+    pointer-events: none;
+  }
+
+  .ds-field__control :global(.ds-textarea) {
+    resize: vertical;
+    min-height: 112px;
+  }
+
+  .ds-field__hint,
+  .ds-field__error {
+    margin: 0;
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-label-sm-size);
+    line-height: var(--ds-label-sm-line);
+    color: var(--ds-color-on-surface-variant);
+  }
+
+  .ds-field__error {
+    color: var(--ds-color-error);
+  }
+
+  .ds-field :global([aria-invalid='true']) {
+    border-color: var(--ds-color-error);
+  }
+</style>

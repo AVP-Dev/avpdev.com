@@ -1,0 +1,261 @@
+/* ==========================================================================
+   AVPdev Design System — Design Tokens
+   Единственный источник значений (цвет, типографика, отступы, радиусы, моция).
+
+   Источник: docs/DESIGN_SYSTEM.md (канон), avpdev_design_system.md (макет).
+   Правило: компоненты НЕ используют hex/px напрямую — только эти переменные.
+
+   Порядок загрузки: tokens.css → design-system.css → styles/*.css (legacy)
+                     → retro.css (переопределяет значения в ретро-режиме)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. Сырая палитра (brand palette). В компонентах не использовать.
+   -------------------------------------------------------------------------- */
+:root {
+  --ds-orange-500: #f97316;
+  --ds-orange-600: #ea580c;
+  --ds-orange-400: #ff8d4b;
+  --ds-orange-light: #ff8c00;
+
+  --ds-green-500: #22c55e;
+  --ds-amber-500: #f59e0b;
+  --ds-red-500: #ef4444;
+
+  /* Ретро-акцент бренда (кнопка РЕТРО ▶) — не часть основной палитры */
+  --ds-retro-gradient: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%);
+  --ds-retro-border: #a78bfa;
+  --ds-retro-glow: 0 0 20px rgba(139, 92, 246, 0.55);
+}
+
+/* --------------------------------------------------------------------------
+   1. СЕМАНТИЧЕСКИЕ ТОКЕНЫ — тёмная тема (по умолчанию)
+   -------------------------------------------------------------------------- */
+:root,
+html.dark-theme {
+  color-scheme: dark;
+
+  /* Accent / actions */
+  --ds-color-primary: var(--ds-orange-500);
+  --ds-color-primary-hover: var(--ds-orange-600);
+  --ds-color-primary-soft: var(--ds-orange-400);
+  --ds-color-on-primary: #1a0b00;
+  --ds-color-primary-container: #3b1805;
+  --ds-color-on-primary-container: #ffdcc7;
+
+  /* Surfaces */
+  --ds-color-secondary: #1e222e;
+  --ds-color-on-secondary: #f4f4f6;
+  --ds-color-bg: #090a0f;
+  --ds-color-on-bg: #f4f4f6;
+  --ds-color-surface: #090a0f;
+  --ds-color-surface-low: #101219;
+  --ds-color-surface-container: #151821;
+  --ds-color-surface-high: #1d212d;
+  --ds-color-on-surface: #f4f4f6;
+  --ds-color-on-surface-variant: #a3aab8;
+
+  /* Outlines */
+  --ds-color-outline: #343b4d;
+  --ds-color-outline-variant: #232836;
+
+  /* Status */
+  --ds-color-success: var(--ds-green-500);
+  --ds-color-warning: var(--ds-amber-500);
+  --ds-color-error: var(--ds-red-500);
+
+  /* Elevation (без тяжёлых теней: тонкая ступенька + hairline border) */
+  --ds-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --ds-shadow-sheet: 0 -16px 40px rgba(0, 0, 0, 0.65);
+
+  /* Backdrop / overlays */
+  --ds-overlay: rgba(0, 0, 0, 0.55);
+  --ds-backdrop-blur: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   2. СЕМАНТИЧЕСКИЕ ТОКЕНЫ — светлая тема
+   -------------------------------------------------------------------------- */
+html.light-theme {
+  color-scheme: light;
+
+  --ds-color-primary: var(--ds-orange-light);
+  --ds-color-primary-hover: var(--ds-orange-600);
+  --ds-color-primary-soft: var(--ds-orange-500);
+  --ds-color-on-primary: #18181b;
+  --ds-color-primary-container: #ffe8dc;
+  --ds-color-on-primary-container: #b83200;
+
+  --ds-color-secondary: #f4f4f5;
+  --ds-color-on-secondary: #18181b;
+  --ds-color-bg: #fafafa;
+  --ds-color-on-bg: #18181b;
+  --ds-color-surface: #fafafa;
+  --ds-color-surface-low: #f4f4f5;
+  --ds-color-surface-container: #ffffff;
+  --ds-color-surface-high: #e4e4e7;
+  --ds-color-on-surface: #18181b;
+  --ds-color-on-surface-variant: #3f3f46;
+
+  --ds-color-outline: #d4d4d8;
+  --ds-color-outline-variant: #e4e4e7;
+
+  --ds-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --ds-shadow-sheet: 0 -16px 40px rgba(0, 0, 0, 0.18);
+
+  --ds-overlay: rgba(0, 0, 0, 0.35);
+}
+
+/* --------------------------------------------------------------------------
+   3. ТИПОГРАФИКА
+   -------------------------------------------------------------------------- */
+:root {
+  --ds-font-display: 'Onest Variable', 'Onest', system-ui, sans-serif;
+  --ds-font-headline: var(--ds-font-display);
+  --ds-font-title: var(--ds-font-display);
+  --ds-font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --ds-font-label: var(--ds-font-body);
+  --ds-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --ds-weight-regular: 400;
+  --ds-weight-medium: 500;
+  --ds-weight-semibold: 600;
+  --ds-weight-bold: 700;
+  --ds-weight-extrabold: 800;
+
+  /* Type scale: размер / интерлиньяж / трекинг */
+  --ds-display-lg-size: 48px;
+  --ds-display-lg-line: 54px;
+  --ds-display-lg-tracking: -0.5px;
+  --ds-display-lg-weight: var(--ds-weight-extrabold);
+
+  --ds-display-lg-mobile-size: 32px;
+  --ds-display-lg-mobile-line: 38px;
+  --ds-display-lg-mobile-tracking: -0.25px;
+
+  --ds-headline-lg-size: 36px;
+  --ds-headline-lg-line: 42px;
+  --ds-headline-lg-tracking: -0.25px;
+  --ds-headline-lg-weight: var(--ds-weight-bold);
+
+  --ds-headline-lg-mobile-size: 28px;
+  --ds-headline-lg-mobile-line: 34px;
+  --ds-headline-lg-mobile-tracking: -0.15px;
+
+  --ds-headline-md-size: 22px;
+  --ds-headline-md-line: 28px;
+  --ds-headline-md-tracking: 0px;
+  --ds-headline-md-weight: var(--ds-weight-bold);
+
+  --ds-title-md-size: 18px;
+  --ds-title-md-line: 24px;
+  --ds-title-md-tracking: 0px;
+  --ds-title-md-weight: var(--ds-weight-semibold);
+
+  --ds-body-lg-size: 16px;
+  --ds-body-lg-line: 26px;
+  --ds-body-md-size: 14px;
+  --ds-body-md-line: 22px;
+
+  --ds-label-lg-size: 14px;
+  --ds-label-lg-line: 20px;
+  --ds-label-lg-weight: var(--ds-weight-semibold);
+
+  --ds-label-sm-size: 12px;
+  --ds-label-sm-line: 16px;
+  --ds-label-sm-tracking: 0.25px;
+  --ds-label-sm-weight: var(--ds-weight-medium);
+}
+
+/* --------------------------------------------------------------------------
+   4. ОТСТУПЫ, СЕТКА, РАДИУСЫ
+   -------------------------------------------------------------------------- */
+:root {
+  --ds-gutter-xs: 4px;
+  --ds-gutter-sm: 8px;
+  --ds-gutter-md: 16px;
+  --ds-gutter-lg: 24px;
+  --ds-gutter-xl: 32px;
+
+  --ds-section: 72px;
+  --ds-section-mobile: 48px;
+  --ds-page-margin: 24px;
+  --ds-container: 1200px;
+
+  --ds-radius-sm: 6px;
+  --ds-radius: 10px;
+  --ds-radius-md: 12px;
+  --ds-radius-lg: 16px;
+  --ds-radius-xl: 24px;
+  --ds-radius-full: 9999px;
+
+  --ds-border: 1px solid var(--ds-color-outline-variant);
+  --ds-border-strong: 1px solid var(--ds-color-outline);
+
+  /* Радиусы элементов управления: кнопка = pill, карточка = lg, input = radius */
+  --ds-radius-control: var(--ds-radius-full);
+  --ds-radius-card: var(--ds-radius-lg);
+  --ds-radius-input: var(--ds-radius);
+}
+
+/* --------------------------------------------------------------------------
+   5. МОЦИЯ И СЛОИ
+   -------------------------------------------------------------------------- */
+:root {
+  --ds-duration-state: 150ms;
+  --ds-ease-state: ease-out;
+  --ds-duration-surface: 240ms;
+  --ds-ease-surface: cubic-bezier(0.2, 0, 0, 1);
+  --ds-transition-state: color var(--ds-duration-state) var(--ds-ease-state),
+    background-color var(--ds-duration-state) var(--ds-ease-state),
+    border-color var(--ds-duration-state) var(--ds-ease-state),
+    opacity var(--ds-duration-state) var(--ds-ease-state),
+    transform var(--ds-duration-state) var(--ds-ease-state);
+
+  --ds-z-header: 100;
+  --ds-z-drawer: 200;
+  --ds-z-modal: 300;
+  --ds-z-toast: 400;
+}
+
+/* --------------------------------------------------------------------------
+   6. ПЕРЕХОДНЫЙ СЛОЙ (legacy bridge)
+   Старые компоненты используют эти имена. Значения — производные от токенов.
+   Удаляется по мере переноса страниц на примитивы (см. DESIGN_MANIFEST.md).
+   -------------------------------------------------------------------------- */
+:root,
+html.dark-theme {
+  --font-heading: var(--ds-font-headline);
+  --font-body: var(--ds-font-body);
+  --font-mono: var(--ds-font-mono);
+
+  --bg-color: var(--ds-color-bg);
+  --bg-color-rgb: 9, 10, 15;
+  --primary-color: var(--ds-color-surface-container);
+  --primary-color-rgb: 21, 24, 33;
+  --text-color: var(--ds-color-on-surface);
+  --text-secondary-color: var(--ds-color-on-surface-variant);
+  --accent-color: var(--ds-color-primary);
+  --accent-color-start: var(--ds-color-primary);
+  --accent-color-start-rgb: 249, 115, 22;
+  --accent-color-end: var(--ds-color-primary-soft);
+  --accent-color-end-rgb: 255, 141, 75;
+  --accent-gradient: linear-gradient(135deg, var(--ds-color-primary) 0%, var(--ds-color-primary-soft) 100%);
+  --border-color: var(--ds-color-outline-variant);
+  --glass-bg: rgba(21, 24, 33, 0.8);
+  --glass-border: var(--ds-color-outline);
+  --card-shadow: var(--ds-shadow-raised);
+  --tag-bg: rgba(255, 255, 255, 0.06);
+  --tag-text: var(--ds-color-on-surface-variant);
+}
+
+html.light-theme {
+  --bg-color-rgb: 250, 250, 250;
+  --primary-color-rgb: 255, 255, 255;
+  --accent-color-start-rgb: 255, 140, 0;
+  --accent-color-end-rgb: 234, 88, 12;
+  --glass-bg: rgba(255, 255, 255, 0.8);
+  --tag-bg: rgba(0, 0, 0, 0.05);
+}
+
+/* Ретро-режим объявляет собственные значения в retro.css (грузится последним). */

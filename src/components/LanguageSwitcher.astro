@@ -179,9 +179,53 @@ if (currentCitySlug) {
 </div>
 
 <style>
+    /* Сегментированный переключатель локали по дизайн-системе.
+       Классы .lang-switcher/.lang-btn сохранены как хуки ретро-темы. */
+    .lang-switcher {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--ds-color-outline-variant);
+        border-radius: var(--ds-radius-full);
+        background: var(--ds-color-surface-container);
+    }
+
+    .lang-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 30px;
+        padding: 4px 9px;
+        border: 0;
+        border-radius: var(--ds-radius-full);
+        background: transparent;
+        color: var(--ds-color-on-surface-variant);
+        font-family: var(--ds-font-mono);
+        font-size: var(--ds-label-sm-size);
+        line-height: var(--ds-label-sm-line);
+        letter-spacing: var(--ds-label-sm-tracking);
+        text-decoration: none;
+        cursor: pointer;
+        transition: var(--ds-transition-state);
+    }
+
+    .lang-btn:hover:not(.active) {
+        color: var(--ds-color-on-surface);
+    }
+
+    .lang-btn.active {
+        background: var(--ds-color-primary);
+        color: var(--ds-color-on-primary);
+    }
+
     .lang-btn.disabled {
         opacity: 0.35;
         cursor: not-allowed;
         pointer-events: none;
+    }
+
+    .lang-separator {
+        display: none;
     }
 </style>

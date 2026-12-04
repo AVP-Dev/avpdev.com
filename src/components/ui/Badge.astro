@@ -1,0 +1,63 @@
+---
+/**
+ * Badge — короткая метка: теги стека, статусы, платёжные методы, счётчики.
+ * Моно-типографика (JetBrains Mono) по дизайн-системе.
+ */
+interface Props {
+  variant?: 'outline' | 'accent' | 'solid' | 'muted' | 'status';
+  as?: 'span' | 'li';
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { variant = 'outline', as: Tag = 'span', class: className = '', ...rest } = Astro.props;
+---
+
+<Tag class:list={['ds-badge', `ds-badge--${variant}`, className]} {...rest}>
+  <slot />
+</Tag>
+
+<style>
+  .ds-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-gutter-xs);
+    padding: 4px 10px;
+    border: 1px solid var(--ds-color-outline);
+    border-radius: var(--ds-radius-sm);
+    background: var(--ds-color-surface-container);
+    color: var(--ds-color-on-surface);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-label-sm-size);
+    line-height: var(--ds-label-sm-line);
+    letter-spacing: var(--ds-label-sm-tracking);
+    font-weight: var(--ds-label-sm-weight);
+    white-space: nowrap;
+  }
+
+  .ds-badge--accent {
+    background: transparent;
+    border-color: transparent;
+    color: var(--ds-color-primary);
+    padding-inline: 0;
+  }
+
+  .ds-badge--solid {
+    background: var(--ds-color-primary);
+    border-color: var(--ds-color-primary);
+    color: var(--ds-color-on-primary);
+  }
+
+  .ds-badge--muted {
+    background: var(--ds-color-surface-low);
+    border-color: var(--ds-color-outline-variant);
+    color: var(--ds-color-on-surface-variant);
+  }
+
+  .ds-badge--status {
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-surface-low);
+    border-color: var(--ds-color-outline-variant);
+    color: var(--ds-color-on-surface-variant);
+  }
+</style>
