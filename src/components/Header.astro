@@ -22,6 +22,9 @@ import AppsMark from './ui/AppsMark.astro';
 import MobileNav from './MobileNav.astro';
 import RetroAudioPlayer from './RetroAudioPlayer.astro';
 import { MAIN_NAV, UTILITY_LINKS, navForLang, localePath, type Lang } from '../lib/nav';
+import { NAV_LABEL_KEYS, services, servicePath } from '../data/services';
+import { iconForFa } from '../lib/serviceIcons';
+import type { TranslationKey } from '../env.d.ts';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 
 interface Props {
@@ -41,6 +44,16 @@ const isActive = (href: string) => {
   return currentPath === base || currentPath.startsWith(`${base}/`);
 };
 
+const servicesMenu = ['ai', 'saas', 'bots', 'tma', 'shop', 'websites']
+  .map((id) => services.find((service) => service.id === id))
+  .filter((service): service is (typeof services)[number] => Boolean(service))
+  .map((service) => ({
+    id: service.id,
+    href: servicePath(service.id, lang),
+    label: t(NAV_LABEL_KEYS[service.id] as TranslationKey),
+    icon: iconForFa(service.features[lang][0]?.icon ?? service.section[lang].icon),
+  }));
+
 const appsLabel = lang === 'ru' ? 'Приложения AVP-Dev' : 'AVP-Dev Apps';
 const githubLabel = lang === 'ru' ? 'GitHub AVP-Dev' : 'AVP-Dev on GitHub';
 ---
@@ -53,15 +66,37 @@ const githubLabel = lang === 'ru' ? 'GitHub AVP-Dev' : 'AVP-Dev on GitHub';
 
     <nav class="nav-links site-header__nav" aria-label={t('aria_main_nav')}>
       {
-        navItems.map((item) => (
-          <a
-            class:list={['site-header__link', isActive(item.href) && 'is-active']}
-            href={item.href}
-            aria-current={isActive(item.href) ? 'page' : undefined}
-          >
-            {item.label[lang]}
-          </a>
-        ))
+        navItems.map((item) =>
+          item.id === 'services' ? (
+            <div class="site-header__dropdown-wrap">
+              <a
+                class:list={['site-header__link site-header__link--dropdown', isActive(item.href) && 'is-active']}
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                aria-haspopup="true"
+              >
+                {item.label[lang]}
+                <Icon name="chevron-down" size={14} class="site-header__chevron" />
+              </a>
+              <div class="site-header__dropdown" role="group" aria-label={t('nav_services')}>
+                {servicesMenu.map((entry) => (
+                  <a class="site-header__dropdown-item" href={entry.href}>
+                    <Icon name={entry.icon} size={16} class="ds-accent" />
+                    <span>{entry.label}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <a
+              class:list={['site-header__link', isActive(item.href) && 'is-active']}
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              {item.label[lang]}
+            </a>
+          ),
+        )
       }
     </nav>
 
@@ -160,6 +195,79 @@ const githubLabel = lang === 'ru' ? 'GitHub AVP-Dev' : 'AVP-Dev on GitHub';
 
   .site-header__link:hover {
     color: var(--ds-color-primary);
+  }
+
+  /* --- Выпадающее меню услуг (наведение и клавиатура) --- */
+  .site-header__dropdown-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .site-header__link--dropdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .site-header__chevron {
+    transition: transform var(--ds-duration-state) var(--ds-ease-state);
+  }
+
+  .site-header__dropdown-wrap:hover .site-header__chevron,
+  .site-header__dropdown-wrap:focus-within .site-header__chevron {
+    transform: rotate(180deg);
+  }
+
+  .site-header__dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 50%;
+    transform: translate(-50%, -6px);
+    z-index: calc(var(--ds-z-header) + 5);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(210px, 1fr));
+    gap: 2px;
+    min-width: 460px;
+    padding: var(--ds-gutter-sm);
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-color-surface-container);
+    box-shadow: var(--ds-shadow-sheet);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--ds-duration-state) var(--ds-ease-state),
+      transform var(--ds-duration-state) var(--ds-ease-state),
+      visibility var(--ds-duration-state);
+  }
+
+  .site-header__dropdown-wrap:hover .site-header__dropdown,
+  .site-header__dropdown-wrap:focus-within .site-header__dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+    pointer-events: auto;
+  }
+
+  .site-header__dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gutter-sm);
+    padding: 8px 10px;
+    border-radius: var(--ds-radius-sm);
+    color: var(--ds-color-on-surface-variant);
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-body-md-size);
+    line-height: var(--ds-body-md-line);
+    text-decoration: none;
+    transition: var(--ds-transition-state);
+  }
+
+  .site-header__dropdown-item:hover,
+  .site-header__dropdown-item:focus-visible {
+    color: var(--ds-color-on-surface);
+    background: var(--ds-color-surface-low);
   }
 
   .site-header__link.is-active {
