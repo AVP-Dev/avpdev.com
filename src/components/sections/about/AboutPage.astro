@@ -11,8 +11,9 @@ import Button from '../../ui/Button.astro';
 import Card from '../../ui/Card.astro';
 import Badge from '../../ui/Badge.astro';
 import SectionHeader from '../../ui/SectionHeader.astro';
+import ContactSection from '../shared/ContactSection.astro';
 import { ABOUT_PRINCIPLES, ABOUT_STACK, ENGINEERING_START_YEAR } from '../../../data/about';
-import { CONTACTS, localePath, type Lang } from '../../../lib/nav';
+import { localePath, type Lang } from '../../../lib/nav';
 import { useTranslations } from '../../../i18n/utils';
 
 interface Props {
@@ -31,8 +32,6 @@ const metrics = [
   { value: `${projects.length}+`, label: t('about_metric_projects_label'), accent: false },
 ];
 
-const ctaTitle = t('about_cta_title');
-const ctaDesc = t('about_cta_desc');
 ---
 
 <section class="ds-section">
@@ -111,21 +110,10 @@ const ctaDesc = t('about_cta_desc');
         ))
       }
     </div>
-
-    <Card padding="xl" class="about-cta">
-      <div class="ds-stack ds-stack--xs">
-        <h2 class="ds-headline-md">{ctaTitle}</h2>
-        <p class="ds-body-md">{ctaDesc}</p>
-      </div>
-      <div class="ds-row">
-        <Button href={localePath(lang, '/brief/')} variant="primary">{t('home_contact_brief')}</Button>
-        <Button href={CONTACTS.telegramUrl} variant="secondary" target="_blank" icon="send">
-          {t('home_contact_telegram')}
-        </Button>
-      </div>
-    </Card>
   </div>
 </section>
+
+<ContactSection />
 
 <style>
   .about-hero {
@@ -177,16 +165,6 @@ const ctaDesc = t('about_cta_desc');
     list-style: none;
   }
 
-  .about-cta {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--ds-gutter-lg);
-  }
-
-  .about-cta h2 {
-    margin: 0;
-  }
 
   @media (min-width: 768px) {
     .about-stack {
@@ -194,13 +172,6 @@ const ctaDesc = t('about_cta_desc');
     }
   }
 
-  @media (min-width: 900px) {
-    .about-cta {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-  }
 
   @media (min-width: 1024px) {
     .about-hero {

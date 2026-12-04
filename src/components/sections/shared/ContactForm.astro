@@ -66,26 +66,26 @@ const turnstileSiteKey = String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x
     </div>
 
     <div class="contact-form__footer">
-      <div class="contact-form__aside">
-        <Checkbox name="consent" id="legal-consent" required>
+      <div class="contact-form__top">
+        <Checkbox name="consent" id="legal-consent" required class="contact-form__consent">
           {t('form_consent_prefix')}{' '}
           <a href={localePath(lang, '/legal/public-offer/')}>{t('form_consent_offer')}</a>{' '}
           {t('form_consent_and')}{' '}
           <a href={localePath(lang, '/legal/privacy-policy/')}>{t('form_consent_data')}</a>.
         </Checkbox>
 
-        <p id="consent-error" class="contact-form__error hidden">{t('form_consent_required')}</p>
-
-        <span class="contact-form__turnstile">
-          <span class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="auto" data-appearance="interaction-only"></span>
-        </span>
+        <div class="contact-form__submit">
+          <Button type="submit" id="submit-button" icon="arrow-right" iconPosition="end">
+            {t('form_button')}
+          </Button>
+          <span id="form-spinner" class="contact-form__spinner" hidden aria-hidden="true"></span>
+        </div>
       </div>
 
-      <div class="contact-form__submit">
-        <Button type="submit" id="submit-button" icon="arrow-right" iconPosition="end">
-          {t('form_button')}
-        </Button>
-        <span id="form-spinner" class="contact-form__spinner" hidden aria-hidden="true"></span>
+      <p id="consent-error" class="contact-form__error hidden">{t('form_consent_required')}</p>
+
+      <div class="contact-form__turnstile">
+        <span class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="auto" data-appearance="always"></span>
       </div>
     </div>
   </form>
@@ -127,26 +127,44 @@ const turnstileSiteKey = String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x
     margin-top: calc(var(--ds-gutter-sm) * -1);
   }
 
+  /* Согласие и кнопка — в одной строке (кнопка прижата вправо и выровнена
+     по верхней строке текста согласия), Cloudflare — отдельной строкой по центру. */
   .contact-form__footer {
     display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-md);
+  }
+
+  .contact-form__top {
+    display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: flex-start;
     justify-content: space-between;
     gap: var(--ds-gutter-md);
   }
 
-  .contact-form__aside {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-gutter-sm);
+  .contact-form__consent {
     flex: 1 1 260px;
+    align-items: flex-start;
     min-width: 0;
   }
 
+  @media (min-width: 640px) {
+    /* На широких экранах кнопка стоит справа от согласия (поднята),
+       а Cloudflare — отдельной строкой по центру под ними. */
+    .contact-form__top {
+      flex-wrap: nowrap;
+      align-items: flex-start;
+    }
+  }
+
+  /* Зарезервированное место под виджет: карточка не «прыгает» при его появлении */
   .contact-form__turnstile {
     display: flex;
-    min-height: 0;
+    justify-content: center;
     align-items: center;
+    min-height: 65px;
+    width: 100%;
   }
 
   .contact-form__submit {

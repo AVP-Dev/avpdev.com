@@ -11,15 +11,14 @@ import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
 import Badge from '../components/ui/Badge.astro';
-import Button from '../components/ui/Button.astro';
-import Card from '../components/ui/Card.astro';
 import SectionHeader from '../components/ui/SectionHeader.astro';
 import Toc from '../components/ui/Toc.astro';
 import BlogCard from '../components/blog/BlogCard.astro';
+import ContactSection from '../components/sections/shared/ContactSection.astro';
 import CompanionLink from '../components/CompanionLink.astro';
 import { readingTime } from '../lib/readingTime';
 import { formatDate } from '../lib/dates';
-import { CONTACTS, localePath, type Lang } from '../lib/nav';
+import { localePath, type Lang } from '../lib/nav';
 import { useTranslations } from '../i18n/utils';
 
 interface Heading {
@@ -143,22 +142,7 @@ const tocItems = headings
     )
   }
 
-  <section class="ds-section ds-section--flush">
-    <div class="ds-container">
-      <Card padding="xl" class="article-cta">
-        <div class="article-cta__text">
-          <h2 class="ds-headline-md">{t('blog_cta_title')}</h2>
-          <p class="ds-body-md">{t('blog_cta_p')}</p>
-        </div>
-        <div class="ds-row">
-          <Button href={localePath(lang, '/brief/')} variant="primary">{t('home_contact_brief')}</Button>
-          <Button href={CONTACTS.telegramUrl} variant="secondary" target="_blank" icon="send">
-            Telegram
-          </Button>
-        </div>
-      </Card>
-    </div>
-  </section>
+  <ContactSection />
 </BaseLayout>
 
 <style>
@@ -227,30 +211,6 @@ const tocItems = headings
     min-width: 0;
   }
 
-  .article-cta {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--ds-gutter-lg);
-  }
-
-  .article-cta__text {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-gutter-xs);
-  }
-
-  .article-cta__text h2 {
-    margin: 0;
-  }
-
-  @media (min-width: 768px) {
-    .article-cta {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-  }
 
   @media (min-width: 1024px) {
     .article-body {

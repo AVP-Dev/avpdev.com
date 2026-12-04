@@ -404,6 +404,24 @@ body.modal-open #cookie-banner {
   font-size: inherit;
 }
 
+/* Shiki с двумя темами: панель и цвета токенов берём из темы сайта,
+   а не из вшитых значений GitHub-dark. */
+.ds-prose pre.astro-code {
+  background: var(--ds-color-code-bg) !important;
+  border: 1px solid var(--ds-color-code-border);
+}
+
+.ds-prose pre.astro-code code,
+.ds-prose pre.astro-code code span {
+  color: var(--shiki-dark);
+  background-color: transparent !important;
+}
+
+html.light-theme .ds-prose pre.astro-code code,
+html.light-theme .ds-prose pre.astro-code code span {
+  color: var(--shiki-light);
+}
+
 .ds-prose table {
   width: 100%;
   border-collapse: collapse;
@@ -423,13 +441,16 @@ body.modal-open #cookie-banner {
 .ds-prose th {
   color: var(--ds-color-on-surface);
   font-weight: var(--ds-weight-semibold);
-  background: var(--ds-color-code-bg);
+  background: var(--ds-color-surface-high);
   border-bottom: 1px solid var(--ds-color-code-border);
 }
 
 .ds-prose blockquote {
-  padding-left: var(--ds-gutter-md);
+  padding: var(--ds-gutter-md) var(--ds-gutter-lg);
+  border: 1px solid var(--ds-color-outline-variant);
   border-left: 2px solid var(--ds-color-primary);
+  border-radius: 0 var(--ds-radius) var(--ds-radius) 0;
+  background: var(--ds-color-surface-low);
   color: var(--ds-color-on-surface-variant);
 }
 

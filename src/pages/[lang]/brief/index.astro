@@ -2,8 +2,6 @@
 // src/pages/[lang]/brief/index.astro
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import BriefForm from "../../../components/sections/brief/BriefForm.astro";
-import SuccessModal from "../../../components/modals/SuccessModal.astro";
-import ErrorModal from "../../../components/modals/ErrorModal.astro";
 import type { Lang } from "../../../lib/nav";
 
 export const prerender = true;
@@ -17,6 +15,4 @@ const { lang } = Astro.params as { lang: Lang };
 
 <BaseLayout title="brief_page_title" description="brief_page_desc">
     <BriefForm lang={lang} />
-    <SuccessModal />
-    <ErrorModal />
 </BaseLayout>

@@ -67,6 +67,15 @@ export default defineConfig({
       remarkPlugins: [remarkHeadingId],
       rehypePlugins: [rehypeExternalLinks],
     }),
+    // Подсветка кода/схем на две темы: без этого Shiki жёстко вшивал
+    // GitHub-dark (тёмный блок и светлые токены даже в светлой теме).
+    shikiConfig: {
+      themes: {
+        dark: 'github-dark',
+        light: 'github-light',
+      },
+      defaultColor: false,
+    },
   },
 
   // 2. Настройка серверного рендеринга (Node.js)

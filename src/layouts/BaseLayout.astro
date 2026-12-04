@@ -10,6 +10,8 @@ import RetroArcadeModal from '../components/RetroArcadeModal.astro';
 import RetroTerminalModal from '../components/RetroTerminalModal.astro';
 import RetroBackground from '../components/RetroBackground.astro';
 import RetroAchievementsToast from '../components/RetroAchievementsToast.astro';
+import SuccessModal from '../components/modals/SuccessModal.astro';
+import ErrorModal from '../components/modals/ErrorModal.astro';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 import type { ui } from '../i18n/ui';
 import { locations } from '../data/locations';
@@ -530,6 +532,8 @@ const globalOrganizationSchema = {
     <RetroArcadeModal />
     <RetroTerminalModal />
     <RetroAchievementsToast />
+    <SuccessModal />
+    <ErrorModal />
     </>
 )}
 
