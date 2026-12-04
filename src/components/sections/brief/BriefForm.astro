@@ -13,6 +13,7 @@ import Card from '../../ui/Card.astro';
 import Field from '../../ui/Field.astro';
 import Checkbox from '../../ui/Checkbox.astro';
 import ChoiceGroup from '../../ui/ChoiceGroup.astro';
+import FormNotice from '../../ui/FormNotice.astro';
 import Icon from '../../ui/Icon.astro';
 import { CONTACTS, localePath, type Lang } from '../../../lib/nav';
 import { useTranslations } from '../../../i18n/utils';
@@ -218,7 +219,6 @@ const supportOptions = [
         id="brief-form"
         class="brief-form"
         data-lang={lang}
-        data-turnstile-alert={t('brief_alert_turnstile')}
         novalidate
       >
         <div id="step-1" class="form-block" data-step="1">
@@ -425,6 +425,8 @@ const supportOptions = [
             </Checkbox>
 
             <p id="consent-error" class="brief-error hidden">{t('form_consent_required')}</p>
+
+            <FormNotice kind="turnstile" />
 
             <div class="brief-submit">
               <Button type="submit" id="brief-submit" icon="arrow-right" iconPosition="end">

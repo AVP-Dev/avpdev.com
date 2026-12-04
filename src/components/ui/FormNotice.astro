@@ -1,0 +1,140 @@
+---
+/**
+ * FormNotice — заметная, но аккуратная плашка внутри формы.
+ *
+ * Заменяет `window.alert()`: браузерное окно «avpdev.com says…» выглядит как
+ * сбой, не объясняет причину и не даёт действий. Здесь — причина, что делать
+ * (обновить страницу), что будет с введёнными данными и запасной канал связи.
+ *
+ * Показывается скриптом: src/scripts/forms/formNotice.ts.
+ * Плашка рендерится сервером (тексты из i18n), JS только переключает hidden,
+ * поэтому разметку можно вставить в любую форму без дублирования копий.
+ */
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { CONTACTS } from '../../lib/nav';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+
+interface Props {
+  /** Идентификатор причины — по нему плашку находит скрипт. */
+  kind?: string;
+  class?: string;
+}
+
+const { kind = 'turnstile', class: className = '' } = Astro.props;
+const t = useTranslations(getLangFromUrl(Astro.url));
+---
+
+<div
+  class:list={['ds-notice', className]}
+  data-form-notice={kind}
+  role="alert"
+  aria-live="assertive"
+  tabindex="-1"
+  hidden
+>
+  <span class="ds-notice__icon" aria-hidden="true">
+    <Icon name="shield" size={20} />
+  </span>
+
+  <div class="ds-notice__body">
+    <p class="ds-notice__title">{t('form_notice_turnstile_title')}</p>
+    <p class="ds-notice__text">{t('form_notice_turnstile_text')}</p>
+    <p class="ds-notice__hint">{t('form_notice_turnstile_hint')}</p>
+
+    <div class="ds-notice__actions">
+      <Button type="button" variant="secondary" size="sm" data-notice-reload>
+        {t('form_notice_reload')}
+      </Button>
+      <a
+        class="ds-link"
+        href={CONTACTS.telegramUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {t('form_notice_telegram')}
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ds-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-gutter-md);
+    padding: var(--ds-gutter-md) var(--ds-gutter-lg);
+    border: 1px solid var(--ds-color-primary);
+    border-radius: var(--ds-radius-card);
+    /* Оранжевый акцент тонкой подложкой: заметно, но не кричит как alert(). */
+    background: color-mix(in srgb, var(--ds-color-primary) 8%, var(--ds-color-surface-container));
+  }
+
+  .ds-notice[hidden] {
+    display: none;
+  }
+
+  .ds-notice:focus-visible {
+    outline: 2px solid var(--ds-color-primary);
+    outline-offset: 2px;
+  }
+
+  .ds-notice__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--ds-radius-full);
+    background: color-mix(in srgb, var(--ds-color-primary) 18%, transparent);
+    color: var(--ds-color-primary);
+  }
+
+  .ds-notice__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-xs);
+    min-width: 0;
+  }
+
+  .ds-notice__title {
+    margin: 0;
+    font-family: var(--ds-font-heading);
+    font-size: var(--ds-title-sm-size, 1rem);
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--ds-color-on-surface);
+  }
+
+  .ds-notice__text {
+    margin: 0;
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-body-md-size);
+    line-height: var(--ds-body-md-line);
+    color: var(--ds-color-on-surface);
+  }
+
+  .ds-notice__hint {
+    margin: 0;
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-label-sm-size);
+    line-height: var(--ds-label-sm-line);
+    color: var(--ds-color-on-surface-variant);
+  }
+
+  .ds-notice__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-gutter-md);
+    margin-top: var(--ds-gutter-xs);
+  }
+
+  @media (max-width: 480px) {
+    .ds-notice {
+      padding: var(--ds-gutter-md);
+      gap: var(--ds-gutter-sm);
+    }
+  }
+</style>

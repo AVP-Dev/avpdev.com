@@ -119,3 +119,102 @@ export const locations: Location[] = [
   { slug: 'perth', name_ru: 'Перт', name_en: 'Perth', country: 'AU' },
   { slug: 'adelaide', name_ru: 'Аделаида', name_en: 'Adelaide', country: 'AU' },
 ];
+
+/**
+ * Группировка для страницы географии: регион → группы стран → города.
+ * Города представлены слагами из `locations`, чтобы названия не дублировались
+ * и не расходились между RU/EN. Группы стран объединены так же, как в макете
+ * (например «Великобритания и Германия»), чтобы карточка оставалась читаемой.
+ */
+export interface LocationGroup {
+  /** Подпись группы стран (RU/EN). */
+  label: Record<'ru' | 'en', string>;
+  cities: string[];
+}
+
+export interface LocationRegion {
+  id: string;
+  label: Record<'ru' | 'en', string>;
+  /** Часовые пояса и рабочие языки — одинаково в обеих локалях. */
+  meta: string;
+  groups: LocationGroup[];
+}
+
+export const LOCATION_REGIONS: LocationRegion[] = [
+  {
+    id: 'cis',
+    label: { ru: 'СНГ', en: 'CIS' },
+    meta: 'UTC+3 … UTC+6 · RU',
+    groups: [
+      {
+        label: { ru: 'Беларусь', en: 'Belarus' },
+        cities: ['minsk', 'brest', 'vitebsk', 'gomel', 'grodno', 'mogilev'],
+      },
+      {
+        label: { ru: 'Россия', en: 'Russia' },
+        cities: ['moscow', 'saint-petersburg', 'yekaterinburg', 'kazan', 'krasnodar', 'novosibirsk', 'sochi'],
+      },
+      {
+        label: { ru: 'Казахстан', en: 'Kazakhstan' },
+        cities: ['almaty', 'astana', 'karaganda', 'shymkent'],
+      },
+    ],
+  },
+  {
+    id: 'europe',
+    label: { ru: 'Европа', en: 'Europe' },
+    meta: 'UTC+0 … UTC+3 · RU / EN',
+    groups: [
+      {
+        label: { ru: 'Великобритания и Германия', en: 'United Kingdom and Germany' },
+        cities: ['london', 'manchester', 'birmingham', 'edinburgh', 'glasgow', 'berlin', 'munich', 'frankfurt', 'hamburg', 'cologne', 'stuttgart'],
+      },
+      {
+        label: { ru: 'Польша, Прибалтика и Чехия', en: 'Poland, the Baltics and Czechia' },
+        cities: ['warsaw', 'krakow', 'wroclaw', 'poznan', 'vilnius', 'riga', 'tallinn', 'prague'],
+      },
+      {
+        label: { ru: 'Франция, Испания, Италия и Нидерланды', en: 'France, Spain, Italy and the Netherlands' },
+        cities: ['paris', 'lyon', 'marseille', 'toulouse', 'madrid', 'barcelona', 'valencia', 'seville', 'rome', 'milan', 'naples', 'turin', 'amsterdam'],
+      },
+    ],
+  },
+  {
+    id: 'americas',
+    label: { ru: 'Америка и Океания', en: 'Americas and Oceania' },
+    meta: 'UTC-8 … UTC-3 · EN / RU',
+    groups: [
+      {
+        label: { ru: 'США', en: 'United States' },
+        cities: ['new-york', 'boston', 'washington', 'los-angeles', 'san-francisco', 'miami', 'atlanta', 'denver', 'chicago', 'austin', 'seattle', 'houston', 'las-vegas'],
+      },
+      {
+        label: { ru: 'Канада', en: 'Canada' },
+        cities: ['toronto', 'montreal', 'vancouver', 'calgary'],
+      },
+      {
+        label: { ru: 'Австралия', en: 'Australia' },
+        cities: ['sydney', 'melbourne', 'brisbane', 'perth', 'adelaide'],
+      },
+    ],
+  },
+  {
+    id: 'asia',
+    label: { ru: 'Азия и Ближний Восток', en: 'Asia and the Middle East' },
+    meta: 'UTC+4 … UTC+9 · EN / RU',
+    groups: [
+      {
+        label: { ru: 'ОАЭ', en: 'United Arab Emirates' },
+        cities: ['dubai', 'abu-dhabi'],
+      },
+      {
+        label: { ru: 'Сингапур', en: 'Singapore' },
+        cities: ['singapore'],
+      },
+      {
+        label: { ru: 'Япония', en: 'Japan' },
+        cities: ['tokyo'],
+      },
+    ],
+  },
+];

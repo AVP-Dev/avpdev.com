@@ -272,6 +272,15 @@ const docTabs = LEGAL_SECTIONS.filter((item) => item.slug).map((item) => ({
   .legal-prose {
     max-width: none;
     min-width: 0;
+    /* На мобильных над текстом стоит липкая плашка «Содержание» — без
+       отступа первая строка документа прилипает к ней. */
+    padding-top: var(--ds-gutter-md);
+  }
+
+  @media (min-width: 1024px) {
+    .legal-prose {
+      padding-top: 0;
+    }
   }
 
   /* Номер раздела («1.») выделяем акцентным цветом, без лишних 01/02. */

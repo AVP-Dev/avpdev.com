@@ -8,6 +8,8 @@
  * #char-counter, #submit-button, #form-spinner, .cf-turnstile.
  */
 
+import { hideFormNotice, showFormNotice } from './formNotice';
+
 const boundForms = new WeakSet<HTMLFormElement>();
 
 function bindContactForm(form: HTMLFormElement): void {
@@ -63,14 +65,14 @@ function bindContactForm(form: HTMLFormElement): void {
     form.querySelectorAll('.error-field').forEach((field) => field.classList.remove('error-field'));
     consentError?.classList.add('hidden');
     messageError?.classList.add('hidden');
+    hideFormNotice(form);
 
     const turnstileResponse = form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]');
     if (!turnstileResponse?.value) {
       loadTurnstile();
-      if (messageError) {
-        messageError.textContent = form.dataset.turnstileLoading ?? '';
-        messageError.classList.remove('hidden');
-      }
+      // Плашка с объяснением и кнопкой «Обновить страницу» вместо строки
+      // «идёт проверка»: check может не загрузиться из-за блокировщика.
+      showFormNotice(form);
       return;
     }
 
