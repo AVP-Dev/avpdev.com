@@ -2,8 +2,10 @@
 /**
  * Toc — оглавление документа.
  *
- * Desktop: sticky-сайдбар, активный пункт обновляется по позиции чтения.
- * Mobile:  sticky-плашка с текущим разделом, раскрывает быстрый переход.
+ * Desktop: sticky-сайдбар, активный пункт обновляется по позиции чтения,
+ *          внизу — процент и полоса прогресса чтения.
+ * Mobile:  sticky-плашка с текущим разделом, раскрывает быстрый переход,
+ *          снизу — тонкая полоса прогресса с процентом.
  *
  * Логика — src/scripts/ui/toc.ts (единая для блога и юридических страниц).
  */
@@ -16,18 +18,21 @@ interface Props {
   items: TocItem[];
   title: string;
   mobileTitle: string;
+  progressLabel?: string;
   class?: string;
 }
 
-const { items, title, mobileTitle, class: className = '' } = Astro.props;
+const { items, title, mobileTitle, progressLabel = '', class: className = '' } = Astro.props;
 ---
 
-<aside class:list={['ds-toc', className]} data-toc>
+<aside class:list={['ds-toc', className]} data-toc data-has-progress="false">
   <!-- Mobile: компактная плашка -->
-  <details class="ds-toc__mobile">
+  <div class="ds-toc__mobile">
+    <details class="ds-toc__mobile-details">
     <summary class="ds-toc__mobile-summary">
       <span class="ds-toc__mobile-meta ds-label-sm">{mobileTitle}</span>
       <span class="ds-toc__mobile-current" data-toc-current>{items[0]?.label ?? ''}</span>
+      <span class="ds-toc__mobile-pct ds-label-sm" data-toc-progress-label>0%</span>
       <span class="ds-toc__chevron" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
           <path d="m6 9 6 6 6-6" />
@@ -42,8 +47,21 @@ const { items, title, mobileTitle, class: className = '' } = Astro.props;
           </a>
         ))
       }
-    </nav>
-  </details>
+      </nav>
+    </details>
+
+    <!-- Полоса прогресса чтения (видна и в закрытом состоянии) -->
+    <div
+      class="ds-toc__mobile-bar"
+      role="progressbar"
+      aria-label={progressLabel || title}
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <div class="ds-toc__mobile-fill" data-toc-progress-fill></div>
+    </div>
+  </div>
 
   <!-- Desktop: sticky-сайдбар -->
   <nav class="ds-toc__nav" aria-label={title}>
@@ -61,6 +79,20 @@ const { items, title, mobileTitle, class: className = '' } = Astro.props;
         </a>
       ))
     }
+    <div class="ds-toc__progress" data-toc-progress hidden>
+      <span class="ds-toc__progress-label ds-label-sm">{progressLabel}</span>
+      <span class="ds-toc__progress-pct ds-label-sm" data-toc-progress-label>0%</span>
+      <div
+        class="ds-toc__progress-track"
+        role="progressbar"
+        aria-label={progressLabel || title}
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <div class="ds-toc__progress-fill" data-toc-progress-fill></div>
+      </div>
+    </div>
   </nav>
 </aside>
 
@@ -82,6 +114,7 @@ const { items, title, mobileTitle, class: className = '' } = Astro.props;
     border: 1px solid var(--ds-color-outline-variant);
     border-radius: var(--ds-radius);
     background: var(--ds-color-surface-container);
+    overflow: hidden;
   }
 
   .ds-toc__mobile-summary {
@@ -114,18 +147,48 @@ const { items, title, mobileTitle, class: className = '' } = Astro.props;
     white-space: nowrap;
   }
 
+  .ds-toc__mobile-pct {
+    flex-shrink: 0;
+    color: var(--ds-color-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-toc[data-has-progress='false'] .ds-toc__mobile-pct {
+    display: none;
+  }
+
   .ds-toc__chevron {
     color: var(--ds-color-on-surface-variant);
     transition: transform var(--ds-duration-state) var(--ds-ease-state);
   }
 
-  .ds-toc__mobile[open] .ds-toc__chevron {
+  .ds-toc__mobile-bar {
+    height: 2px;
+    background: var(--ds-color-outline-variant);
+    overflow: hidden;
+  }
+
+  .ds-toc__mobile-fill {
+    height: 100%;
+    width: 0;
+    background: var(--ds-color-primary);
+    transition: width 140ms linear;
+  }
+
+  .ds-toc[data-has-progress='false'] .ds-toc__mobile-bar {
+    display: none;
+  }
+
+  .ds-toc__mobile-details[open] .ds-toc__chevron {
     transform: rotate(180deg);
   }
 
   .ds-toc__mobile-nav {
     display: flex;
     flex-direction: column;
+    max-height: calc(100dvh - 160px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border-top: 1px solid var(--ds-color-outline-variant);
     padding: var(--ds-gutter-sm);
   }
@@ -198,6 +261,46 @@ const { items, title, mobileTitle, class: className = '' } = Astro.props;
     .ds-toc__index {
       color: inherit;
       opacity: 0.6;
+    }
+
+    .ds-toc__progress {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: var(--ds-gutter-sm);
+      padding-top: var(--ds-gutter-sm);
+      border-top: 1px solid var(--ds-color-outline-variant);
+    }
+
+    .ds-toc__progress[hidden] {
+      display: none;
+    }
+
+    .ds-toc__progress-label {
+      flex: 1;
+      color: var(--ds-color-on-surface-variant);
+      text-transform: uppercase;
+    }
+
+    .ds-toc__progress-pct {
+      color: var(--ds-color-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ds-toc__progress-track {
+      flex: 0 0 100%;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--ds-color-outline-variant);
+      overflow: hidden;
+    }
+
+    .ds-toc__progress-fill {
+      height: 100%;
+      width: 0;
+      background: var(--ds-color-primary);
+      transition: width 140ms linear;
     }
   }
 </style>

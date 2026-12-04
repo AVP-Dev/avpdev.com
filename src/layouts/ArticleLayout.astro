@@ -107,14 +107,19 @@ const tocItems = headings
 
   <section class="ds-section">
     <div class="ds-container article-body">
-      <article class="article-prose ds-prose">
+      <article class="article-prose ds-prose" data-reading-content>
         <Content />
       </article>
 
       {
         tocItems.length > 2 && (
           <div class="article-toc-slot">
-            <Toc items={tocItems} title={t('blog_toc_title')} mobileTitle={t('blog_toc_mobile')} />
+            <Toc
+              items={tocItems}
+              title={t('blog_toc_title')}
+              mobileTitle={t('blog_toc_mobile')}
+              progressLabel={t('toc_progress')}
+            />
           </div>
         )
       }
