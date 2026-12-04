@@ -1,16 +1,20 @@
 ---
 // src/components/ServicePageContent.astro
-// Единый рендер страницы услуги: данные берёт из src/data/services.ts.
+// Единый рендер страницы услуги по дизайн-системе. Данные — src/data/services.ts.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Breadcrumbs from './Breadcrumbs.astro';
-import AccordionItem from './AccordionItem.astro';
-import Hero from './sections/Hero.astro';
-import Contact from './sections/Contact.astro';
-import ServicePricing from './sections/ServicePricing.astro';
-import PortfolioCard from './PortfolioCard.astro';
-import { FACTS, servicePath, type ServicePageData, type Lang } from '../data/services';
+import Breadcrumbs from './ui/Breadcrumbs.astro';
+import Button from './ui/Button.astro';
+import Card from './ui/Card.astro';
+import Icon from './ui/Icon.astro';
+import SectionHeader from './ui/SectionHeader.astro';
+import Accordion from './ui/Accordion.astro';
+import ProjectCard from './project/ProjectCard.astro';
+import ContactSection from './sections/shared/ContactSection.astro';
+import { FACTS, SERVICE_PROCESS, servicePath, type ServicePageData, type Lang } from '../data/services';
+import { iconForFa } from '../lib/serviceIcons';
 import { getServiceProjects } from '../utils/related';
 import { getCollection } from 'astro:content';
+import { CONTACTS, localePath } from '../lib/nav';
 import { useTranslations } from '../i18n/utils';
 
 export interface Props {
@@ -29,6 +33,8 @@ const faqHeading = service.faqHeading[lang];
 const faqSubtitle = service.faqSubtitle[lang];
 const pricing = service.pricing[lang];
 
+const servicesHref = localePath(lang, lang === 'ru' ? '/uslugi/' : '/services/');
+
 const providerName = t('author_name');
 
 // Связка «услуга → кейсы» (перелинковка каталога, детерминированная)
@@ -36,19 +42,18 @@ const allProjects = await getCollection('projects', ({ id }) => id.startsWith(`$
 const serviceCases = getServiceProjects(service.id, allProjects, 2);
 
 // Offer с ценой: парсим число из tier.value («от $400» → 400 USD).
-// Фактично — дословно соответствует отображаемым ценам на странице.
 const tierOffers = pricing.tiers.flatMap((tier) => {
-  const digits = tier.value.replace(/[^0-9]/g, '');
-  const base: Record<string, unknown> = {
-    "@type": "Offer",
-    name: tier.label,
-    description: tier.note ? `${tier.value}. ${tier.note}` : tier.value,
-  };
-  if (digits) {
-    base.price = digits;
-    base.priceCurrency = 'USD';
-  }
-  return [base];
+    const digits = tier.value.replace(/[^0-9]/g, '');
+    const base: Record<string, unknown> = {
+        "@type": "Offer",
+        name: tier.label,
+        description: tier.note ? `${tier.value}. ${tier.note}` : tier.value,
+    };
+    if (digits) {
+        base.price = digits;
+        base.priceCurrency = 'USD';
+    }
+    return [base];
 });
 
 const schema = {
@@ -114,6 +119,19 @@ const schema = {
     }
   ]
 };
+
+const breadcrumbItems = [
+  { label: t('breadcrumb_home'), href: localePath(lang, '/') },
+  { label: t('nav_services'), href: servicesHref },
+  { label: service.schema.serviceName[lang] },
+];
+
+const processSteps = SERVICE_PROCESS[lang];
+const faqItems = faqs.map((item, index) => ({
+  id: `service-faq-${index + 1}`,
+  question: item.q,
+  answer: item.a,
+}));
 ---
 
 <BaseLayout
@@ -123,244 +141,279 @@ const schema = {
   isTranslationKey={false}
   schema={schema}
 >
-  <Hero title={hero.title} subtitle={hero.subtitle} variant="services">
-    <Breadcrumbs slot="crumbs" items={[
-      { name: t('breadcrumb_home'), href: `/${lang}/` },
-      { name: lang === 'ru' ? 'Услуги' : 'Services', href: `/${lang}/${lang === 'ru' ? 'uslugi' : 'services'}/` },
-      { name: service.schema.serviceName[lang] },
-    ]} />
-  </Hero>
+  <section class="ds-section">
+    <div class="ds-container ds-stack ds-stack--xl">
+      <div class="service-topbar">
+        <Breadcrumbs items={breadcrumbItems} />
+        <a class="ds-link ds-link--muted" href={servicesHref}>
+          <Icon name="arrow-left" size={14} />
+          {t('services_back')}
+        </a>
+      </div>
 
-  <section class="services-info">
-    <div class="container">
-      <div class="section-content-split">
-        <div class="text-content">
-          <span class="section-label">{section.label}</span>
-          <h2 class="section-title-left">{section.title}</h2>
-          <p class="section-description">{section.description}</p>
+      <div class="service-hero">
+        <div class="service-hero__text">
+          <span class="ds-label-sm ds-accent">{section.label}</span>
+          <h1 class="ds-display-lg service-hero__title" set:html={hero.title} />
+          <p class="ds-body-lg">{hero.subtitle}</p>
 
-          <div class="feature-list">
-            {features.map((f) => (
-              <div class="feature-item">
-                <div class="feature-icon-glass">
-                  <i class={f.icon}></i>
+          <div class="ds-row">
+            <Button href={localePath(lang, '/brief/')} variant="primary">{t('home_cta_primary')}</Button>
+            <Button href={CONTACTS.telegramUrl} variant="secondary" target="_blank" icon="send">
+              {t('home_contact_telegram')}
+            </Button>
+          </div>
+        </div>
+
+        <Card padding="lg" class="service-hero__price">
+          <span class="ds-label-sm ds-accent">{t('services_detail_pricing_label')}</span>
+          <span class="ds-headline-md">{pricing.tiers[0]?.value ?? ''}</span>
+          <dl class="service-facts">
+            {
+              pricing.facts.map((fact) => (
+                <div class="service-facts__item">
+                  <dt class="ds-label-sm ds-muted">{fact.k}</dt>
+                  <dd class="ds-body-md">{fact.v}</dd>
                 </div>
-                <div class="feature-text">
-                  <h3>{f.title}</h3>
-                  <p>{f.desc}</p>
+              ))
+            }
+          </dl>
+        </Card>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <div class="ds-container ds-stack ds-stack--xl">
+      <SectionHeader
+        title={section.title}
+        description={section.description}
+      />
+
+      <div class="ds-grid ds-grid--3">
+        {
+          features.map((feature) => (
+            <Card padding="lg">
+              <Icon name={iconForFa(feature.icon, 'layers')} size={24} class="ds-accent" />
+              <h2 class="ds-title-md">{feature.title}</h2>
+              <p class="ds-body-md">{feature.desc}</p>
+            </Card>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <div class="ds-container service-pricing">
+      <div class="service-pricing__col ds-stack ds-stack--lg">
+        <SectionHeader title={t('services_pricing_title')} description={t('services_pricing_desc')} />
+
+        <div class="ds-stack ds-stack--md">
+          {
+            pricing.tiers.map((tier) => (
+              <Card padding="lg">
+                <div class="service-tier__head">
+                  <h3 class="ds-title-md">{tier.label}</h3>
+                  <span class="ds-label-sm ds-accent">{tier.value}</span>
                 </div>
-              </div>
+                {tier.note && <p class="ds-body-md">{tier.note}</p>}
+              </Card>
+            ))
+          }
+        </div>
+
+        <p class="ds-label-sm ds-muted">{FACTS.pricingNote[lang]}</p>
+      </div>
+
+      <Card padding="xl" class="service-process">
+        <h2 class="ds-headline-md">{t('services_process_title')}</h2>
+        <ol class="service-process__list">
+          {
+            processSteps.map((step, index) => (
+              <li class="service-process__step">
+                <span class="ds-label-sm ds-accent">{String(index + 1).padStart(2, '0')}</span>
+                <div class="ds-stack ds-stack--xs">
+                  <span class="ds-title-md">{step.title}</span>
+                  <span class="ds-body-md">{step.desc}</span>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </Card>
+    </div>
+  </section>
+
+  {
+    serviceCases.length > 0 && (
+      <section class="ds-section">
+        <div class="ds-container ds-stack ds-stack--xl">
+          <SectionHeader
+            title={t('services_cases_title')}
+            actionLabel={t('case_all_projects')}
+            actionHref={localePath(lang, '/project/')}
+          />
+          <div class="ds-grid ds-grid--2">
+            {serviceCases.map((project) => (
+              <ProjectCard project={project} lang={lang} withMedia />
             ))}
           </div>
         </div>
-        <div class="visual-content">
-          <div class="service-graphic-box-premium">
-            <div class="graphic-glow"></div>
-            <i class={`${section.icon} graphic-icon-main`}></i>
-          </div>
-        </div>
+      </section>
+    )
+  }
+
+  <section class="ds-section">
+    <div class="ds-container service-faq">
+      <div class="service-faq__intro">
+        <h2 class="ds-headline-lg">{faqHeading}</h2>
+        <p class="ds-body-md">{faqSubtitle}</p>
       </div>
+      <Accordion items={faqItems} name="service-faq" class="service-faq__list" />
     </div>
   </section>
 
-  <ServicePricing title={t('pricing_title')} tiers={pricing.tiers} facts={pricing.facts} note={FACTS.pricingNote[lang]} />
-
-  {serviceCases.length > 0 && (
-    <section class="service-cases">
-      <div class="container">
-        <h2 class="section-title">{lang === 'ru' ? 'Кейсы по услуге' : 'Related case studies'}</h2>
-        <div class="service-cases-grid">
-          {serviceCases.map((p) => (
-            <PortfolioCard
-              id={0 as any}
-              tags={p.data.stack as any}
-              img={p.data.heroImage}
-              titleKey={p.data.titleKey as any}
-              link={`/${lang}/project/${p.id.replace(/^ru\/|^en\//, '').replace(/\.mdx?$/, '')}/`}
-              techStack={p.data.content.techStack}
-              category={p.data.category as any}
-            />
-          ))}
-        </div>
-      </div>
-    </section>
-  )}
-
-  <section class="faq-section">
-    <div class="container">
-      <div class="faq-header">
-        <h2 class="section-title">{faqHeading}</h2>
-        <p class="section-subtitle">{faqSubtitle}</p>
-      </div>
-      <div class="acc-list" data-accordion>
-        {faqs.map((faq) => (
-          <AccordionItem q={faq.q} a={faq.a} />
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <Contact />
+  <ContactSection />
 </BaseLayout>
 
 <style>
-  .services-info {
-    padding: 140px 0;
-    background-color: var(--bg-color);
-  }
-
-  .section-label {
-    display: block;
-    font-size: 0.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.2em;
-    color: var(--accent-color);
-    margin-bottom: 1rem;
-  }
-
-  .section-title-left {
-    font-size: clamp(2rem, 5vw, 3rem);
-    font-weight: 800;
-    line-height: 1.1;
-    margin-bottom: 1.5rem;
-    color: var(--text-color);
-  }
-
-  .section-content-split {
-    display: grid;
-    grid-template-columns: 1.2fr 0.8fr;
-    gap: 6rem;
+  .service-topbar {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gutter-md);
   }
 
-  .section-description {
-    font-size: 1.15rem;
-    color: var(--text-color);
-    opacity: 0.85;
-    margin-bottom: 4rem;
-    line-height: 1.6;
-    max-width: 600px;
+  .service-hero {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-xl);
+    align-items: end;
   }
 
-  .feature-list {
+  .service-hero__text {
     display: flex;
     flex-direction: column;
-    gap: 2.5rem;
+    gap: var(--ds-gutter-lg);
+    min-width: 0;
   }
 
-  .feature-item {
+  .service-hero__title {
+    margin: 0;
+  }
+
+  /* Legacy-разметка акцента в данных услуги: <span class="gradient-text"> */
+  .service-hero__title :global(.gradient-text) {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: var(--ds-color-primary);
+  }
+
+  .service-hero__price {
     display: flex;
-    gap: 2rem;
-    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+    align-self: start;
   }
 
-  .feature-icon-glass {
-    flex-shrink: 0;
-    width: 64px;
-    height: 64px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(8px);
-    border-radius: 20px;
+  .service-facts {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--accent-color);
-    font-size: 1.5rem;
-    transition: all 0.3s ease;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+    margin: 0;
+    padding-top: var(--ds-gutter-sm);
+    border-top: 1px solid var(--ds-color-outline-variant);
   }
 
-  .feature-item:hover .feature-icon-glass {
-    background: rgba(var(--accent-color-start-rgb), 0.1);
-    border-color: rgba(var(--accent-color-start-rgb), 0.3);
-    transform: translateY(-5px);
-  }
-
-  .feature-text h3 {
-    font-size: 1.35rem;
-    font-weight: 700;
-    margin-bottom: 0.75rem;
-    color: var(--text-color);
-  }
-
-  .feature-text p {
-    color: var(--text-color);
-    opacity: 0.75;
-    font-size: 1rem;
-    line-height: 1.7;
-    font-weight: 400;
-  }
-
-  .visual-content {
+  .service-facts__item {
     display: flex;
-    justify-content: center;
-    position: relative;
+    flex-direction: column;
+    gap: 2px;
   }
 
-  .service-graphic-box-premium {
-    width: 100%;
-    aspect-ratio: 1;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 40px;
+  .service-facts__item dd {
+    margin: 0;
+    color: var(--ds-color-on-surface);
+  }
+
+  .service-pricing {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-xl);
+    align-items: start;
+  }
+
+  .service-pricing__col {
+    min-width: 0;
+  }
+
+  .service-tier__head {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    overflow: hidden;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ds-gutter-sm);
   }
 
-  .graphic-glow {
-    position: absolute;
-    width: 120%;
-    height: 120%;
-    background: radial-gradient(circle, rgba(var(--accent-color-start-rgb), 0.1) 0%, transparent 60%);
-    z-index: 0;
+  .service-tier__head h3 {
+    margin: 0;
   }
 
-  .graphic-icon-main {
-    font-size: 10rem;
-    color: var(--accent-color);
-    filter: drop-shadow(0 0 30px rgba(var(--accent-color-start-rgb), 0.3));
-    z-index: 1;
+  .service-process h2 {
+    margin: 0 0 var(--ds-gutter-lg);
   }
 
-  .faq-section {
-    padding: 140px 0;
-    background-color: var(--primary-color);
+  .service-process__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .faq-header {
-    margin-bottom: 5rem;
+  .service-process__step {
+    display: flex;
+    gap: var(--ds-gutter-md);
+    padding-bottom: var(--ds-gutter-md);
+    border-bottom: 1px solid var(--ds-color-outline-variant);
   }
 
-  @media (max-width: 1200px) {
-    .section-content-split {
-      gap: 3rem;
-    }
+  .service-process__step:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
   }
 
-  @media (max-width: 992px) {
-    .section-content-split {
-      grid-template-columns: 1fr;
-      text-align: center;
+  .service-faq {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-xl);
+  }
+
+  .service-faq__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .service-faq__intro h2 {
+    margin: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .service-hero {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
     }
-    .section-title-left {
-      text-align: center;
+
+    .service-pricing {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
     }
-    .section-description {
-      margin-left: auto;
-      margin-right: auto;
-    }
-    .feature-item {
-      text-align: left;
-    }
-    .section-label {
-      letter-spacing: 0.1em;
-    }
-    .visual-content {
-      display: none;
+
+    .service-faq {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      align-items: start;
     }
   }
 </style>

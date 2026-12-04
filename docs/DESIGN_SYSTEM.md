@@ -146,6 +146,7 @@
 | `ui/Accordion.astro` | `items: {id, question, answer}[]`, `name`, `openId` | FAQ, раскрывающиеся блоки |
 | `ui/Toc.astro` | `items`, `title`, `mobileTitle` | Статья блога, юридические документы |
 | `ui/ThemeToggle.astro` | `label` | Шапка (desktop) |
+| `sections/shared/ContactSection.astro` | — (форма + CTA) | Главная, услуги, будущие страницы |
 | `project/ProjectCard.astro` | `project`, `lang`, `name`/`summary` (переопределение), `withMedia`, `showCta`, `filterGroup` | Каталог проектов, главная, связанные кейсы |
 | `Header.astro` | `translationSlug` | Все страницы |
 | `MobileNav.astro` | `translationSlug` | Все страницы (bottom sheet) |

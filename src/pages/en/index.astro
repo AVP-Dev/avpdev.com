@@ -9,7 +9,7 @@ import HomeServices from "../../components/sections/home/HomeServices.astro";
 import HomeProjects from "../../components/sections/home/HomeProjects.astro";
 import HomeBlog from "../../components/sections/home/HomeBlog.astro";
 import HomePrinciples from "../../components/sections/home/HomePrinciples.astro";
-import HomeContact from "../../components/sections/home/HomeContact.astro";
+import ContactSection from "../../components/sections/shared/ContactSection.astro";
 import SuccessModal from "../../components/modals/SuccessModal.astro";
 import ErrorModal from "../../components/modals/ErrorModal.astro";
 import aboutPhoto from "../../assets/images/about-photo.webp";
@@ -65,7 +65,7 @@ const schema = {
   <HomeProjects />
   <HomeBlog posts={latestPosts} />
   <HomePrinciples />
-  <HomeContact />
+  <ContactSection />
 
   <SuccessModal />
   <ErrorModal />

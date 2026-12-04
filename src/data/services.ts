@@ -652,3 +652,98 @@ export const CARD_UI_KEYS: Record<ServicePageData['id'], { h3: string; p: string
     websites: { h3: 'services_card1_h3', p: 'services_card1_p' },
     tma: { h3: 'services_card5_h3', p: 'services_card5_p' },
 };
+
+/**
+ * Короткий срок из текста факта: «AI-бот поддержки — 3–7 дней; RAG — 2–4 недели»
+ * → «3–7 дней». Нужен для компактных меток карточек каталога услуг.
+ */
+export function shortDuration(text: string): string {
+    const unit = '(?:дн[а-я]*|недел[а-я]*|days?|weeks?)';
+    const range = text.match(new RegExp(`\\d+\\s*[–—-]\\s*\\d+\\s*${unit}`, 'i'));
+    if (range) return range[0].replace(/\s+/g, ' ');
+    const single = text.match(new RegExp(`(?:от\\s+)?\\d+\\s*${unit}`, 'i'));
+    return single ? single[0].replace(/\s+/g, ' ') : '';
+}
+
+/**
+ * Этапы работы — общие для всех услуг (блок «Этапы внедрения»).
+ * Держим здесь, чтобы страницы услуг не дублировали текст.
+ */
+export const SERVICE_PROCESS: Record<Lang, Array<{ title: string; desc: string }>> = {
+    ru: [
+        {
+            title: 'Бриф и оценка',
+            desc: 'Разбираем задачу и текущий процесс. Возвращаюсь со сметой, сроками и планом этапов в течение 24 часов.',
+        },
+        {
+            title: 'Архитектура и прототип',
+            desc: 'Согласуем структуру данных, ключевые сценарии и объём первого релиза. Фиксируем границы работ.',
+        },
+        {
+            title: 'Разработка итерациями',
+            desc: 'Собираю рабочие версии и показываю прогресс на реальных данных, а не на скриншотах.',
+        },
+        {
+            title: 'Запуск и поддержка',
+            desc: 'Передаю код, доступы и документацию по развёртыванию. Даю гарантию на исправление багов после релиза.',
+        },
+    ],
+    en: [
+        {
+            title: 'Brief and estimate',
+            desc: 'We break down the task and the current process. I come back with scope, timeline and an estimate within 24 hours.',
+        },
+        {
+            title: 'Architecture and prototype',
+            desc: 'We agree on the data model, key scenarios and the scope of the first release, and fix the boundaries of work.',
+        },
+        {
+            title: 'Iterative development',
+            desc: 'I ship working versions and show progress on real data, not on static mockups.',
+        },
+        {
+            title: 'Launch and support',
+            desc: 'You get the code, access and deployment documentation, plus a warranty on post-release fixes.',
+        },
+    ],
+};
+
+/** Организационные вопросы на странице «Услуги» (до старта проекта). */
+export const SERVICE_INDEX_FAQ: Record<Lang, ServiceFaq[]> = {
+    ru: [
+        {
+            q: 'Сколько времени занимает разработка?',
+            a: 'Telegram-боты и парсеры — 1–5 дней. Быстрые лендинги — от 48 часов до 7 дней. MVP, SaaS-сервисы и AI-интеграции — 10–14 дней с поэтапной сдачей.',
+        },
+        {
+            q: 'Нужно ли готовить подробное ТЗ?',
+            a: 'Нет. Достаточно описать задачу своими словами — бесплатная оценка, архитектура и план этапов будут готовы за 24 часа.',
+        },
+        {
+            q: 'Работаете ли вы с международными клиентами?',
+            a: 'Да, работаю с компаниями из Беларуси, России, Казахстана, Европы и США. Принимаю оплату картами (Visa, Mastercard, Мир, Белкарт), через СБП, ЕРИП и USDT.',
+        },
+        {
+            q: 'Что происходит после запуска проекта?',
+            a: 'Передаю весь исходный код, доступы к репозиторию и документацию по развёртыванию. Даю гарантию на исправление багов и остаюсь на связи для развития системы.',
+        },
+    ],
+    en: [
+        {
+            q: 'How long does development take?',
+            a: 'Telegram bots and scrapers: 1–5 days. Fast landing pages: from 48 hours to 7 days. MVPs, SaaS products and AI integrations: 10–14 days with staged delivery.',
+        },
+        {
+            q: 'Do I need a detailed specification?',
+            a: 'No. Describe the task in your own words — a free estimate, architecture and a staged plan are ready within 24 hours.',
+        },
+        {
+            q: 'Do you work with international clients?',
+            a: 'Yes. I work with companies in Belarus, Russia, Kazakhstan, Europe and the USA, and accept cards (Visa, Mastercard, Mir, Belkart), SBP, ERIP and USDT.',
+        },
+        {
+            q: 'What happens after launch?',
+            a: 'You get the full source code, repository access and deployment documentation, a warranty on fixes, and I stay available for further development.',
+        },
+    ],
+};

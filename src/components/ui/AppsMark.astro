@@ -1,11 +1,10 @@
 ---
 /**
- * AppsMark — фирменный знак каталога приложений AVPdev
- * (тёмный скруглённый квадрат с четырьмя плитками, одна — акцентная).
+ * AppsMark — официальный знак каталога приложений AVPdev.
  *
- * Используется для ссылки «Приложения» в шапке и мобильном меню вместо
- * нейтральной иконки-сетки: пользователь должен узнавать знак бренда,
- * как и логотип сайта. Цвета — из токенов, поэтому работают во всех темах.
+ * Источник истины: apps.avpdev.com/public/favicon.svg (логотип проекта приложений).
+ * Копия лежит в public/apps-mark.svg. Геометрия и цвета — как в оригинале,
+ * поэтому знак одинаково выглядит в шапке, мобильном меню и на сторонних страницах.
  */
 interface Props {
   size?: number;
@@ -17,7 +16,7 @@ const { size = 20, class: className = '' } = Astro.props;
 
 <svg
   class:list={['ds-apps-mark', className]}
-  viewBox="0 0 28 28"
+  viewBox="0 0 32 32"
   width={size}
   height={size}
   fill="none"
@@ -25,11 +24,12 @@ const { size = 20, class: className = '' } = Astro.props;
   aria-hidden="true"
   focusable="false"
 >
-  <rect x="0.5" y="0.5" width="27" height="27" rx="5.5" fill="var(--ds-color-surface-low)" stroke="var(--ds-color-outline-variant)" />
-  <rect x="6" y="6" width="7" height="7" rx="1.5" fill="var(--ds-color-on-surface)" />
-  <rect x="15" y="6" width="7" height="7" rx="1.5" fill="var(--ds-color-primary)" />
-  <rect x="6" y="15" width="7" height="7" rx="1.5" fill="var(--ds-color-on-surface-variant)" />
-  <rect x="15" y="15" width="7" height="7" rx="1.5" fill="var(--ds-color-on-surface)" />
+  <rect width="32" height="32" rx="7" fill="#131617" />
+  <rect x="1" y="1" width="30" height="30" rx="6" fill="#1A1E20" stroke="#2A3033" />
+  <rect x="7" y="7" width="8" height="8" rx="2" fill="#F2F4F5" />
+  <rect x="17" y="7" width="8" height="8" rx="2" fill="#7DD3FC" />
+  <rect x="7" y="17" width="8" height="8" rx="2" fill="#9AA4AA" />
+  <rect x="17" y="17" width="8" height="8" rx="2" fill="#F2F4F5" />
 </svg>
 
 <style>
