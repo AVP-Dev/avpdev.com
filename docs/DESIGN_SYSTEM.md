@@ -142,6 +142,7 @@
 | `ui/Breadcrumbs.astro` | `items: {label, href?}[]` | Все внутренние страницы |
 | `ui/Field.astro` | `name`, `label`, `type`/`as="textarea"`, `icon`, `hint`, `error`, `required` | Формы: контакты, бриф, быстрая заявка |
 | `ui/Checkbox.astro` | `name`, `required`, слот подписи | Согласие с политикой |
+| `ui/ChoiceGroup.astro` | `name`, `legend`, `type`: radio/checkbox, `options`, `other`, `columns` | Бриф: тип проекта, бюджет, сроки, поддержка |
 | `ui/ChipGroup.astro` | `groupId`, `items`, `active`, `label` | Фильтры: проекты, услуги, блог, FAQ |
 | `ui/Accordion.astro` | `items: {id, question, answer}[]`, `name`, `openId` | FAQ, раскрывающиеся блоки |
 | `ui/Toc.astro` | `items`, `title`, `mobileTitle` | Статья блога, юридические документы |

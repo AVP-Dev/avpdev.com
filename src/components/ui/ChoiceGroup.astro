@@ -1,0 +1,202 @@
+---
+/**
+ * ChoiceGroup — группа выбора (radio/checkbox) в виде чипов дизайн-системы.
+ *
+ * Нативные input внутри label: работает с клавиатуры, FormData и автосохранением.
+ * Вариант «Свой» (`other`) раскрывает текстовое поле; переключением управляет
+ * общий скрипт формы (см. data-other-for).
+ */
+interface Option {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  name: string;
+  legend: string;
+  type?: 'radio' | 'checkbox';
+  options: Option[];
+  hint?: string;
+  required?: boolean;
+  columns?: 1 | 2 | 3;
+  class?: string;
+  /** Дополнительное поле для варианта «Свой». */
+  other?: {
+    name: string;
+    label: string;
+    placeholder: string;
+    triggerValue?: string;
+  };
+}
+
+const {
+  name,
+  legend,
+  type = 'radio',
+  options,
+  hint,
+  required = false,
+  columns = 2,
+  class: className = '',
+  other,
+} = Astro.props;
+
+const triggerValue = other?.triggerValue ?? 'Other';
+---
+
+<fieldset class:list={['ds-choice-group', className]} data-choice-group={name}>
+  <legend class="ds-field__label">
+    {legend}{required && <span class="ds-field__required" aria-hidden="true"> *</span>}
+  </legend>
+  {hint && <p class="ds-field__hint">{hint}</p>}
+
+  <div class:list={['ds-choice-group__options', `ds-choice-group__options--${columns}`]}>
+    {
+      options.map((option) => (
+        <label class="ds-choice">
+          <input
+            type={type}
+            name={name}
+            value={option.value}
+            required={required && type === 'radio'}
+          />
+          <span class="ds-choice__label">{option.label}</span>
+        </label>
+      ))
+    }
+  </div>
+
+  {
+    other && (
+      <div class="ds-choice-group__other" data-other-for={name} data-other-value={triggerValue} hidden>
+        <label class="ds-field__label" for={`${other.name}-input`}>{other.label}</label>
+        <input
+          id={`${other.name}-input`}
+          class="ds-input"
+          type="text"
+          name={other.name}
+          placeholder={other.placeholder}
+        />
+      </div>
+    )
+  }
+</fieldset>
+
+<style>
+  .ds-choice-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .ds-choice-group legend {
+    padding: 0;
+  }
+
+  .ds-choice-group__options {
+    display: grid;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .ds-choice-group__options--1,
+  .ds-choice-group__options--2,
+  .ds-choice-group__options--3 {
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 640px) {
+    .ds-choice-group__options--2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .ds-choice-group__options--3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .ds-choice {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-gutter-sm);
+    padding: 10px 14px;
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius);
+    background: var(--ds-color-surface-low);
+    cursor: pointer;
+    transition: var(--ds-transition-state);
+  }
+
+  .ds-choice:hover {
+    border-color: var(--ds-color-outline);
+  }
+
+  .ds-choice input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ds-choice__label {
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-body-md-size);
+    line-height: var(--ds-body-md-line);
+    color: var(--ds-color-on-surface-variant);
+    transition: var(--ds-transition-state);
+  }
+
+  /* Индикатор выбора — точка/галочка */
+  .ds-choice::before {
+    content: '';
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-top: 4px;
+    border: 1px solid var(--ds-color-outline);
+    border-radius: var(--ds-radius-full);
+    transition: var(--ds-transition-state);
+  }
+
+  .ds-choice:has(input[type='checkbox'])::before {
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-choice:has(input:checked) {
+    border-color: var(--ds-color-primary);
+    background: var(--ds-color-primary-container);
+  }
+
+  .ds-choice:has(input:checked)::before {
+    border-color: var(--ds-color-primary);
+    background: var(--ds-color-primary);
+    box-shadow: inset 0 0 0 3px var(--ds-color-primary-container);
+  }
+
+  .ds-choice:has(input:checked) .ds-choice__label {
+    color: var(--ds-color-on-surface);
+  }
+
+  .ds-choice:has(input:focus-visible) {
+    outline: 2px solid var(--ds-color-primary);
+    outline-offset: 2px;
+  }
+
+  .ds-choice-group.error-field .ds-choice {
+    border-color: var(--ds-color-error);
+  }
+
+  .ds-choice-group__other {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+    padding-top: var(--ds-gutter-xs);
+  }
+</style>
