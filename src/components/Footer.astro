@@ -92,7 +92,12 @@ const socials = [
       </nav>
 
       <nav class="ds-footer__col" aria-label={t('footer_info')}>
-        <h2 class="footer-title ds-label-lg">{t('footer_info')}</h2>
+        <h2 class="footer-title ds-label-lg">
+          <a class="footer-title__link" href={localePath(lang, '/legal/')}>
+            {t('footer_info')}
+            <Icon name="arrow-right" size={14} />
+          </a>
+        </h2>
         <div class="footer-nav ds-footer__links">
           {
             FOOTER_INFORMATION.map((link) => (
@@ -200,6 +205,19 @@ const socials = [
   .ds-footer__col h2 {
     margin: 0;
     color: var(--ds-color-on-surface);
+  }
+
+  .footer-title__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: inherit;
+    text-decoration: none;
+    transition: var(--ds-transition-state);
+  }
+
+  .footer-title__link:hover {
+    color: var(--ds-color-primary);
   }
 
   .ds-footer__links {

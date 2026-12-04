@@ -37,6 +37,36 @@ const crossLangBlogPairs = {
   'uroki-amsterdama': 'lessons-from-amsterdam',
 };
 
+// Оформление номеров разделов в юридических документах: «1. ПРЕДМЕТ»
+// → «<span class="legal-h-number">1.</span> ПРЕДМЕТ» (акцентный цвет).
+function rehypeHeadingNumbers() {
+  const HEADINGS = new Set(['h2', 'h3']);
+  return (tree) => {
+    const visit = (node) => {
+      if (node && node.type === 'element' && HEADINGS.has(node.tagName)) {
+        const first = node.children?.[0];
+        if (first && first.type === 'text') {
+          const match = first.value.match(/^(\d+(?:\.\d+)*\.?)\s+(.+)$/s);
+          if (match) {
+            first.value = match[2];
+            node.children.unshift(
+              {
+                type: 'element',
+                tagName: 'span',
+                properties: { className: ['legal-h-number'] },
+                children: [{ type: 'text', value: match[1] }],
+              },
+              { type: 'text', value: ' ' },
+            );
+          }
+        }
+      }
+      if (node && Array.isArray(node.children)) node.children.forEach(visit);
+    };
+    visit(tree);
+  };
+}
+
 function rehypeExternalLinks() {
   return (tree) => {
     function visit(node) {
@@ -65,7 +95,7 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [remarkHeadingId],
-      rehypePlugins: [rehypeExternalLinks],
+      rehypePlugins: [rehypeHeadingNumbers, rehypeExternalLinks],
     }),
     // Подсветка кода/схем на две темы: без этого Shiki жёстко вшивал
     // GitHub-dark (тёмный блок и светлые токены даже в светлой теме).
