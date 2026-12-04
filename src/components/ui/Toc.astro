@@ -107,9 +107,16 @@ const { items, title, mobileTitle, progressLabel = '', class: className = '' } =
   }
 
   /* --- Mobile --- */
+  /* Прилипает сам блок оглавления, а не плашка внутри него: у плашки
+     родитель равен её высоте, и sticky некуда двигаться. */
+  .ds-toc {
+    position: sticky;
+    top: 64px;
+    z-index: 20;
+  }
+
   .ds-toc__mobile {
     position: relative;
-    z-index: 20;
     margin-bottom: 0;
     border: 1px solid var(--ds-color-outline-variant);
     border-radius: var(--ds-radius);
@@ -212,6 +219,9 @@ const { items, title, mobileTitle, progressLabel = '', class: className = '' } =
 
   @media (min-width: 1024px) {
     .ds-toc {
+      position: relative;
+      top: auto;
+      z-index: auto;
       height: 100%;
     }
 

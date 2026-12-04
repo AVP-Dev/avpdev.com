@@ -71,6 +71,8 @@ The Dockerfile uses BuildKit cache mounts for Bun packages and `node_modules/.as
 
 For this to persist, Coolify must reuse the same BuildKit builder/cache between deployments. If a new builder is created for every build, cache mounts start empty. Changes to shared components invalidate dependent pages; ordinary static routes without `getStaticPaths()` are still built every time.
 
+**Watch out:** a change that only touches CSS does not invalidate the cached HTML, so a local build can keep linking the previous `_astro/*.css` hash and you will test stale styles. When verifying style-only changes locally, build clean (`rm -rf dist node_modules/.astro`). CI/Docker builds from a fresh checkout, so production is not affected.
+
 ## 🚢 CI/CD Deployment Flow
 
 ```mermaid

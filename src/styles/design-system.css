@@ -20,7 +20,9 @@ html {
 body {
   background-color: var(--ds-color-bg);
   color: var(--ds-color-on-surface);
-  overflow-x: hidden;
+  /* clip, а не hidden: hidden делает body scroll-контейнером и ломает
+     position: sticky у боковых оглавлений (юридические документы, статьи). */
+  overflow-x: clip;
 }
 
 ::selection {
