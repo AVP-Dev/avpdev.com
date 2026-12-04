@@ -18,6 +18,7 @@ import IconButton from './ui/IconButton.astro';
 import ThemeToggle from './ui/ThemeToggle.astro';
 import Button from './ui/Button.astro';
 import Icon from './ui/Icon.astro';
+import AppsMark from './ui/AppsMark.astro';
 import MobileNav from './MobileNav.astro';
 import RetroAudioPlayer from './RetroAudioPlayer.astro';
 import { MAIN_NAV, UTILITY_LINKS, navForLang, localePath, type Lang } from '../lib/nav';
@@ -73,12 +74,13 @@ const githubLabel = lang === 'ru' ? 'GitHub AVP-Dev' : 'AVP-Dev on GitHub';
       </div>
 
       <IconButton
-        icon="apps"
         href={UTILITY_LINKS.apps.url}
         label={appsLabel}
         target="_blank"
-        class="site-header__utility"
-      />
+        class="site-header__utility site-header__apps"
+      >
+        <AppsMark size={20} />
+      </IconButton>
       <IconButton
         icon="github"
         href={UTILITY_LINKS.github.url}
@@ -194,6 +196,15 @@ const githubLabel = lang === 'ru' ? 'GitHub AVP-Dev' : 'AVP-Dev on GitHub';
     .site-header__utility {
       display: inline-flex;
     }
+  }
+
+  /* Знак каталога приложений — цветной, не «серая» иконка */
+  .site-header__apps {
+    border-color: var(--ds-color-outline);
+  }
+
+  .site-header__apps:hover {
+    border-color: var(--ds-color-primary);
   }
 
   /* Тесные ширины: в ретро-режиме подпись «ОБЫЧНЫЙ» шире кнопки и ломает 390px,
