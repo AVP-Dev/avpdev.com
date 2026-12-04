@@ -41,8 +41,8 @@ const external = (link: FooterLink) => Boolean(link.url);
 const socials = [
   { icon: 'github', label: 'GitHub', url: CONTACTS.githubUrl },
   { icon: 'linkedin', label: 'LinkedIn', url: CONTACTS.linkedinUrl },
-  { icon: 'send', label: 'Telegram', url: CONTACTS.telegramUrl },
-  { icon: 'chat', label: 'WhatsApp', url: CONTACTS.whatsappUrl },
+  { icon: 'telegram', label: 'Telegram', url: CONTACTS.telegramUrl },
+  { icon: 'whatsapp', label: 'WhatsApp', url: CONTACTS.whatsappUrl },
 ] as const;
 ---
 
@@ -176,6 +176,19 @@ const socials = [
     align-items: center;
     gap: var(--ds-gutter-sm);
     padding-top: var(--ds-gutter-xs);
+  }
+
+  /* Ярлыки соцсетей: подсветка и лёгкое увеличение при наведении */
+  .social-links :global(.ds-icon-btn) {
+    transition: var(--ds-transition-state), transform var(--ds-duration-state) var(--ds-ease-state);
+  }
+
+  .social-links :global(.ds-icon-btn:hover),
+  .social-links :global(.ds-icon-btn:focus-visible) {
+    color: var(--ds-color-primary);
+    border-color: var(--ds-color-primary);
+    background: var(--ds-color-primary-container);
+    transform: translateY(-2px) scale(1.08);
   }
 
   .ds-footer__col {

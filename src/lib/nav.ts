@@ -180,8 +180,8 @@ export const GEO_REGIONS = {
     en: 'Belarus · Russia · Kazakhstan · Europe · USA',
   },
   link: {
-    ru: 'География услуг →',
-    en: 'Service geography →',
+    ru: 'География услуг',
+    en: 'Service geography',
   },
   path: '/locations/',
 } as const;

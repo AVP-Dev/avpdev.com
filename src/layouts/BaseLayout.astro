@@ -225,6 +225,30 @@ const globalOrganizationSchema = {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark light" />
+
+    {/* Тема применяется ДО первой отрисовки и до загрузки CSS: иначе при
+        сохранённой светлой теме браузер успевает показать тёмный фон (мерцание). */}
+    <script is:inline>
+        (function () {
+            var root = document.documentElement;
+            var mode = null;
+            var theme = null;
+            try {
+                mode = localStorage.getItem('theme_mode');
+                theme = localStorage.getItem('theme');
+            } catch (e) {}
+
+            var isRetro = mode === 'retro';
+            var isLight = !isRetro && theme === 'light-theme';
+
+            root.classList.toggle('retro-mode', isRetro);
+            root.classList.toggle('dark-theme', !isLight);
+            root.classList.toggle('light-theme', isLight);
+            root.style.colorScheme = isLight ? 'light' : 'dark';
+            root.style.backgroundColor = isLight ? '#FAFAFA' : (isRetro ? '#06050B' : '#090A0F');
+        })();
+    </script>
 
     <title>{finalTitle}</title>
     <meta name="description" content={finalDescription} />
@@ -367,6 +391,7 @@ const globalOrganizationSchema = {
                 document.documentElement.classList.add('retro-mode', 'dark-theme');
                 document.documentElement.classList.remove('light-theme');
                 document.documentElement.style.colorScheme = 'dark';
+                document.documentElement.style.backgroundColor = '#06050B';
 
                 const crtMode = typeof localStorage !== 'undefined' ? (localStorage.getItem('retro_crt_mode') || 'full') : 'full';
                 document.documentElement.classList.remove('crt-subtle', 'crt-off');
@@ -378,15 +403,28 @@ const globalOrganizationSchema = {
                     document.documentElement.classList.add('dark-theme');
                     document.documentElement.classList.remove('light-theme');
                     document.documentElement.style.colorScheme = 'dark';
+                    document.documentElement.style.backgroundColor = '#090A0F';
                 } else {
                     document.documentElement.classList.add('light-theme');
                     document.documentElement.classList.remove('dark-theme');
                     document.documentElement.style.colorScheme = 'light';
+                    document.documentElement.style.backgroundColor = '#FAFAFA';
                 }
             }
         }
 
         applyTheme();
+
+        // Мерцание при переходах (в т.ч. смене языка): новая страница приходит с
+        // серверным классом по умолчанию — переносим текущую тему до отрисовки.
+        document.addEventListener('astro:before-swap', (event) => {
+            const next = event.newDocument && event.newDocument.documentElement;
+            if (!next) return;
+            next.className = document.documentElement.className;
+            next.style.colorScheme = document.documentElement.style.colorScheme;
+            next.style.backgroundColor = document.documentElement.style.backgroundColor;
+        });
+
         document.addEventListener('astro:after-swap', applyTheme);
 
         // --- UTM Tracker ---
