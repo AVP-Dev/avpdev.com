@@ -89,9 +89,11 @@ function bindBriefForm(form: HTMLFormElement): void {
   const draftKey = `brief-draft-${lang}`;
   const blocks = formBlocks(form);
   // Прогресс и структура брифа живут вне <form> (hero и сайдбар) — ищем по документу.
-  const progressFill = document.querySelector<HTMLElement>('#brief-progress-fill');
-  const progressText = document.querySelector<HTMLElement>('#brief-progress-text');
-  const pattern = progressText?.dataset.pattern ?? 'Step {n} of {total} — {pct}%';
+  // Прогресс есть в двух местах (мобильная sticky-полоса и сайдбар) —
+  // обновляем все экземпляры сразу.
+  const progressFills = Array.from(document.querySelectorAll<HTMLElement>('[data-brief-progress-fill]'));
+  const progressTexts = Array.from(document.querySelectorAll<HTMLElement>('[data-brief-progress-text]'));
+  const pattern = progressTexts[0]?.dataset.pattern ?? 'Step {n} of {total} — {pct}%';
   const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-brief-nav]'));
   const submitButton = form.querySelector<HTMLButtonElement>('#brief-submit');
   const spinner = form.querySelector<HTMLElement>('#brief-spinner');
@@ -106,13 +108,13 @@ function bindBriefForm(form: HTMLFormElement): void {
     currentStep = Math.min(Math.max(step, 1), total);
     const pct = Math.round((currentStep / total) * 100);
 
-    if (progressFill) progressFill.style.width = `${pct}%`;
-    if (progressText) {
-      progressText.textContent = pattern
+    progressFills.forEach((fill) => (fill.style.width = `${pct}%`));
+    progressTexts.forEach((text) => {
+      text.textContent = pattern
         .replace('{n}', String(currentStep))
         .replace('{total}', String(total))
         .replace('{pct}', String(pct));
-    }
+    });
 
     navLinks.forEach((link) => {
       const isCurrent = link.dataset.target === blockId;

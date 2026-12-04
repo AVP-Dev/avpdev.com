@@ -1,0 +1,127 @@
+---
+/** Границы гарантии: что входит и что считается новым этапом. */
+import Icon from '../../ui/Icon.astro';
+
+interface Props {
+  title: string;
+  lead: string;
+  includedTitle: string;
+  excludedTitle: string;
+  included: string[];
+  excluded: string[];
+}
+
+const { title, lead, includedTitle, excludedTitle, included, excluded } = Astro.props;
+---
+
+<section class="ds-section ds-section--flush">
+  <div class="ds-container ds-stack ds-stack--lg">
+    <div class="ds-stack ds-stack--sm">
+      <h2 class="ds-headline-lg">{title}</h2>
+      <p class="ds-body-lg">{lead}</p>
+    </div>
+
+    <div class="warranty-grid">
+      <article class="warranty-card">
+        <div class="warranty-card__head">
+          <Icon name="check" size={20} class="warranty-card__icon warranty-card__icon--ok" />
+          <h3 class="ds-headline-md">{includedTitle}</h3>
+        </div>
+        <ul class="warranty-list">
+          {
+            included.map((item) => (
+              <li>
+                <Icon name="check" size={16} class="ds-accent" />
+                <span class="ds-body-md">{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+
+      <article class="warranty-card">
+        <div class="warranty-card__head">
+          <Icon name="plus" size={20} class="warranty-card__icon" />
+          <h3 class="ds-headline-md">{excludedTitle}</h3>
+        </div>
+        <ul class="warranty-list">
+          {
+            excluded.map((item) => (
+              <li>
+                <Icon name="arrow-right" size={16} class="warranty-list__muted" />
+                <span class="ds-body-md">{item}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .warranty-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-lg);
+  }
+
+  .warranty-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-md);
+    padding: var(--ds-gutter-lg);
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius-card);
+    background: var(--ds-color-surface-container);
+  }
+
+  .warranty-card__head {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .warranty-card__head h3 {
+    margin: 0;
+  }
+
+  .warranty-card__icon {
+    color: var(--ds-color-on-surface-variant);
+  }
+
+  .warranty-card__icon--ok {
+    color: var(--ds-color-success);
+  }
+
+  .warranty-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .warranty-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .warranty-list :global(svg) {
+    flex: none;
+    margin-top: 3px;
+  }
+
+  .warranty-list__muted {
+    color: var(--ds-color-on-surface-variant);
+  }
+
+  @media (min-width: 1024px) {
+    .warranty-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: stretch;
+    }
+  }
+</style>

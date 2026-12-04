@@ -8,7 +8,9 @@
   "scripts": {
     "dev": "astro dev --host",
     "start": "HOST=0.0.0.0 astro start",
-    "build": "bun run sync-geo && bun run generate-llms-full && astro build",
+    "build": "bun run generate-llms-full && astro build",
+    "test": "node scripts/smoke-test.mjs",
+    "prices": "bun run scripts/sync-geo-prices.ts",
     "preview": "astro preview --host",
     "astro": "astro",
     "check": "astro check",

@@ -100,13 +100,13 @@ const schema = {
         {
           "@type": "ListItem",
           "position": 1,
-          "name": lang === 'ru' ? 'Главная' : 'Home',
+          "name": t('breadcrumb_home'),
           "item": `https://avpdev.com/${lang}/`
         },
         {
           "@type": "ListItem",
           "position": 2,
-          "name": lang === 'ru' ? 'Услуги' : 'Services',
+          "name": t('breadcrumb_services'),
           "item": `https://avpdev.com/${lang}/${lang === 'ru' ? 'uslugi' : 'services'}/`
         },
         {

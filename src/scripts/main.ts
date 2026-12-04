@@ -101,40 +101,47 @@ function setupMobileMenu() {
         }
     });
 
-    // --- DESKTOP NAV DROPDOWN: keyboard support (Enter/Space + aria-expanded) ---
-    document.addEventListener('keydown', (e) => {
-        const btn = (e.target as HTMLElement).closest('.nav-dropbtn');
-        if (!btn) return;
-        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
-            e.preventDefault();
-            const dropdown = btn.closest('.nav-dropdown');
-            const isExpanded = btn.getAttribute('aria-expanded') === 'true';
-            const newState = !isExpanded;
-            btn.setAttribute('aria-expanded', String(newState));
-            dropdown?.classList.toggle('open', newState);
-        }
-    });
+    // --- DESKTOP NAV DROPDOWN: hover на мыши, тап/клавиатура на тач-устройствах ---
+    const dropdownWraps = Array.from(document.querySelectorAll<HTMLElement>('.site-header__dropdown-wrap'));
+    const dropdownLink = (wrap: HTMLElement) => wrap.querySelector<HTMLAnchorElement>('.site-header__link--dropdown');
+    const closeDropdowns = (except?: HTMLElement) => {
+        dropdownWraps.forEach((wrap) => {
+            if (wrap === except) return;
+            wrap.classList.remove('open');
+            dropdownLink(wrap)?.setAttribute('aria-expanded', 'false');
+        });
+    };
+    const coarsePointer = () => window.matchMedia('(hover: none), (pointer: coarse)').matches;
 
-    // Close desktop dropdown on Escape (global)
-    document.addEventListener('keydown', (e) => {
-        if (e.key !== 'Escape') return;
-        // also handle mobile logic already above; this closes desktop dropdown
-        document.querySelectorAll('.nav-dropdown.open').forEach(dd => {
-            dd.classList.remove('open');
-            const b = dd.querySelector('.nav-dropbtn');
-            if (b) b.setAttribute('aria-expanded', 'false');
+    dropdownWraps.forEach((wrap) => {
+        const link = dropdownLink(wrap);
+        if (!link) return;
+        link.setAttribute('aria-expanded', 'false');
+        link.addEventListener('click', (event) => {
+            // На устройствах без hover меню не раскрывается само: первый тап
+            // открывает список, повторный тап по пункту ведёт на страницу.
+            if (!coarsePointer()) return;
+            if (wrap.classList.contains('open')) return;
+            event.preventDefault();
+            closeDropdowns(wrap);
+            wrap.classList.add('open');
+            link.setAttribute('aria-expanded', 'true');
         });
     });
 
-    // Close desktop dropdown on click outside
-    document.addEventListener('click', (e) => {
-        const target = e.target as HTMLElement;
-        if (target.closest('.nav-dropdown')) return;
-        document.querySelectorAll('.nav-dropdown.open').forEach(dd => {
-            dd.classList.remove('open');
-            const b = dd.querySelector('.nav-dropbtn');
-            if (b) b.setAttribute('aria-expanded', 'false');
-        });
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        const openWrap = document.querySelector<HTMLElement>('.site-header__dropdown-wrap.open');
+        if (!openWrap) return;
+        openWrap.classList.remove('open');
+        const link = dropdownLink(openWrap);
+        link?.setAttribute('aria-expanded', 'false');
+        link?.blur();
+    });
+
+    document.addEventListener('click', (event) => {
+        if ((event.target as HTMLElement).closest('.site-header__dropdown-wrap')) return;
+        closeDropdowns();
     });
 
     // --- MOBILE ACCORDION (делегирование) ---

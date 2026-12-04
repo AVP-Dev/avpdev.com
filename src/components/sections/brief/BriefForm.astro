@@ -139,21 +139,6 @@ const supportOptions = [
           <h1 class="ds-display-lg brief-hero__title" set:html={t('brief_title')} />
           <p class="ds-body-lg">{t('brief_subtitle')}</p>
         </div>
-
-        <div class="brief-progress">
-          <div class="brief-progress__row">
-            <span
-              id="brief-progress-text"
-              class="ds-label-sm ds-accent"
-              data-pattern={t('brief_progress_pattern')}
-            >
-              {t('brief_progress_pattern').replace('{n}', '1').replace('{total}', '10').replace('{pct}', '10')}
-            </span>
-          </div>
-          <div class="brief-progress__track">
-            <div id="brief-progress-fill" class="brief-progress__fill" style="width: 10%"></div>
-          </div>
-        </div>
       </div>
 
       <Card padding="lg">
@@ -171,10 +156,43 @@ const supportOptions = [
     </div>
   </section>
 
+  <div class="brief-progress-mobile">
+    <div class="ds-container">
+      <div class="brief-progress">
+        <div class="brief-progress__row">
+          <span
+            class="ds-label-sm ds-accent"
+            data-brief-progress-text
+            data-pattern={t('brief_progress_pattern')}
+          >
+            {t('brief_progress_pattern').replace('{n}', '1').replace('{total}', '10').replace('{pct}', '10')}
+          </span>
+        </div>
+        <div class="brief-progress__track">
+          <div class="brief-progress__fill" data-brief-progress-fill style="width: 10%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <section class="ds-section ds-section--flush">
     <div class="ds-container brief-layout">
       <aside class="brief-sidebar" aria-label={t('brief_structure_label')}>
         <Card padding="lg" class="brief-sidebar__card">
+          <div class="brief-progress">
+            <div class="brief-progress__row">
+              <span
+                class="ds-label-sm ds-accent"
+                data-brief-progress-text
+                data-pattern={t('brief_progress_pattern')}
+              >
+                {t('brief_progress_pattern').replace('{n}', '1').replace('{total}', '10').replace('{pct}', '10')}
+              </span>
+            </div>
+            <div class="brief-progress__track">
+              <div class="brief-progress__fill" data-brief-progress-fill style="width: 10%"></div>
+            </div>
+          </div>
           <span class="ds-label-sm ds-accent">{t('brief_structure_label')}</span>
           <ol class="brief-sidebar__list">
             {
@@ -464,7 +482,17 @@ const supportOptions = [
     display: flex;
     flex-direction: column;
     gap: var(--ds-gutter-sm);
-    min-width: 220px;
+    min-width: 0;
+  }
+
+  /* Мобильные: компактная полоса прогресса закреплена под шапкой */
+  .brief-progress-mobile {
+    position: sticky;
+    top: 64px;
+    z-index: 30;
+    padding-block: 10px;
+    background: var(--ds-color-surface);
+    border-bottom: 1px solid var(--ds-color-outline-variant);
   }
 
   .brief-progress__row {
@@ -634,6 +662,10 @@ const supportOptions = [
 
     .brief-layout {
       grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    }
+
+    .brief-progress-mobile {
+      display: none;
     }
 
     .brief-sidebar {
