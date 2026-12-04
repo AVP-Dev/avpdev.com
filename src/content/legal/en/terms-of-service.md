@@ -7,7 +7,7 @@ These Terms of Service (hereinafter - the Terms) are a public offer and govern t
 
 By starting to use the Site, the User confirms that they have fully read the terms of these Terms and accept them unconditionally.
 
-### 1. Terms and Definitions
+### 1. Terms and Definitions {#terms-1}
 
 **1.1. Site** – a collection of information, texts, graphic elements, design, images, photo and video materials, and other results of intellectual activity, as well as computer programs contained in an information system that makes such information available on the Internet at AVPdev.com.
 
@@ -17,11 +17,11 @@ By starting to use the Site, the User confirms that they have fully read the ter
 
 **1.4. Content** – all objects posted on the Site, including texts, design elements, graphic images, code, and other objects.
 
-### 2. Subject of the Terms
+### 2. Subject of the Terms {#terms-2}
 
 2.1. The Administration grants the User a non-exclusive, royalty-free right to use the Site to view Content and interact with its services (including submitting requests through contact forms) under the terms set forth in these Terms.
 
-### 3. Rights and Obligations of the Parties
+### 3. Rights and Obligations of the Parties {#terms-3}
 
 3.1. The User undertakes:
 
@@ -35,13 +35,13 @@ By starting to use the Site, the User confirms that they have fully read the ter
 - At its sole discretion, to change or delete any Content, suspend or terminate the User's access to all or parts of the Site without prior notice and explanation.
 - To amend these Terms at any time. The new version of the Terms comes into force from the moment of its publication on the Site.
 
-### 4. Intellectual Property
+### 4. Intellectual Property {#terms-4}
 
 4.1. All Content on the Site is the exclusive property of the Administration (or other rights holders) and is protected by the intellectual property legislation of the Republic of Belarus.
 
 4.2. The use of the Site's Content (including copying, reproduction, processing, distribution) in any way without the prior written consent of the Administration is prohibited.
 
-### 5. Limitation of Liability
+### 5. Limitation of Liability {#terms-5}
 
 5.1. The Site and its services are provided "as is". The Administration does not guarantee that the Site will meet the User's purposes and expectations, or that it will operate uninterruptedly and without errors.
 
@@ -49,7 +49,7 @@ By starting to use the Site, the User confirms that they have fully read the ter
 
 5.3. The Site may contain links to third-party web resources. The Administration is not responsible for the content, availability, and legality of such resources.
 
-### 6. Dispute Resolution
+### 6. Dispute Resolution {#terms-6}
 
 6.1. All disputes and disagreements that may arise from these Terms shall be resolved in accordance with the current legislation of the Republic of Belarus.
 
@@ -57,7 +57,7 @@ By starting to use the Site, the User confirms that they have fully read the ter
 
 6.3. If the dispute is not resolved in the pre-trial procedure, it shall be submitted to a court at the location of the Administration in accordance with the legislation of the Republic of Belarus.
 
-### 7. Final Provisions
+### 7. Final Provisions {#terms-7}
 
 7.1. These Terms are indefinite and come into force from the moment they are posted on the Site.
 
