@@ -1,104 +1,121 @@
 export interface Location {
   slug: string;
-  name_ru: string | null; // Имя в предложном падеже (в Минске)
+  /** Название города в именительном падеже — для списков и подписей. */
+  name_ru: string;
   name_en: string;
   country: string;
 }
 
+// География работы (одна страница /[lang]/locations/). Отдельных страниц под
+// города больше нет — см. docs/site-decisions.md от 2026-12-05.
+// Слаги городов используются ещё и в middleware: старые /uslugi/<city>/ и
+// /services/<city>/ отдают 301 на страницу географии, поэтому список здесь —
+// единственный источник правды.
 export const locations: Location[] = [
-  // --- Беларусь (Областные центры и столица) ---
-  { slug: 'minsk', name_ru: 'Минске', name_en: 'Minsk', country: 'BY' },
-  { slug: 'gomel', name_ru: 'Гомеле', name_en: 'Gomel', country: 'BY' },
-  { slug: 'mogilev', name_ru: 'Могилеве', name_en: 'Mogilev', country: 'BY' },
-  { slug: 'vitebsk', name_ru: 'Витебске', name_en: 'Vitebsk', country: 'BY' },
+  // --- Беларусь ---
+  { slug: 'minsk', name_ru: 'Минск', name_en: 'Minsk', country: 'BY' },
+  { slug: 'gomel', name_ru: 'Гомель', name_en: 'Gomel', country: 'BY' },
+  { slug: 'mogilev', name_ru: 'Могилёв', name_en: 'Mogilev', country: 'BY' },
+  { slug: 'vitebsk', name_ru: 'Витебск', name_en: 'Vitebsk', country: 'BY' },
   { slug: 'grodno', name_ru: 'Гродно', name_en: 'Grodno', country: 'BY' },
-  { slug: 'brest', name_ru: 'Бресте', name_en: 'Brest', country: 'BY' },
-
+  { slug: 'brest', name_ru: 'Брест', name_en: 'Brest', country: 'BY' },
 
   // --- Россия ---
-  { slug: 'moscow', name_ru: 'Москве', name_en: 'Moscow', country: 'RU' },
-  { slug: 'saint-petersburg', name_ru: 'Санкт-Петербурге', name_en: 'Saint Petersburg', country: 'RU' },
-  { slug: 'novosibirsk', name_ru: 'Новосибирске', name_en: 'Novosibirsk', country: 'RU' },
-  { slug: 'yekaterinburg', name_ru: 'Екатеринбурге', name_en: 'Yekaterinburg', country: 'RU' },
-  { slug: 'kazan', name_ru: 'Казани', name_en: 'Kazan', country: 'RU' },
-  { slug: 'krasnodar', name_ru: 'Краснодаре', name_en: 'Krasnodar', country: 'RU' },
+  { slug: 'moscow', name_ru: 'Москва', name_en: 'Moscow', country: 'RU' },
+  { slug: 'saint-petersburg', name_ru: 'Санкт-Петербург', name_en: 'Saint Petersburg', country: 'RU' },
+  { slug: 'novosibirsk', name_ru: 'Новосибирск', name_en: 'Novosibirsk', country: 'RU' },
+  { slug: 'yekaterinburg', name_ru: 'Екатеринбург', name_en: 'Yekaterinburg', country: 'RU' },
+  { slug: 'kazan', name_ru: 'Казань', name_en: 'Kazan', country: 'RU' },
+  { slug: 'krasnodar', name_ru: 'Краснодар', name_en: 'Krasnodar', country: 'RU' },
   { slug: 'sochi', name_ru: 'Сочи', name_en: 'Sochi', country: 'RU' },
 
   // --- Казахстан ---
   { slug: 'almaty', name_ru: 'Алматы', name_en: 'Almaty', country: 'KZ' },
-  { slug: 'astana', name_ru: 'Астане', name_en: 'Astana', country: 'KZ' },
-  { slug: 'karaganda', name_ru: 'Караганде', name_en: 'Karaganda', country: 'KZ' },
-  { slug: 'shymkent', name_ru: 'Шымкенте', name_en: 'Shymkent', country: 'KZ' },
+  { slug: 'astana', name_ru: 'Астана', name_en: 'Astana', country: 'KZ' },
+  { slug: 'karaganda', name_ru: 'Караганда', name_en: 'Karaganda', country: 'KZ' },
+  { slug: 'shymkent', name_ru: 'Шымкент', name_en: 'Shymkent', country: 'KZ' },
 
-  // --- Европа (только английский) ---
-  { slug: 'london', name_ru: null, name_en: 'London', country: 'GB' },
-  { slug: 'manchester', name_ru: null, name_en: 'Manchester', country: 'GB' },
-  { slug: 'birmingham', name_ru: null, name_en: 'Birmingham', country: 'GB' },
-  { slug: 'edinburgh', name_ru: null, name_en: 'Edinburgh', country: 'GB' },
-  { slug: 'glasgow', name_ru: null, name_en: 'Glasgow', country: 'GB' },
+  // --- Великобритания ---
+  { slug: 'london', name_ru: 'Лондон', name_en: 'London', country: 'GB' },
+  { slug: 'manchester', name_ru: 'Манчестер', name_en: 'Manchester', country: 'GB' },
+  { slug: 'birmingham', name_ru: 'Бирмингем', name_en: 'Birmingham', country: 'GB' },
+  { slug: 'edinburgh', name_ru: 'Эдинбург', name_en: 'Edinburgh', country: 'GB' },
+  { slug: 'glasgow', name_ru: 'Глазго', name_en: 'Glasgow', country: 'GB' },
 
-  { slug: 'paris', name_ru: null, name_en: 'Paris', country: 'FR' },
-  { slug: 'lyon', name_ru: null, name_en: 'Lyon', country: 'FR' },
-  { slug: 'marseille', name_ru: null, name_en: 'Marseille', country: 'FR' },
-  { slug: 'toulouse', name_ru: null, name_en: 'Toulouse', country: 'FR' },
+  // --- Франция ---
+  { slug: 'paris', name_ru: 'Париж', name_en: 'Paris', country: 'FR' },
+  { slug: 'lyon', name_ru: 'Лион', name_en: 'Lyon', country: 'FR' },
+  { slug: 'marseille', name_ru: 'Марсель', name_en: 'Marseille', country: 'FR' },
+  { slug: 'toulouse', name_ru: 'Тулуза', name_en: 'Toulouse', country: 'FR' },
 
-  { slug: 'berlin', name_ru: null, name_en: 'Berlin', country: 'DE' },
-  { slug: 'munich', name_ru: null, name_en: 'Munich', country: 'DE' },
-  { slug: 'frankfurt', name_ru: null, name_en: 'Frankfurt', country: 'DE' },
-  { slug: 'hamburg', name_ru: null, name_en: 'Hamburg', country: 'DE' },
-  { slug: 'cologne', name_ru: null, name_en: 'Cologne', country: 'DE' },
-  { slug: 'stuttgart', name_ru: null, name_en: 'Stuttgart', country: 'DE' },
+  // --- Германия ---
+  { slug: 'berlin', name_ru: 'Берлин', name_en: 'Berlin', country: 'DE' },
+  { slug: 'munich', name_ru: 'Мюнхен', name_en: 'Munich', country: 'DE' },
+  { slug: 'frankfurt', name_ru: 'Франкфурт', name_en: 'Frankfurt', country: 'DE' },
+  { slug: 'hamburg', name_ru: 'Гамбург', name_en: 'Hamburg', country: 'DE' },
+  { slug: 'cologne', name_ru: 'Кёльн', name_en: 'Cologne', country: 'DE' },
+  { slug: 'stuttgart', name_ru: 'Штутгарт', name_en: 'Stuttgart', country: 'DE' },
 
-  { slug: 'madrid', name_ru: null, name_en: 'Madrid', country: 'ES' },
-  { slug: 'barcelona', name_ru: null, name_en: 'Barcelona', country: 'ES' },
-  { slug: 'valencia', name_ru: null, name_en: 'Valencia', country: 'ES' },
-  { slug: 'seville', name_ru: null, name_en: 'Seville', country: 'ES' },
+  // --- Испания ---
+  { slug: 'madrid', name_ru: 'Мадрид', name_en: 'Madrid', country: 'ES' },
+  { slug: 'barcelona', name_ru: 'Барселона', name_en: 'Barcelona', country: 'ES' },
+  { slug: 'valencia', name_ru: 'Валенсия', name_en: 'Valencia', country: 'ES' },
+  { slug: 'seville', name_ru: 'Севилья', name_en: 'Seville', country: 'ES' },
 
-  { slug: 'rome', name_ru: null, name_en: 'Rome', country: 'IT' },
-  { slug: 'milan', name_ru: null, name_en: 'Milan', country: 'IT' },
-  { slug: 'naples', name_ru: null, name_en: 'Naples', country: 'IT' },
-  { slug: 'turin', name_ru: null, name_en: 'Turin', country: 'IT' },
+  // --- Италия ---
+  { slug: 'rome', name_ru: 'Рим', name_en: 'Rome', country: 'IT' },
+  { slug: 'milan', name_ru: 'Милан', name_en: 'Milan', country: 'IT' },
+  { slug: 'naples', name_ru: 'Неаполь', name_en: 'Naples', country: 'IT' },
+  { slug: 'turin', name_ru: 'Турин', name_en: 'Turin', country: 'IT' },
 
-  { slug: 'warsaw', name_ru: null, name_en: 'Warsaw', country: 'PL' },
-  { slug: 'krakow', name_ru: null, name_en: 'Krakow', country: 'PL' },
-  { slug: 'wroclaw', name_ru: null, name_en: 'Wroclaw', country: 'PL' },
-  { slug: 'poznan', name_ru: null, name_en: 'Poznan', country: 'PL' },
+  // --- Польша ---
+  { slug: 'warsaw', name_ru: 'Варшава', name_en: 'Warsaw', country: 'PL' },
+  { slug: 'krakow', name_ru: 'Краков', name_en: 'Krakow', country: 'PL' },
+  { slug: 'wroclaw', name_ru: 'Вроцлав', name_en: 'Wroclaw', country: 'PL' },
+  { slug: 'poznan', name_ru: 'Познань', name_en: 'Poznan', country: 'PL' },
 
-  { slug: 'prague', name_ru: null, name_en: 'Prague', country: 'CZ' },
-  { slug: 'amsterdam', name_ru: null, name_en: 'Amsterdam', country: 'NL' },
-  { slug: 'vilnius', name_ru: null, name_en: 'Vilnius', country: 'LT' },
-  { slug: 'riga', name_ru: null, name_en: 'Riga', country: 'LV' },
-  { slug: 'tallinn', name_ru: null, name_en: 'Tallinn', country: 'EE' },
+  // --- Чехия ---
+  { slug: 'prague', name_ru: 'Прага', name_en: 'Prague', country: 'CZ' },
 
-  // --- Ближний Восток и Азия (только английский) ---
-  { slug: 'dubai', name_ru: null, name_en: 'Dubai', country: 'AE' },
-  { slug: 'abu-dhabi', name_ru: null, name_en: 'Abu Dhabi', country: 'AE' },
-  { slug: 'singapore', name_ru: null, name_en: 'Singapore', country: 'SG' },
-  { slug: 'tokyo', name_ru: null, name_en: 'Tokyo', country: 'JP' },
+  // --- Нидерланды ---
+  { slug: 'amsterdam', name_ru: 'Амстердам', name_en: 'Amsterdam', country: 'NL' },
 
-  // --- Северная Америка и Океания (только английский) ---
-  { slug: 'new-york', name_ru: null, name_en: 'New York', country: 'US' },
-  { slug: 'los-angeles', name_ru: null, name_en: 'Los Angeles', country: 'US' },
-  { slug: 'chicago', name_ru: null, name_en: 'Chicago', country: 'US' },
-  { slug: 'miami', name_ru: null, name_en: 'Miami', country: 'US' },
-  { slug: 'austin', name_ru: null, name_en: 'Austin', country: 'US' },
-  { slug: 'san-francisco', name_ru: null, name_en: 'San Francisco', country: 'US' },
-  { slug: 'seattle', name_ru: null, name_en: 'Seattle', country: 'US' },
-  { slug: 'denver', name_ru: null, name_en: 'Denver', country: 'US' },
-  { slug: 'boston', name_ru: null, name_en: 'Boston', country: 'US' },
-  { slug: 'houston', name_ru: null, name_en: 'Houston', country: 'US' },
-  { slug: 'atlanta', name_ru: null, name_en: 'Atlanta', country: 'US' },
-  { slug: 'las-vegas', name_ru: null, name_en: 'Las Vegas', country: 'US' },
-  { slug: 'washington', name_ru: null, name_en: 'Washington D.C.', country: 'US' },
+  // --- Прибалтика ---
+  { slug: 'vilnius', name_ru: 'Вильнюс', name_en: 'Vilnius', country: 'LT' },
+  { slug: 'riga', name_ru: 'Рига', name_en: 'Riga', country: 'LV' },
+  { slug: 'tallinn', name_ru: 'Таллин', name_en: 'Tallinn', country: 'EE' },
 
-  { slug: 'toronto', name_ru: null, name_en: 'Toronto', country: 'CA' },
-  { slug: 'vancouver', name_ru: null, name_en: 'Vancouver', country: 'CA' },
-  { slug: 'montreal', name_ru: null, name_en: 'Montreal', country: 'CA' },
-  { slug: 'calgary', name_ru: null, name_en: 'Calgary', country: 'CA' },
+  // --- ОАЭ, Азия ---
+  { slug: 'dubai', name_ru: 'Дубай', name_en: 'Dubai', country: 'AE' },
+  { slug: 'abu-dhabi', name_ru: 'Абу-Даби', name_en: 'Abu Dhabi', country: 'AE' },
+  { slug: 'singapore', name_ru: 'Сингапур', name_en: 'Singapore', country: 'SG' },
+  { slug: 'tokyo', name_ru: 'Токио', name_en: 'Tokyo', country: 'JP' },
 
-  { slug: 'sydney', name_ru: null, name_en: 'Sydney', country: 'AU' },
-  { slug: 'melbourne', name_ru: null, name_en: 'Melbourne', country: 'AU' },
-  { slug: 'brisbane', name_ru: null, name_en: 'Brisbane', country: 'AU' },
-  { slug: 'perth', name_ru: null, name_en: 'Perth', country: 'AU' },
-  { slug: 'adelaide', name_ru: null, name_en: 'Adelaide', country: 'AU' }
+  // --- США ---
+  { slug: 'new-york', name_ru: 'Нью-Йорк', name_en: 'New York', country: 'US' },
+  { slug: 'los-angeles', name_ru: 'Лос-Анджелес', name_en: 'Los Angeles', country: 'US' },
+  { slug: 'chicago', name_ru: 'Чикаго', name_en: 'Chicago', country: 'US' },
+  { slug: 'miami', name_ru: 'Майами', name_en: 'Miami', country: 'US' },
+  { slug: 'austin', name_ru: 'Остин', name_en: 'Austin', country: 'US' },
+  { slug: 'san-francisco', name_ru: 'Сан-Франциско', name_en: 'San Francisco', country: 'US' },
+  { slug: 'seattle', name_ru: 'Сиэтл', name_en: 'Seattle', country: 'US' },
+  { slug: 'denver', name_ru: 'Денвер', name_en: 'Denver', country: 'US' },
+  { slug: 'boston', name_ru: 'Бостон', name_en: 'Boston', country: 'US' },
+  { slug: 'houston', name_ru: 'Хьюстон', name_en: 'Houston', country: 'US' },
+  { slug: 'atlanta', name_ru: 'Атланта', name_en: 'Atlanta', country: 'US' },
+  { slug: 'las-vegas', name_ru: 'Лас-Вегас', name_en: 'Las Vegas', country: 'US' },
+  { slug: 'washington', name_ru: 'Вашингтон', name_en: 'Washington D.C.', country: 'US' },
+
+  // --- Канада ---
+  { slug: 'toronto', name_ru: 'Торонто', name_en: 'Toronto', country: 'CA' },
+  { slug: 'vancouver', name_ru: 'Ванкувер', name_en: 'Vancouver', country: 'CA' },
+  { slug: 'montreal', name_ru: 'Монреаль', name_en: 'Montreal', country: 'CA' },
+  { slug: 'calgary', name_ru: 'Калгари', name_en: 'Calgary', country: 'CA' },
+
+  // --- Австралия ---
+  { slug: 'sydney', name_ru: 'Сидней', name_en: 'Sydney', country: 'AU' },
+  { slug: 'melbourne', name_ru: 'Мельбурн', name_en: 'Melbourne', country: 'AU' },
+  { slug: 'brisbane', name_ru: 'Брисбен', name_en: 'Brisbane', country: 'AU' },
+  { slug: 'perth', name_ru: 'Перт', name_en: 'Perth', country: 'AU' },
+  { slug: 'adelaide', name_ru: 'Аделаида', name_en: 'Adelaide', country: 'AU' },
 ];

@@ -1,6 +1,6 @@
 // src/scripts/particles.ts
 // Фоновый паттерн главной: частицы. Инициализирует #particles-js,
-// если он есть на странице. Подключается из Hero.astro и GeoHero.astro.
+// если он есть на странице. Подключается из Hero.astro и /locations/.
 
 let scriptLoading = false;
 

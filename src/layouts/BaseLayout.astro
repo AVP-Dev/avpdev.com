@@ -14,9 +14,7 @@ import SuccessModal from '../components/modals/SuccessModal.astro';
 import ErrorModal from '../components/modals/ErrorModal.astro';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 import type { ui } from '../i18n/ui';
-import { locations } from '../data/locations';
 import { SERVICE_SLUG_PAIRS } from '../data/services';
-import { getEntry } from 'astro:content';
 
 // --- ШРИФТЫ (Self-hosted, дизайн-система: Onest + Inter + JetBrains Mono) ---
 import '@fontsource-variable/onest';
@@ -124,25 +122,8 @@ if (blogSlugMatch && translationSlug) {
     }
 }
 
-// Detect geo city pages and check if they have RU content
-const ruCityGeoMatch = cleanPath.match(/^\/uslugi\/([^/]+)$/);
-const enCityGeoMatch = cleanPath.match(/^\/services\/([^/]+)$/);
-const geoCandidate = ruCityGeoMatch?.[1] ?? enCityGeoMatch?.[1] ?? null;
-// Слаг услуги (razrabotka-saitov и т.п.) — не город: гео-логика hreflang не применяется
-const geoCitySlug =
-    geoCandidate && locations.some(l => l.slug === geoCandidate) ? geoCandidate : null;
-
-let geoHasRU = true;
-let geoHasEN = true;
-if (geoCitySlug) {
-    const locData = locations.find(l => l.slug === geoCitySlug);
-    const geoEntry = await getEntry('geo', geoCitySlug as any);
-    geoHasRU = !!locData?.name_ru && !!geoEntry?.data.ru;
-    geoHasEN = !!geoEntry?.data.en;
-    // For geo pages: build the correct cross-lang URLs
-    enSlug = `/services/${geoCitySlug}`;
-    ruSlug = `/uslugi/${geoCitySlug}`;
-}
+// Гео-лендинги городов удалены: /uslugi/<slug> — только услуги, поэтому
+// кросс-языковые URL строятся общим правилом uslugi↔services.
 
 const siteBase = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://avpdev.com';
 const ruUrl = new URL(`/ru${ruSlug.endsWith('/') ? ruSlug : ruSlug + '/'}`, siteBase).href;
@@ -170,6 +151,11 @@ const globalOrganizationSchema = {
             "paymentAccepted": "Bank Transfer, Credit Card, Cryptocurrency",
             "telephone": "+375291217371",
             "email": "contact@avpdev.com",
+            "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Minsk",
+                "addressCountry": "BY"
+            },
             "contactPoint": {
                 "@type": "ContactPoint",
                 "telephone": "+375291217371",
@@ -366,10 +352,9 @@ const globalOrganizationSchema = {
     )}
 
 
-    {(!geoCitySlug || geoHasRU) && <link rel="alternate" hreflang="ru" href={ruUrl} />}
-    {(!geoCitySlug || geoHasEN) && <link rel="alternate" hreflang="en" href={enUrl} />}
-    {(!geoCitySlug || geoHasRU) && <link rel="alternate" hreflang="x-default" href={xDefaultUrl} />}
-    {geoCitySlug && !geoHasRU && <link rel="alternate" hreflang="x-default" href={enUrl} />}
+    <link rel="alternate" hreflang="ru" href={ruUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={xDefaultUrl} />
 
     <script is:inline>
         function applyTheme() {

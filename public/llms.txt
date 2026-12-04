@@ -24,6 +24,11 @@ Aliaksei Patskevich — full-stack developer with 8+ years of experience. Specia
 - [Telegram Mini Apps](https://avpdev.com/en/services/telegram-mini-apps/): Web apps inside Telegram with TON integration, payment systems, and custom UI.
 - [Ecommerce Development](https://avpdev.com/en/services/ecommerce-development/): Custom online stores, product catalogs, payment gateway integration and conversion-optimized storefronts.
 
+## Geography
+
+- [Service Geography (EN)](https://avpdev.com/en/locations/): Remote delivery from Minsk (UTC+3) — cities and countries worked with, contract and payment details.
+- [География работы (RU)](https://avpdev.com/ru/locations/): Удалённая работа из Минска (UTC+3) — города и страны, договор и счета для физлиц и юрлиц ЕС/США, способы оплаты.
+
 ## Blog
 
 - [AI for Business: 5 Integration Scenarios That Pay Off in 2026](https://avpdev.com/en/blog/ai-business-integration/): Practical AI use cases delivering real ROI — from RAG search to secure two-contour systems and conversion optimization.
