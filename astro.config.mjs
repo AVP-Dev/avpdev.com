@@ -120,7 +120,8 @@ export default defineConfig({
   integrations: [
     // 3. Интеграция Sitemap: i18n hreflang + lastmod + priority по типу страниц
     sitemap({
-      // Фильтрация: убираем корень, 404, редиректы, локации и авто-сетку городов (thin content)
+      // Фильтрация: убираем корень, 404, редиректы и всё, что не является
+      // ядром сайта (защита от возврата авто-сетки тонких страниц).
       filter: (page) => {
         // Exclude root (307 redirect in index.astro)
         if (page === `${site}/` || page === `${site}`) return false;
@@ -137,10 +138,9 @@ export default defineConfig({
         ];
         if (redirectOnlyPaths.some(r => page.endsWith(r))) return false;
 
-        // Exclude locations catalog (thin content / doorway protection)
-        if (page.includes('/locations/')) return false;
-
-        // Exclude city pages: keep ONLY core service landing pages
+        // In sitemap only core service landings (see coreServices above).
+        // Гео-лендинги городов удалены — /<lang>/locations/ единственная
+        // страница географии и остаётся в индексе.
         if (page.includes('/services/') || page.includes('/uslugi/')) {
           try {
             const pathname = new URL(page).pathname;
@@ -193,6 +193,10 @@ export default defineConfig({
           // Основные услуги
           item.priority = 0.9;
           item.changefreq = 'weekly';
+        } else if (url.includes('/locations/')) {
+          // География работы: одна страница вместо сетки городов
+          item.priority = 0.6;
+          item.changefreq = 'monthly';
         } else if (url.includes('/brief/')) {
           // Бриф
           item.priority = 0.8;

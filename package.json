@@ -10,12 +10,10 @@
     "start": "HOST=0.0.0.0 astro start",
     "build": "bun run generate-llms-full && astro build",
     "test": "node scripts/smoke-test.mjs",
-    "prices": "bun run scripts/sync-geo-prices.ts",
     "preview": "astro preview --host",
     "astro": "astro",
     "check": "astro check",
     "sync": "astro sync",
-    "sync-geo": "bun run scripts/sync-geo-prices.ts",
     "generate-llms-full": "bun run scripts/generate-llms-full.ts",
     "postinstall": "echo 'No postinstall needed'"
   },

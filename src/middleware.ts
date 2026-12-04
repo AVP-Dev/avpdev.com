@@ -1,4 +1,9 @@
 import { defineMiddleware } from 'astro:middleware';
+import { locations } from './data/locations';
+// Гео-лендинги городов удалены (2026-12). Старые URL вида /ru/uslugi/<city>/
+// и /en/services/<city>/ отдают 301 на единственную страницу географии.
+// Слаги городов берём из locations: списки не расходятся.
+const CITY_SLUGS = new Set(locations.map((l) => l.slug));
 
 // AI bot User-Agent detection patterns — ONLY LLM/training bots.
 // NOTE (SEO 09.2026, Google Spam Policies «Cloaking»): search/social crawlers
@@ -172,6 +177,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // 1.5. Sitemap alias: /sitemap.xml -> /sitemap-index.xml
   if (path === '/sitemap.xml' || path === '/sitemap.xml/') {
     return applySecurityHeaders(context.redirect('/sitemap-index.xml', 301));
+  }
+
+  // 1.6. Удалённые гео-лендинги городов -> /<lang>/locations/
+  // Только слаги из locations: реальные страницы услуг (/uslugi/razrabotka-saitov/)
+  // не должны попасть под это правило. Без префикса локали — сразу на /ru/,
+  // чтобы не было цепочки /uslugi/x/ -> /ru/uslugi/x/ -> /ru/locations/.
+  const cityMatch = path.match(/^\/(?:(ru|en)\/)?(?:uslugi|services)\/([^/]+)\/?$/);
+  if (cityMatch && CITY_SLUGS.has(cityMatch[2])) {
+    return applySecurityHeaders(context.redirect(`/${cityMatch[1] || 'ru'}/locations/`, 301));
   }
 
   // 2. Folder Mapping: /en/uslugi/ -> /en/services/

@@ -34,8 +34,16 @@ const ROUTES = [
   { path: '/en/guarantee/', marker: 'id="contact"' },
   { path: '/ru/payment/', marker: 'payment-steps' },
   { path: '/en/payment/', marker: 'payment-steps' },
-  { path: '/ru/uslugi/minsk/', marker: 'id="contact"' },
-  { path: '/en/services/minsk/', marker: 'id="contact"' },
+  { path: '/ru/locations/', marker: 'Как устроена удалённая работа' },
+  { path: '/en/locations/', marker: 'How remote work is organised' },
+];
+
+// Удалённые гео-лендинги городов должны отдавать 301 на страницу географии
+// (проверяем без follow, иначе тест прошёл бы на любой странице).
+const REDIRECTS = [
+  { path: '/ru/uslugi/minsk/', location: '/ru/locations/' },
+  { path: '/en/services/amsterdam/', location: '/en/locations/' },
+  { path: '/ru/uslugi/kazan', location: '/ru/locations/' },
 ];
 
 if (!existsSync(ENTRY)) {
@@ -107,7 +115,41 @@ try {
     process.exit(1);
   }
 
-  console.log(`\n✓ Smoke-test пройден: ${ROUTES.length} маршрутов.`);
+  for (const rule of REDIRECTS) {
+    try {
+      const response = await fetch(BASE + rule.path, { redirect: 'manual' });
+      check(response.status === 301, `ожидался 301, получен ${response.status}`);
+      const location = response.headers.get('location') || '';
+      check(
+        location.endsWith(rule.location),
+        `редирект на ${location}, ожидался *${rule.location}`,
+      );
+      console.log(`✓ ${rule.path} → ${rule.location}`);
+    } catch (error) {
+      failures.push(`${rule.path}: ${error.message}`);
+      console.error(`✗ ${rule.path}: ${error.message}`);
+    }
+  }
+
+  // Услуги не должны попадать под правило редиректа городов.
+  try {
+    const response = await fetch(`${BASE}/ru/uslugi/razrabotka-saitov/`, { redirect: 'manual' });
+    check(response.status === 200, `страница услуги отдала ${response.status}`);
+    console.log('✓ /ru/uslugi/razrabotka-saitov/ не затронута редиректом');
+  } catch (error) {
+    failures.push(`/ru/uslugi/razrabotka-saitov/: ${error.message}`);
+    console.error(`✗ /ru/uslugi/razrabotka-saitov/: ${error.message}`);
+  }
+
+  if (failures.length) {
+    console.error(`\nПровалено проверок: ${failures.length}.`);
+    stop();
+    process.exit(1);
+  }
+
+  console.log(
+    `\n✓ Smoke-test пройден: ${ROUTES.length} маршрутов, ${REDIRECTS.length} редиректа, 1 услуга.`,
+  );
   stop();
   process.exit(0);
 } catch (error) {

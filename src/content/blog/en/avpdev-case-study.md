@@ -40,12 +40,13 @@ A website should sell, not just exist.
 * **Interactive Brief:** Complex forms (like our [development brief](/en/brief)) help qualify leads before the first call.
 * **Telegram Bot API:** Every submission is instantly pushed to my Telegram. Fast response times are key to high conversion rates.
 
-## 4. Geo-Targeting and Local SEO {#seo}
+## 4. Geo-Targeting: What Did Not Work {#seo}
 
-You may have noticed pages for different cities (Minsk, Moscow, Berlin). This is part of our local SEO strategy.
-We created a dynamic routing system that helps find clients exactly where they are searching for development services.
+The site used to carry 162 city pages — "web development in Minsk", "in Berlin" and so on. After a few months the outcome was clear: they were `noindex`, had no internal links, and were 85% duplicates of each other — only the city name and one FAQ price differed. Zero traffic at full maintenance cost.
 
-> **Expert Insight:** We use i18n (internationalization) not just for translation, but as a strategic tool for global market entry, tailoring messages for different regions.
+The decision: drop the grid and keep a single geography page — where work can start from, how remote delivery is organised, which documents and payment methods apply. If local SEO is needed later, it should target 2–3 cities with real cases and links, not 75 at once.
+
+> **Expert Insight:** "Generate 75 pages and wait" is not a strategy, it is a way to postpone a decision. Three pages someone reads beat a hundred and fifty that never get indexed.
 
 ---
 

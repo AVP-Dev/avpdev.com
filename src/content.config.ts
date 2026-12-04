@@ -98,45 +98,13 @@ const legalCollection = defineCollection({
 	}),
 });
 
-const geo = defineCollection({
-  loader: glob({ pattern: "**/*.json", base: "./src/content/geo" }),
-  schema: z.object({
-    ru: z.object({
-      title: z.string(),
-      description: z.string(),
-      h1: z.string(),
-      p: z.string(),
-      benefits: z.array(z.object({
-        icon: z.string(),
-        title: z.string(),
-        desc: z.string()
-      })).optional(),
-      faq: z.array(z.object({
-        q: z.string(),
-        a: z.string()
-      })).optional()
-    }).optional(),
-    en: z.object({
-      title: z.string(),
-      description: z.string(),
-      h1: z.string(),
-      p: z.string(),
-      benefits: z.array(z.object({
-        icon: z.string(),
-        title: z.string(),
-        desc: z.string()
-      })).optional(),
-      faq: z.array(z.object({
-        q: z.string(),
-        a: z.string()
-      })).optional()
-    }).optional(),
-  })
-});
+// Гео-лендинги городов удалены (2026-12): 162 страницы с одинаковым шаблоном
+// не индексировались (noindex) и не имели внутренних ссылок из индексируемых
+// страниц. География живёт одной страницей /[lang]/locations/.
+// См. docs/site-decisions.md.
 
 export const collections = {
 	blog: blogCollection,
 	projects: projectsCollection,
 	legal: legalCollection,
-	geo: geo,
 };

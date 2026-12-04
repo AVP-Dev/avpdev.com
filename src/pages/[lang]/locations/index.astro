@@ -1,30 +1,31 @@
 ---
+// src/pages/[lang]/locations/index.astro
+//
+// Единственная страница географии. Заменила 162 гео-лендинга городов:
+// те были noindex, не имели внутренних ссылок и дублировали шаблон на 85%.
+// Здесь — честная страница: где реально есть проекты, как устроена удалённая
+// работа и какие документы оформляются. Индексируется.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ContactSection from '../../../components/sections/shared/ContactSection.astro';
 import { locations } from '../../../data/locations';
-import { getCollection } from 'astro:content';
 import { useTranslations } from '../../../i18n/utils';
 import { incrementalCacheKey } from '../../../utils/incrementalCacheKey';
 
 export const prerender = true;
 
 export async function getStaticPaths() {
-    const allGeo = await getCollection('geo');
-    const geoData = allGeo.map(({ id, data }) => ({ id, data }));
     return ['ru', 'en'].map((lang) => ({
         params: { lang },
-        cacheKey: incrementalCacheKey({ lang, geoData }),
+        cacheKey: incrementalCacheKey({ lang }),
     }));
 }
 
 const { lang } = Astro.params;
-const currentLang = lang || 'ru';
-const t = useTranslations(currentLang as 'ru' | 'en');
-
-const allGeo = await getCollection('geo');
-const geoMap = Object.fromEntries(allGeo.map(e => [e.id, e.data]));
+const currentLang = (lang || 'ru') as 'ru' | 'en';
+const t = useTranslations(currentLang);
 
 // Названия стран
-const countryNames: Record<string, {ru: string, en: string}> = {
+const countryNames: Record<string, { ru: string; en: string }> = {
     'RU': { ru: 'Россия', en: 'Russia' },
     'BY': { ru: 'Беларусь', en: 'Belarus' },
     'KZ': { ru: 'Казахстан', en: 'Kazakhstan' },
@@ -44,15 +45,15 @@ const countryNames: Record<string, {ru: string, en: string}> = {
     'JP': { ru: 'Япония', en: 'Japan' },
     'US': { ru: 'США', en: 'United States' },
     'CA': { ru: 'Канада', en: 'Canada' },
-    'AU': { ru: 'Австралия', en: 'Australia' }
+    'AU': { ru: 'Австралия', en: 'Australia' },
 };
 
-// Привязка стран к регионам 
+// Привязка стран к регионам
 const regionsMap: Record<string, string> = {
     'RU': 'cis', 'BY': 'cis', 'KZ': 'cis',
     'PL': 'europe', 'CZ': 'europe', 'DE': 'europe', 'LT': 'europe', 'LV': 'europe', 'EE': 'europe', 'NL': 'europe', 'GB': 'europe', 'FR': 'europe', 'ES': 'europe', 'IT': 'europe',
     'AE': 'asia', 'SG': 'asia', 'JP': 'asia',
-    'US': 'americas', 'CA': 'americas', 'AU': 'americas'
+    'US': 'americas', 'CA': 'americas', 'AU': 'americas',
 };
 
 const filterTabs = [
@@ -63,30 +64,74 @@ const filterTabs = [
     { id: 'americas', label: t('locations_filter_americas') },
 ];
 
-// Фильтруем города по языку (теперь показываем все везде)
-const availableLocations = locations;
-
-// Группировка по странам
-const groupedLocations = availableLocations.reduce((acc, loc) => {
-    if (!acc[loc.country]) {
-        acc[loc.country] = [];
-    }
+const groupedLocations = locations.reduce((acc, loc) => {
+    if (!acc[loc.country]) acc[loc.country] = [];
     acc[loc.country].push(loc);
     return acc;
 }, {} as Record<string, typeof locations>);
 
-// Сортировка стран
-const sortedCountries = Object.keys(groupedLocations).sort((a, b) => {
-    const nameA = countryNames[a]?.[currentLang as 'ru' | 'en'] || a;
-    const nameB = countryNames[b]?.[currentLang as 'ru' | 'en'] || b;
-    return nameA.localeCompare(nameB);
-});
+const sortedCountries = Object.keys(groupedLocations).sort((a, b) =>
+    (countryNames[a]?.[currentLang] || a).localeCompare(countryNames[b]?.[currentLang] || b)
+);
 
-const pageTitle = t('locations_page_title');
-const pageDescription = t('locations_page_desc');
+const howCards = [
+    { icon: 'fa-clock', title: t('locations_how_1_t'), desc: t('locations_how_1_d') },
+    { icon: 'fa-file-signature', title: t('locations_how_2_t'), desc: t('locations_how_2_d') },
+    { icon: 'fa-comments', title: t('locations_how_3_t'), desc: t('locations_how_3_d') },
+    { icon: 'fa-credit-card', title: t('locations_how_4_t'), desc: t('locations_how_4_d') },
+];
+
+const siteBase = 'https://avpdev.com';
+const pageUrl = `${siteBase}/${currentLang}/locations/`;
+
+const schema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+        {
+            '@type': 'WebPage',
+            '@id': pageUrl,
+            name: t('locations_page_title'),
+            description: t('locations_page_desc'),
+            inLanguage: currentLang === 'ru' ? 'ru-RU' : 'en-US',
+            url: pageUrl,
+            isPartOf: { '@id': `${siteBase}/#website` },
+            about: {
+                '@type': 'Organization',
+                '@id': `${siteBase}/#organization`,
+                name: 'AVPdev',
+                areaServed: sortedCountries.map((code) => ({
+                    '@type': 'Country',
+                    name: countryNames[code]?.[currentLang] || code,
+                })),
+            },
+        },
+        {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+                {
+                    '@type': 'ListItem',
+                    position: 1,
+                    name: currentLang === 'ru' ? 'Главная' : 'Home',
+                    item: `${siteBase}/${currentLang}/`,
+                },
+                {
+                    '@type': 'ListItem',
+                    position: 2,
+                    name: currentLang === 'ru' ? 'География' : 'Geography',
+                    item: pageUrl,
+                },
+            ],
+        },
+    ],
+};
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription} isTranslationKey={false} noindex={true}>
+<BaseLayout
+    title={t('locations_page_title')}
+    description={t('locations_page_desc')}
+    isTranslationKey={false}
+    schema={schema}
+>
     <div class="locations-page">
         <section class="locations-hero relative">
             <div id="particles-js"></div>
@@ -95,25 +140,21 @@ const pageDescription = t('locations_page_desc');
                 <h1 class="font-extrabold mb-6 tracking-tight section-title text-5xl lg:text-6xl">
                     {t('locations_h1_pre')}<span class="gradient-text">{t('locations_h1_accent')}</span>
                 </h1>
-                <p class="section-subtitle">
-                    {t('locations_subtitle')}
-                </p>
-                
-                <!-- Filter Tabs -->
+                <p class="section-subtitle">{t('locations_subtitle')}</p>
+
                 <div class="tabs-container">
                     <div class="tabs-scroll" role="tablist">
                         {filterTabs.map((tab, idx) => {
-                            // Only show tabs that have countries visible in the current language
-                            if(tab.id !== 'all') {
-                                const hasVisibleCountriesInTab = sortedCountries.some(c => regionsMap[c] === tab.id);
-                                if(!hasVisibleCountriesInTab) return null;
+                            if (tab.id !== 'all') {
+                                const hasVisibleCountriesInTab = sortedCountries.some((c) => regionsMap[c] === tab.id);
+                                if (!hasVisibleCountriesInTab) return null;
                             }
                             return (
-                                <button 
-                                    class={`tab-btn ${idx === 0 ? 'active' : ''}`} 
+                                <button
+                                    class={`tab-btn ${idx === 0 ? 'active' : ''}`}
                                     data-filter={tab.id}
                                     role="tab"
-                                    aria-selected={idx === 0 ? "true" : "false"}
+                                    aria-selected={idx === 0 ? 'true' : 'false'}
                                 >
                                     {tab.label}
                                 </button>
@@ -124,95 +165,97 @@ const pageDescription = t('locations_page_desc');
             </div>
         </section>
 
-        <section class="locations-grid container mx-auto px-4 pb-32 relative z-10">
-            <div class="grid layout-grid" id="countries-grid">
-                {sortedCountries.map(countryCode => {
-                    const countryName = countryNames[countryCode]?.[currentLang as 'ru' | 'en'] || countryCode;
-                    const region = regionsMap[countryCode] || 'other';
-                    const cities = groupedLocations[countryCode];
-                    
-                    // Sorting cities alphabetically within the country
-                    cities.sort((a, b) => {
-                        const nameA = (currentLang === 'ru' ? a.name_ru : a.name_en) || a.slug;
-                        const nameB = (currentLang === 'ru' ? b.name_ru : b.name_en) || b.slug;
-                        return nameA.localeCompare(nameB);
-                    });
-
-                    const VISIBLE_LIMIT = 8;
-                    const visibleCities = cities.slice(0, VISIBLE_LIMIT);
-                    const hiddenCities = cities.slice(VISIBLE_LIMIT);
-                    const hasHidden = hiddenCities.length > 0;
-                    
-                    const textShow = t('locations_show_all').replace('{count}', String(cities.length));
-                    const textHide = t('locations_show_less');
-
-                    return (
-                        <article class="country-card card fade-in" data-region={region}>
-                            <h2 class="country-title flex items-center gap-3 border-border-color">
-                                <span class="country-icon text-accent-color-start text-2xl">
-                                    <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
-                                </span>
-                                {countryName}
-                            </h2>
-                            <ul class="cities-list mt-6 grid grid-cols-2 gap-3" aria-label={`Cities in ${countryName}`}>
-                                {visibleCities.map(loc => {
-                                    const cityName = (currentLang === 'ru' ? loc.name_ru : loc.name_en) || loc.name_en || loc.name_ru || loc.slug;
-                                    // Always use EN URL for cities without RU content — avoids redirect chain / 404
-                                    const hasRuContent = !!geoMap[loc.slug]?.ru;
-                                    const url = (currentLang === 'ru' && hasRuContent)
-                                        ? `/ru/uslugi/${loc.slug}/`
-                                        : `/en/services/${loc.slug}/`;
-                                    return (
-                                        <li>
-                                            <a href={url} class="city-pill group">
-                                                <span class="city-name">{cityName?.replace(/е$/, 'е')}</span>
-                                                <i class="fas fa-arrow-right city-arrow" aria-hidden="true"></i>
-                                            </a>
-                                        </li>
-                                    );
-                                })}
-                                {hasHidden && hiddenCities.map(loc => {
-                                    const cityName = (currentLang === 'ru' ? loc.name_ru : loc.name_en) || loc.name_en || loc.name_ru || loc.slug;
-                                    // Always use EN URL for cities without RU content — avoids redirect chain / 404
-                                    const hasRuContent = !!geoMap[loc.slug]?.ru;
-                                    const url = (currentLang === 'ru' && hasRuContent)
-                                        ? `/ru/uslugi/${loc.slug}/`
-                                        : `/en/services/${loc.slug}/`;
-                                    return (
-                                        <li class="hidden-city-item" style="display: none;">
-                                            <a href={url} class="city-pill group">
-                                                <span class="city-name">{cityName?.replace(/е$/, 'е')}</span>
-                                                <i class="fas fa-arrow-right city-arrow" aria-hidden="true"></i>
-                                            </a>
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                            {hasHidden && (
-                                <button 
-                                    class="toggle-cities-btn mt-5 flex items-center gap-2 self-start w-full justify-center md:w-auto"
-                                    data-text-show={textShow}
-                                    data-text-hide={textHide}
-                                    aria-expanded="false"
-                                >
-                                    <span>{textShow}</span>
-                                    <i class="fas fa-chevron-down transition-transform duration-300"></i>
-                                </button>
-                            )}
+        <section class="ds-section locations-how" aria-labelledby="locations-how-title">
+            <div class="ds-container">
+                <h2 id="locations-how-title" class="ds-headline-lg">{t('locations_how_title')}</h2>
+                <div class="how-grid">
+                    {howCards.map((card) => (
+                        <article class="how-card">
+                            <i class={`fas ${card.icon}`} aria-hidden="true"></i>
+                            <h3>{card.title}</h3>
+                            <p>{card.desc}</p>
                         </article>
-                    );
-                })}
-            </div>
-            
-            <div id="no-results" class="hidden text-center py-16">
-                <p class="text-xl text-text-secondary">{t('locations_no_results')}</p>
+                    ))}
+                </div>
             </div>
         </section>
+
+        <section class="ds-section locations-list" aria-labelledby="locations-cities-title">
+            <div class="ds-container">
+                <h2 id="locations-cities-title" class="ds-headline-lg">{t('locations_cities_title')}</h2>
+                <p class="ds-body-lg locations-note">{t('locations_cities_note')}</p>
+            </div>
+
+            <div class="locations-grid container mx-auto px-4 relative z-10">
+                <div class="grid layout-grid" id="countries-grid">
+                    {sortedCountries.map((countryCode) => {
+                        const countryName = countryNames[countryCode]?.[currentLang] || countryCode;
+                        const region = regionsMap[countryCode] || 'other';
+                        const cities = [...groupedLocations[countryCode]].sort((a, b) =>
+                            (currentLang === 'ru' ? a.name_ru || a.name_en : a.name_en).localeCompare(
+                                currentLang === 'ru' ? b.name_ru || b.name_en : b.name_en
+                            )
+                        );
+
+                        const VISIBLE_LIMIT = 8;
+                        const visibleCities = cities.slice(0, VISIBLE_LIMIT);
+                        const hiddenCities = cities.slice(VISIBLE_LIMIT);
+                        const hasHidden = hiddenCities.length > 0;
+                        const textShow = t('locations_show_all').replace('{count}', String(cities.length));
+                        const textHide = t('locations_show_less');
+
+                        const cityLabel = (loc: (typeof cities)[number]) =>
+                            (currentLang === 'ru' ? loc.name_ru : loc.name_en) || loc.name_en || loc.name_ru || loc.slug;
+
+                        return (
+                            <article class="country-card card fade-in" data-region={region}>
+                                <h3 class="country-title flex items-center gap-3 border-border-color">
+                                    <span class="country-icon text-accent-color-start text-2xl">
+                                        <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                                    </span>
+                                    {countryName}
+                                </h3>
+                                <ul class="cities-list" aria-label={`Cities in ${countryName}`}>
+                                    {visibleCities.map((loc) => (
+                                        <li class="city-pill">
+                                            <span class="city-name">{cityLabel(loc)}</span>
+                                        </li>
+                                    ))}
+                                    {hasHidden &&
+                                        hiddenCities.map((loc) => (
+                                            <li class="city-pill hidden-city-item" style="display: none;">
+                                                <span class="city-name">{cityLabel(loc)}</span>
+                                            </li>
+                                        ))}
+                                </ul>
+                                {hasHidden && (
+                                    <button
+                                        class="toggle-cities-btn mt-5 flex items-center gap-2 self-start w-full justify-center md:w-auto"
+                                        data-text-show={textShow}
+                                        data-text-hide={textHide}
+                                        aria-expanded="false"
+                                    >
+                                        <span>{textShow}</span>
+                                        <i class="fas fa-chevron-down transition-transform duration-300"></i>
+                                    </button>
+                                )}
+                            </article>
+                        );
+                    })}
+                </div>
+
+                <div id="no-results" class="hidden text-center py-16">
+                    <p class="text-xl text-text-secondary">{t('locations_no_results')}</p>
+                </div>
+            </div>
+        </section>
+
+        <ContactSection />
     </div>
 </BaseLayout>
 
 <script>
-    // Tab Filtering Logic + URLSearchParams auto-filter (Footer deep-links: ?region=cis/europe/americas)
+    // Фильтр по регионам + deep-link (?region=cis|europe|asia|americas, #cis)
     function initFilters() {
         const tabs = document.querySelectorAll('.tab-btn');
         const cards = document.querySelectorAll('.country-card');
@@ -221,17 +264,17 @@ const pageDescription = t('locations_page_desc');
         if (!tabs.length || !cards.length) return;
 
         const VALID_FILTERS = ['all', 'cis', 'europe', 'asia', 'americas'];
-        const ALIAS_MAP = {
+        const ALIAS_MAP: Record<string, string> = {
             usa: 'americas',
             us: 'americas',
             america: 'americas',
             'america & oceania': 'americas',
-        } as Record<string, string>;
+        };
 
         function normalizeFilter(raw: string | null): string | null {
             if (!raw) return null;
             let v = raw.toLowerCase().trim();
-            if ((ALIAS_MAP as Record<string, string>)[v]) v = (ALIAS_MAP as Record<string, string>)[v];
+            if (ALIAS_MAP[v]) v = ALIAS_MAP[v];
             return VALID_FILTERS.includes(v) ? v : null;
         }
 
@@ -239,10 +282,7 @@ const pageDescription = t('locations_page_desc');
             try {
                 const params = new URLSearchParams(window.location.search);
                 let raw = params.get('region') || params.get('filter') || '';
-                if (!raw) {
-                    const hash = window.location.hash.replace(/^#/, '');
-                    raw = hash;
-                }
+                if (!raw) raw = window.location.hash.replace(/^#/, '');
                 return normalizeFilter(raw);
             } catch {
                 return null;
@@ -253,7 +293,6 @@ const pageDescription = t('locations_page_desc');
             const normalized = normalizeFilter(filterValue) || 'all';
             let count = 0;
 
-            // Update active tab
             tabs.forEach((t) => {
                 const isActive = t.getAttribute('data-filter') === normalized;
                 t.classList.toggle('active', isActive);
@@ -284,65 +323,54 @@ const pageDescription = t('locations_page_desc');
                     if (normalized === 'all') {
                         url.searchParams.delete('region');
                         url.searchParams.delete('filter');
-                        if (url.hash) url.hash = '';
                     } else {
                         url.searchParams.set('region', normalized);
                         url.searchParams.delete('filter');
-                        if (url.hash) url.hash = '';
                     }
+                    url.hash = '';
                     history.replaceState(null, '', url.toString());
                 } catch {}
             }
         }
 
-        // Attach tab listeners once (avoid double bind on astro:page-load)
         tabs.forEach((tab) => {
             const el = tab as HTMLElement;
             if (el.dataset.filterListener === 'true') return;
             el.dataset.filterListener = 'true';
-            tab.addEventListener('click', () => {
-                const filterValue = tab.getAttribute('data-filter');
-                applyFilter(filterValue, true);
-            });
+            tab.addEventListener('click', () => applyFilter(tab.getAttribute('data-filter'), true));
         });
 
-        // Auto-apply filter from URL (?region=cis / ?filter=cis / #cis) on first load
         const initial = getRegionFromUrl();
         if (initial && initial !== 'all') {
             applyFilter(initial, false);
         } else {
-            // Initial animation - much simpler to avoid main thread jank
             requestAnimationFrame(() => {
-                cards.forEach((card) => {
-                    card.classList.add('visible');
-                });
+                cards.forEach((card) => card.classList.add('visible'));
             });
         }
 
-        // Show More Logic
         const toggleBtns = document.querySelectorAll('.toggle-cities-btn');
-        toggleBtns.forEach(btn => {
-            // Remove old listeners if any by cloning (to prevent double fire on Astro swaps)
+        toggleBtns.forEach((btn) => {
             const newBtn = btn.cloneNode(true) as HTMLElement;
             btn.parentNode?.replaceChild(newBtn, btn);
 
             newBtn.addEventListener('click', () => {
                 const card = newBtn.closest('.country-card');
                 if (!card) return;
-                
+
                 const hiddenItems = card.querySelectorAll<HTMLElement>('.hidden-city-item');
                 const isExpanded = newBtn.getAttribute('aria-expanded') === 'true';
                 const textSpan = newBtn.querySelector('span');
                 const icon = newBtn.querySelector('i');
 
                 if (isExpanded) {
-                    hiddenItems.forEach(item => { item.style.display = 'none'; });
+                    hiddenItems.forEach((item) => { item.style.display = 'none'; });
                     newBtn.setAttribute('aria-expanded', 'false');
                     if (textSpan) textSpan.textContent = newBtn.getAttribute('data-text-show');
                     if (icon) icon.style.transform = 'rotate(0deg)';
                 } else {
-                    hiddenItems.forEach(item => { 
-                        item.style.display = ''; 
+                    hiddenItems.forEach((item) => {
+                        item.style.display = '';
                         item.style.animation = 'fadeInOpacity 0.3s ease-in-out';
                     });
                     newBtn.setAttribute('aria-expanded', 'true');
@@ -353,7 +381,6 @@ const pageDescription = t('locations_page_desc');
         });
     }
 
-    // Run on first load and on astro page swaps
     document.addEventListener('DOMContentLoaded', initFilters);
     document.addEventListener('astro:page-load', initFilters);
 </script>
@@ -380,10 +407,55 @@ const pageDescription = t('locations_page_desc');
         top: -300px;
         left: 50%;
         transform: translateX(-50%);
-        will-change: transform; /* OK here as it's only one large element */
+        will-change: transform;
     }
 
-    /* Tabs Styling */
+    /* «Как устроена удалённая работа» */
+    .locations-how {
+        padding-top: 2rem;
+    }
+
+    .how-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2.5rem;
+    }
+
+    .how-card {
+        padding: 1.75rem;
+        border: 1px solid var(--ds-color-outline-variant);
+        border-radius: var(--ds-radius-lg, 16px);
+        background: var(--ds-color-surface-container);
+    }
+
+    .how-card i {
+        font-size: 1.5rem;
+        color: var(--ds-color-primary);
+        margin-bottom: 1rem;
+    }
+
+    .how-card h3 {
+        font-family: var(--font-heading);
+        font-size: 1.125rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--text-color);
+    }
+
+    .how-card p {
+        color: var(--text-secondary-color);
+        line-height: 1.65;
+        font-size: 0.95rem;
+    }
+
+    .locations-note {
+        max-width: 62ch;
+        margin-top: 1rem;
+        color: var(--text-secondary-color);
+    }
+
+    /* Tabs */
     .tabs-container {
         display: flex;
         justify-content: center;
@@ -398,7 +470,6 @@ const pageDescription = t('locations_page_desc');
             justify-content: flex-start;
             padding: 0 1rem;
             margin-top: 2rem;
-            /* Use a simpler approach for mobile to avoid scroll lag */
             overflow: hidden;
         }
     }
@@ -413,8 +484,8 @@ const pageDescription = t('locations_page_desc');
         border: 1px solid var(--glass-border);
         border-radius: 999px;
         overflow-x: auto;
-        -ms-overflow-style: none;  /* IE and Edge */
-        scrollbar-width: none;  /* Firefox */
+        -ms-overflow-style: none;
+        scrollbar-width: none;
         scroll-snap-type: x mandatory;
         -webkit-overflow-scrolling: touch;
         margin: 0 auto;
@@ -454,31 +525,32 @@ const pageDescription = t('locations_page_desc');
 
     .tab-btn.active {
         background: var(--accent-gradient);
-        color: var(--card-bg, #0d0d0d); /* Always dark text over bright gradient */
+        color: var(--card-bg, #0d0d0d);
         font-weight: 700;
         box-shadow: 0 4px 15px rgba(var(--accent-color-start-rgb), 0.3);
     }
-    
+
     .light-theme .tab-btn.active {
         color: #fff;
     }
 
-    /* Grid Layout */
+    /* Grid of country cards */
+    .locations-list {
+        padding-bottom: 4rem;
+    }
+
     .layout-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
         gap: 2rem;
+        margin-top: 3rem;
     }
 
-    /* Card Overrides */
     .country-card {
         padding: 2rem;
         height: 100%;
         display: flex;
         flex-direction: column;
-        /* Performance boost: only render what's near the viewport */
-        content-visibility: auto;
-        contain-intrinsic-size: 1px 400px;
     }
 
     .country-title {
@@ -491,60 +563,38 @@ const pageDescription = t('locations_page_desc');
         color: var(--text-color);
     }
 
-    /* City Pills */
     .cities-list {
         list-style: none;
         padding: 0;
+        margin-top: 1.5rem;
+        /* Сетка 2×N задана явно: Tailwind в проекте подключён как зависимость,
+           но `@import "tailwindcss"` нет — utility-классы ничего не делают. */
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
         flex-grow: 1;
         align-content: flex-start;
     }
 
+    /* Города — текст, не ссылки: отдельных гео-страниц больше нет. */
     .city-pill {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        text-decoration: none;
+        min-width: 0;
         padding: 0.6rem 0.8rem;
         border-radius: 12px;
         background: rgba(255, 255, 255, 0.03);
-        border: 1px solid transparent;
-        transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
     }
 
     .city-name {
         color: var(--text-secondary-color);
         font-size: 0.95rem;
         font-weight: 500;
-        transition: color 0.3s ease;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
-    .city-arrow {
-        color: var(--accent-color-start);
-        font-size: 0.85rem;
-        opacity: 0;
-        transform: translateX(-5px);
-        transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
-    }
-
-    .city-pill:hover,
-    .city-pill:focus-visible {
-        background: rgba(var(--accent-color-start-rgb), 0.08);
-        border-color: rgba(var(--accent-color-start-rgb), 0.3);
-        outline: none;
-    }
-
-    .city-pill:hover .city-name,
-    .city-pill:focus-visible .city-name {
-        color: var(--text-color);
-    }
-
-    .city-pill:hover .city-arrow,
-    .city-pill:focus-visible .city-arrow {
-        opacity: 1;
-        transform: translateX(0);
-    }
-
-    /* Animations */
     .fade-in {
         opacity: 0;
         transform: translateY(20px);
@@ -556,7 +606,6 @@ const pageDescription = t('locations_page_desc');
         transform: translateY(0);
     }
 
-    /* Show More Toggle Button */
     .toggle-cities-btn {
         background: rgba(255, 255, 255, 0.03);
         border: 1px solid transparent;
@@ -584,33 +633,22 @@ const pageDescription = t('locations_page_desc');
         outline: none;
     }
 
-    .toggle-cities-btn:hover i,
-    .toggle-cities-btn:focus-visible i {
-        opacity: 1;
-    }
-
     @media (max-width: 640px) {
         .layout-grid {
             grid-template-columns: 1fr;
         }
-        
-        .cities-list {
-            grid-template-columns: repeat(2, 1fr) !important;
-        }
 
         .tabs-scroll {
-            border-radius: 999px;
             width: auto;
             margin-left: 0;
-            padding: 0.4rem;
         }
     }
 
-    /* Particles background (same as home hero) */
     .locations-hero {
         position: relative;
         overflow: hidden;
     }
+
     .locations-hero #particles-js {
         position: absolute;
         inset: 0;
