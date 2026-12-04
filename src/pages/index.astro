@@ -2,6 +2,11 @@
 // src/pages/index.astro
 export const prerender = false;
 
+// Корень редиректит на выбранный язык. Приоритет:
+// 1) cookie lang — язык, который пользователь смотрел последним;
+// 2) Accept-Language — язык системы;
+// 3) ru по умолчанию.
+
 // Ручной разбор Accept-Language с учётом префиксов ("ru-RU" -> "ru"),
 // потому что Astro.preferredLocale в v7 сопоставляет только точные коды
 // и русскоязычные пользователи с "ru-RU,en-US;q=0.9" (без чистого "ru")
@@ -32,14 +37,16 @@ function getPreferredLocale(request: Request): string {
   return 'ru';
 }
 
-const targetLocale = `/${getPreferredLocale(Astro.request)}/`;
+const savedLang = (Astro.cookies.get('lang')?.value || '').toLowerCase();
+const explicitLocale = savedLang === 'ru' || savedLang === 'en' ? savedLang : null;
+const targetLocale = `/${explicitLocale ?? getPreferredLocale(Astro.request)}/`;
 
 return new Response(null, {
   status: 307,
   headers: {
     'Location': targetLocale,
-    'Cache-Control': 'public, max-age=3600',
-    'Vary': 'Accept-Language'
+    'Cache-Control': 'private, max-age=0, must-revalidate',
+    'Vary': 'Accept-Language, Cookie'
   }
 });
 ---

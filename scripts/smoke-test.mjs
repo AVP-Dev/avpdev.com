@@ -141,6 +141,33 @@ try {
     console.error(`✗ /ru/uslugi/razrabotka-saitov/: ${error.message}`);
   }
 
+  // Сохранение выбранного языка: корень учитывает cookie lang раньше
+  // Accept-Language, иначе перезаход сбрасывал выбор на язык системы.
+  try {
+    const byHeader = await fetch(`${BASE}/`, {
+      redirect: 'manual',
+      headers: { 'accept-language': 'en-US,en;q=0.9' },
+    });
+    check(byHeader.status === 307, `ожидался 307, получен ${byHeader.status}`);
+    check(
+      (byHeader.headers.get('location') || '') === '/en/',
+      `без cookie ожидался /en/, получен ${byHeader.headers.get('location')}`,
+    );
+
+    const byCookie = await fetch(`${BASE}/`, {
+      redirect: 'manual',
+      headers: { 'accept-language': 'en-US,en;q=0.9', cookie: 'lang=ru' },
+    });
+    check(
+      (byCookie.headers.get('location') || '') === '/ru/',
+      `cookie lang=ru должна победить Accept-Language, получено ${byCookie.headers.get('location')}`,
+    );
+    console.log('✓ / уважает cookie lang раньше Accept-Language');
+  } catch (error) {
+    failures.push(`/: ${error.message}`);
+    console.error(`✗ /: ${error.message}`);
+  }
+
   if (failures.length) {
     console.error(`\nПровалено проверок: ${failures.length}.`);
     stop();
@@ -148,7 +175,7 @@ try {
   }
 
   console.log(
-    `\n✓ Smoke-test пройден: ${ROUTES.length} маршрутов, ${REDIRECTS.length} редиректа, 1 услуга.`,
+    `\n✓ Smoke-test пройден: ${ROUTES.length} маршрутов, ${REDIRECTS.length} редиректа, 1 услуга, язык из cookie.`,
   );
   stop();
   process.exit(0);

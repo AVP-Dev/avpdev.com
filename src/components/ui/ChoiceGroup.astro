@@ -97,6 +97,12 @@ const triggerValue = other?.triggerValue ?? 'Other';
     padding: 0;
   }
 
+  /* Маркер обязательности — фирменный оранжевый (тот же, что в Field.astro).
+     Стили Field.astro сюда не проникают: Astro скоупит CSS по компоненту. */
+  .ds-choice-group :global(.ds-field__required) {
+    color: var(--ds-color-primary);
+  }
+
   .ds-choice-group__options {
     display: grid;
     gap: var(--ds-gutter-sm);
