@@ -1,0 +1,109 @@
+---
+/**
+ * BlogCard — карточка статьи в дизайн-системе.
+ *
+ * `withMedia` — с обложкой (свежая/избранная статья), без неё — компактная
+ * карточка (дата, заголовок, описание). Теги опциональны.
+ */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Card from '../ui/Card.astro';
+import Badge from '../ui/Badge.astro';
+import { readingTime } from '../../lib/readingTime';
+import { formatDate } from '../../lib/dates';
+import { tagSlug } from '../../lib/tags';
+import { localePath, type Lang } from '../../lib/nav';
+import { useTranslations } from '../../i18n/utils';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  lang: Lang;
+  withMedia?: boolean;
+  showTags?: boolean;
+  filterGroup?: string;
+  class?: string;
+}
+
+const { post, lang, withMedia = false, showTags = false, filterGroup, class: className = '' } = Astro.props;
+const t = useTranslations(lang);
+
+const slug = post.id.replace(/^(ru|en)\//, '').replace(/\.mdx?$/, '');
+const href = localePath(lang, `/blog/${slug}/`);
+const formattedDate = formatDate(new Date(post.data.pubDate), lang);
+const minutes = readingTime(post.body);
+const tags = post.data.tags ?? [];
+const filterAttrs = filterGroup
+  ? { 'data-filter-group': filterGroup, 'data-filter-tags': tags.map(tagSlug).join(',') }
+  : {};
+---
+
+<Card
+  variant={withMedia ? 'interactive' : 'action'}
+  padding={withMedia ? 'none' : 'lg'}
+  href={href}
+  class={className}
+  media={withMedia && Boolean(post.data.heroImage)}
+  {...filterAttrs}
+>
+  {
+    withMedia && post.data.heroImage && (
+      <Fragment slot="media">
+        <Image
+          src={post.data.heroImage}
+          alt={`${t('alt_blog_cover')} ${post.data.title}`}
+          widths={[480, 960]}
+          sizes="(max-width: 1024px) 92vw, 40vw"
+          loading="eager"
+        />
+      </Fragment>
+    )
+  }
+
+  <div class="blog-card__meta">
+    <time class="ds-label-sm ds-muted" datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
+    <span class="ds-label-sm ds-muted" aria-hidden="true">·</span>
+    <span class="ds-label-sm ds-muted">{minutes} {t('blog_read_suffix')}</span>
+  </div>
+
+  <h2 class="ds-title-md ds-card__title">{post.data.title}</h2>
+  <p class="ds-body-md">{post.data.description}</p>
+
+  {
+    showTags && tags.length > 0 && (
+      <ul class="blog-card__tags">
+        {tags.slice(0, 4).map((tag) => (
+          <Badge as="li" variant="muted">{tag}</Badge>
+        ))}
+      </ul>
+    )
+  }
+
+  {
+    withMedia && (
+      <Fragment slot="footer">
+        <span class="ds-link">
+          {t('blog_read_more')}
+          <span aria-hidden="true">→</span>
+        </span>
+      </Fragment>
+    )
+  }
+</Card>
+
+<style>
+  .blog-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-gutter-xs);
+  }
+
+  .blog-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-gutter-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

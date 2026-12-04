@@ -1,0 +1,258 @@
+---
+/**
+ * ArticleLayout — страница статьи блога по дизайн-системе.
+ *
+ * Hero (крошки, дата и время чтения, H1, лид, теги, обложка), тело статьи
+ * в `.ds-prose` со sticky-оглавлением, связанные статьи и CTA.
+ * Данные и SEO остаются в route-файлах.
+ */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+import Badge from '../components/ui/Badge.astro';
+import Button from '../components/ui/Button.astro';
+import Card from '../components/ui/Card.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import Toc from '../components/ui/Toc.astro';
+import BlogCard from '../components/blog/BlogCard.astro';
+import CompanionLink from '../components/CompanionLink.astro';
+import { readingTime } from '../lib/readingTime';
+import { formatDate } from '../lib/dates';
+import { CONTACTS, localePath, type Lang } from '../lib/nav';
+import { useTranslations } from '../i18n/utils';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  lang: Lang;
+  Content: any;
+  headings: Heading[];
+  related: CollectionEntry<'blog'>[];
+  schema?: Record<string, any> | Record<string, any>[];
+}
+
+const { post, lang, Content, headings, related, schema } = Astro.props;
+const t = useTranslations(lang);
+
+const blogHref = localePath(lang, '/blog/');
+const formattedDate = formatDate(new Date(post.data.pubDate), lang, 'long');
+const minutes = readingTime(post.body);
+
+// Оглавление: без служебного блока «В этой статье» и без дублей нумерации
+// в заголовках («1. Две крайности» → «Две крайности»).
+const tocItems = headings
+  .filter((heading) => heading.depth >= 2 && heading.depth <= 3)
+  .filter((heading) => !/^(в этой статье|in this article)/i.test(heading.text.trim()))
+  .map((heading) => ({
+    id: heading.slug,
+    label: heading.text.replace(/^\d+[.)]\s*/, '').trim(),
+  }));
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  isTranslationKey={false}
+  ogImage={post.data.heroImage ? post.data.heroImage.src : '/og-image.webp'}
+  schema={schema}
+  translationSlug={post.data.translationSlug}
+>
+  <section class="ds-section">
+    <div class="ds-container ds-stack ds-stack--lg">
+      <Breadcrumbs
+        items={[
+          { label: t('breadcrumb_home'), href: localePath(lang, '/') },
+          { label: t('breadcrumb_blog'), href: blogHref },
+          { label: post.data.title },
+        ]}
+      />
+
+      <div class="article-hero">
+        <div class="article-hero__meta">
+          <span class="ds-label-sm ds-muted">
+            {formattedDate} · {minutes} {t('blog_read_suffix')}
+          </span>
+          <ul class="article-tags">
+            {(post.data.tags ?? []).map((tag) => (
+              <Badge as="li" variant="muted">{tag}</Badge>
+            ))}
+          </ul>
+        </div>
+
+        <h1 class="ds-display-lg article-hero__title">{post.data.title}</h1>
+        <p class="ds-body-lg">{post.data.description}</p>
+
+        {
+          post.data.heroImage && (
+            <figure class="article-hero__cover">
+              <Image
+                src={post.data.heroImage}
+                alt={`${t('alt_blog_cover')} ${post.data.title}`}
+                widths={[640, 960, 1280]}
+                sizes="(max-width: 1024px) 92vw, 1100px"
+                loading="eager"
+                fetchpriority="high"
+              />
+            </figure>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <div class="ds-container article-body">
+      <article class="article-prose ds-prose">
+        <Content />
+      </article>
+
+      {
+        tocItems.length > 2 && (
+          <Toc
+            items={tocItems}
+            title={t('blog_toc_title')}
+            mobileTitle={t('blog_toc_mobile')}
+            class="article-toc"
+          />
+        )
+      }
+    </div>
+  </section>
+
+  <CompanionLink kind="blog" id={post.id} />
+
+  {
+    related.length > 0 && (
+      <section class="ds-section">
+        <div class="ds-container ds-stack ds-stack--xl">
+          <SectionHeader
+            title={t('blog_other_posts')}
+            actionLabel={t('blog_back_to_all')}
+            actionHref={blogHref}
+          />
+          <div class="ds-grid ds-grid--2">
+            {related.map((item) => (
+              <BlogCard post={item} lang={lang} showTags />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="ds-section ds-section--flush">
+    <div class="ds-container">
+      <Card padding="xl" class="article-cta">
+        <div class="article-cta__text">
+          <h2 class="ds-headline-md">{t('blog_cta_title')}</h2>
+          <p class="ds-body-md">{t('blog_cta_p')}</p>
+        </div>
+        <div class="ds-row">
+          <Button href={localePath(lang, '/brief/')} variant="primary">{t('home_contact_brief')}</Button>
+          <Button href={CONTACTS.telegramUrl} variant="secondary" target="_blank" icon="send">
+            Telegram
+          </Button>
+        </div>
+      </Card>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .article-hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-lg);
+    max-width: 960px;
+  }
+
+  .article-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .article-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-gutter-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .article-hero__title {
+    margin: 0;
+  }
+
+  .article-hero__cover {
+    margin: 0;
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius-card);
+    overflow: hidden;
+    background: var(--ds-color-surface-container-low, var(--ds-color-surface-low));
+    aspect-ratio: 16 / 9;
+    max-height: 520px;
+  }
+
+  .article-hero__cover :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .article-body {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-xl);
+    align-items: start;
+  }
+
+  .article-prose {
+    max-width: none;
+    min-width: 0;
+  }
+
+  .article-toc {
+    min-width: 0;
+  }
+
+  .article-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ds-gutter-lg);
+  }
+
+  .article-cta__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-xs);
+  }
+
+  .article-cta__text h2 {
+    margin: 0;
+  }
+
+  @media (min-width: 768px) {
+    .article-cta {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .article-body {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    }
+  }
+</style>

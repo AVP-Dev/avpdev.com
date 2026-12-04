@@ -5,6 +5,7 @@
  */
 import type { CollectionEntry } from 'astro:content';
 import SectionHeader from '../../ui/SectionHeader.astro';
+import { formatDate } from '../../../lib/dates';
 import { localePath, type Lang } from '../../../lib/nav';
 import { getLangFromUrl, useTranslations } from '../../../i18n/utils';
 
@@ -16,14 +17,7 @@ const { posts } = Astro.props;
 const lang = getLangFromUrl(Astro.url) as Lang;
 const t = useTranslations(lang);
 
-const dateLocale = lang === 'ru' ? 'ru-RU' : 'en-GB';
-// Без суффикса «г.»: «26 нояб. 2026» (RU) / «26 Nov 2026» (EN)
-const formatDate = (date: Date) => {
-  const day = date.toLocaleDateString(dateLocale, { day: 'numeric', timeZone: 'UTC' });
-  const month = date.toLocaleDateString(dateLocale, { month: 'short', timeZone: 'UTC' });
-  const year = date.toLocaleDateString(dateLocale, { year: 'numeric', timeZone: 'UTC' });
-  return `${day} ${month} ${year}`;
-};
+
 ---
 
 {
@@ -44,7 +38,7 @@ const formatDate = (date: Date) => {
             return (
               <a class="home-blog__row" href={localePath(lang, `/blog/${slug}/`)}>
                 <time class="ds-label-sm ds-muted" datetime={post.data.pubDate.toISOString()}>
-                  {formatDate(post.data.pubDate)}
+                  {formatDate(post.data.pubDate, lang)}
                 </time>
                 <span class="home-blog__copy">
                   <span class="ds-title-md ds-card__title">{post.data.title}</span>

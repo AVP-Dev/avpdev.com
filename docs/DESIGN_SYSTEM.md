@@ -147,6 +147,8 @@
 | `ui/Toc.astro` | `items`, `title`, `mobileTitle` | Статья блога, юридические документы |
 | `ui/ThemeToggle.astro` | `label` | Шапка (desktop) |
 | `sections/shared/ContactSection.astro` | — (форма + CTA) | Главная, услуги, будущие страницы |
+| `blog/BlogCard.astro` | `post`, `lang`, `withMedia`, `showTags`, `filterGroup` | Лента блога, связанные статьи |
+| `layouts/ArticleLayout.astro` | `post`, `Content`, `headings`, `related`, `schema` | Страница статьи |
 | `project/ProjectCard.astro` | `project`, `lang`, `name`/`summary` (переопределение), `withMedia`, `showCta`, `filterGroup` | Каталог проектов, главная, связанные кейсы |
 | `Header.astro` | `translationSlug` | Все страницы |
 | `MobileNav.astro` | `translationSlug` | Все страницы (bottom sheet) |

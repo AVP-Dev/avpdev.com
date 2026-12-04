@@ -1,16 +1,11 @@
 ---
-import CompanionLink from "../../../components/CompanionLink.astro";
 // src/pages/en/blog/[slug].astro
 import { getCollection } from 'astro:content';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import Breadcrumbs from '../../../components/Breadcrumbs.astro';
-import Cta from '../../../components/Cta.astro';
-import BlogCard from '../../../components/BlogCard.astro';
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
 import type { CollectionEntry } from 'astro:content';
 import { getLangFromUrl, useTranslations } from '../../../i18n/utils';
 import { getRelatedPosts } from '../../../utils/related';
 import { incrementalCacheKey } from '../../../utils/incrementalCacheKey';
-import { Image } from 'astro:assets';
 
 export const prerender = true;
 
@@ -32,21 +27,15 @@ interface Props {
 
 const { post } = Astro.props;
 import { render } from 'astro:content';
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
-const formattedDate = new Date(post.data.pubDate).toLocaleDateString(lang, {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric'
-});
 
 const allPostsForLang = await getCollection('blog', ({ id, data }) => id.startsWith(`${lang}/`) && id !== post.id && data.draft !== true);
 const relatedPosts = getRelatedPosts(post, allPostsForLang, 2);
 
-const backLink = `/${lang}/blog/`;
 
 const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -93,94 +82,11 @@ const articleSchema = {
     }
 };
 ---
-<BaseLayout
-  title={post.data.title}
-  description={post.data.description}
-  isTranslationKey={false}
-  ogImage={post.data.heroImage ? post.data.heroImage.src : '/og-image.webp'}
+<ArticleLayout
+  post={post}
+  lang={lang}
+  Content={Content}
+  headings={headings}
+  related={relatedPosts}
   schema={[breadcrumbSchema, articleSchema]}
-  translationSlug={post.data.translationSlug}
->
-  <article class="blog-post-article">
-    <div class="blog-post-container">
-        <Breadcrumbs lead items={[
-            { name: t("breadcrumb_home"), href: `/${lang}/` },
-            { name: t("breadcrumb_blog"), href: `/${lang}/blog/` },
-            { name: post.data.title },
-        ]} />
-    </div>
-    <header class="blog-post-hero">
-        {post.data.heroImage && (
-            <div class="hero-image-container">
-                <Image
-                    src={post.data.heroImage}
-                    alt={`${t('alt_blog_cover')} ${post.data.title}`}
-                    width={1200}
-                    height={600}
-                    loading="eager"
-                    fetchpriority="high"
-                    decoding="async"
-                    style="object-fit: cover; width: 100%; height: 100%;"
-                />
-            </div>
-        )}
-        <div class="hero-content-overlay">
-            <div class="blog-post-container">
-                <h1 class="post-title">{post.data.title}</h1>
-                <div class="post-meta">
-                    <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
-                    <div class="tags">
-                        {post.data.tags.map(tag => <span class="tag">{tag}</span>)}
-                    </div>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <div class="blog-post-container content-wrapper">
-        <div class="post-content">
-            <Content />
-        <CompanionLink kind="blog" id={post.id} />
-        </div>
-
-        <Cta />
-    </div>
-
-    <div class="blog-post-container">
-        {relatedPosts.length > 0 && (
-            <div class="related-wrapper">
-                <h3 class="related-title">{t('blog_other_posts')}</h3>
-                <div class="related-flex">
-                    {relatedPosts.map(related => (
-                        <div class="related-item">
-                            <BlogCard post={related} />
-                        </div>
-                    ))}
-                </div>
-            </div>
-        )}
-        <div class="back-link-wrapper">
-            <a href={backLink} class="back-to-main">{t('blog_back_to_all')}</a>
-        </div>
-    </div>
-  </article>
-
-  <script is:inline>
-    function setupBlogExternalLinks() {
-      const content = document.querySelector('.post-content');
-      if (!content) return;
-      const links = content.querySelectorAll('a[href^="http://"], a[href^="https://"]');
-      links.forEach(link => {
-        try {
-          const url = new URL(link.href, window.location.origin);
-          if (url.hostname !== window.location.hostname) {
-            link.setAttribute('target', '_blank');
-            link.setAttribute('rel', 'noopener noreferrer');
-          }
-        } catch (e) {}
-      });
-    }
-    setupBlogExternalLinks();
-    document.addEventListener('astro:page-load', setupBlogExternalLinks);
-  </script>
-</BaseLayout>
+/>

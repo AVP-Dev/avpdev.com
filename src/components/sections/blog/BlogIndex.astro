@@ -1,0 +1,217 @@
+---
+/**
+ * Блог: список статей по дизайн-системе.
+ *
+ * Hero с заголовком и тегами-фильтрами, свежая статья крупной карточкой,
+ * остальные — сеткой 2 колонки. Фильтрация по тегам — общий контракт ChipGroup
+ * (data-chip-group / data-filter-group), счётчики считаются по статьям.
+ */
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Breadcrumbs from '../../ui/Breadcrumbs.astro';
+import Button from '../../ui/Button.astro';
+import Card from '../../ui/Card.astro';
+import ChipGroup from '../../ui/ChipGroup.astro';
+import Badge from '../../ui/Badge.astro';
+import SectionHeader from '../../ui/SectionHeader.astro';
+import BlogCard from '../../blog/BlogCard.astro';
+import { readingTime } from '../../../lib/readingTime';
+import { formatDate } from '../../../lib/dates';
+import { tagSlug } from '../../../lib/tags';
+import { localePath, type Lang } from '../../../lib/nav';
+import { getLangFromUrl, useTranslations } from '../../../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url) as Lang;
+const t = useTranslations(lang);
+
+const posts = await getCollection('blog', ({ id, data }) => id.startsWith(`${lang}/`) && data.draft !== true);
+posts.sort((a, b) => new Date(b.data.pubDate).valueOf() - new Date(a.data.pubDate).valueOf());
+
+const latest = posts[0];
+const others = posts.slice(1);
+
+// Теги-фильтры: нормализованный слаг + счётчик статей.
+const tagMap = new Map<string, { label: string; count: number }>();
+for (const post of posts) {
+  for (const tag of post.data.tags ?? []) {
+    const slug = tagSlug(tag);
+    if (!slug) continue;
+    const entry = tagMap.get(slug);
+    if (entry) {
+      entry.count += 1;
+    } else {
+      tagMap.set(slug, { label: tag, count: 1 });
+    }
+  }
+}
+
+const chips = [
+  { value: 'all', label: t('blog_all'), count: posts.length },
+  ...[...tagMap.entries()]
+    .filter(([, meta]) => meta.count >= 2)
+    .sort((a, b) => b[1].count - a[1].count)
+    .slice(0, 8)
+    .map(([value, meta]) => ({ value, label: meta.label, count: meta.count })),
+];
+
+const latestSlug = latest ? latest.id.replace(/^(ru|en)\//, '').replace(/\.mdx?$/, '') : '';
+const latestDate = latest ? formatDate(new Date(latest.data.pubDate), lang, 'long') : '';
+---
+
+<section class="ds-section">
+  <div class="ds-container ds-stack ds-stack--lg">
+    <Breadcrumbs
+      items={[
+        { label: t('breadcrumb_home'), href: localePath(lang, '/') },
+        { label: t('breadcrumb_blog') },
+      ]}
+    />
+
+    <div class="ds-stack ds-stack--md">
+      <h1 class="ds-display-lg blog-hero__title" set:html={t('blog_h1')} />
+      <p class="ds-body-lg">{t('blog_p')}</p>
+    </div>
+
+    <ChipGroup groupId="blog" items={chips} label={t('blog_filter_label')} />
+  </div>
+</section>
+
+{
+  latest && (
+    <section class="ds-section">
+      <div class="ds-container">
+        <Card
+          variant="interactive"
+          padding="none"
+          href={localePath(lang, `/blog/${latestSlug}/`)}
+          class="blog-featured"
+        >
+          <Fragment slot="media">
+            {latest.data.heroImage && (
+              <Image
+                src={latest.data.heroImage}
+                alt={`${t('alt_blog_cover')} ${latest.data.title}`}
+                widths={[480, 960, 1280]}
+                sizes="(max-width: 1024px) 92vw, 40vw"
+                loading="eager"
+              />
+            )}
+          </Fragment>
+
+          <div class="blog-featured__head">
+            <span class="ds-label-sm ds-accent">{t('blog_latest_post')}</span>
+            <span class="ds-label-sm ds-muted">
+              {latestDate} · {readingTime(latest.body)} {t('blog_read_suffix')}
+            </span>
+          </div>
+
+          <h2 class="ds-headline-lg ds-card__title">{latest.data.title}</h2>
+          <p class="ds-body-lg">{latest.data.description}</p>
+
+          <ul class="blog-featured__tags">
+            {(latest.data.tags ?? []).slice(0, 5).map((tag) => (
+              <Badge as="li" variant="muted">{tag}</Badge>
+            ))}
+          </ul>
+
+          <span class="ds-link">
+            {t('blog_read_more')}
+            <span aria-hidden="true">→</span>
+          </span>
+        </Card>
+      </div>
+    </section>
+  )
+}
+
+<section class="ds-section ds-section--flush">
+  <div class="ds-container ds-stack ds-stack--xl">
+    <SectionHeader title={t('blog_other_posts')} />
+
+    <div class="ds-grid ds-grid--2">
+      {
+        others.map((post) => (
+          <BlogCard post={post} lang={lang} showTags filterGroup="blog" />
+        ))
+      }
+    </div>
+
+    {
+      posts.length === 0 && (
+        <div class="ds-stack ds-stack--md">
+          <p class="ds-body-md">{t('blog_no_posts_yet')}</p>
+          <Button href={localePath(lang, '/')} variant="secondary">
+            {t('breadcrumb_home')}
+          </Button>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .blog-hero__title {
+    margin: 0;
+  }
+
+  /* Legacy-акцент из i18n: <span class="gradient-text"> */
+  .blog-hero__title :global(.gradient-text) {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: var(--ds-color-primary);
+  }
+
+  .blog-featured {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-lg);
+    padding: var(--ds-gutter-lg);
+  }
+
+  .blog-featured :global(.ds-card__media) {
+    border-radius: var(--ds-radius);
+    overflow: hidden;
+    order: -1;
+  }
+
+  .blog-featured :global(.ds-card__body) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-md);
+    padding: 0;
+  }
+
+  .blog-featured__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .blog-featured__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-gutter-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 1024px) {
+    .blog-featured {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: center;
+      padding: var(--ds-gutter-xl);
+    }
+
+    .blog-featured :global(.ds-card__media) {
+      order: 1;
+      aspect-ratio: 16 / 10;
+    }
+
+    .blog-featured :global(.ds-card__body) {
+      order: 0;
+    }
+  }
+</style>

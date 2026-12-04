@@ -17,6 +17,8 @@ interface Props {
   href?: string;
   as?: 'div' | 'article' | 'li';
   padding?: 'none' | 'md' | 'lg' | 'xl';
+  /** Явное наличие медиа-слота: надёжнее, чем Astro.slots.has при условной разметке. */
+  media?: boolean;
   class?: string;
   [key: string]: unknown;
 }
@@ -26,13 +28,14 @@ const {
   href,
   as = 'div',
   padding = 'lg',
+  media,
   class: className = '',
   ...rest
 } = Astro.props;
 
 const classes = ['ds-card', `ds-card--${variant}`, `ds-card--pad-${padding}`, className].filter(Boolean).join(' ');
 const Tag = href ? 'a' : as;
-const hasMedia = Astro.slots.has('media');
+const hasMedia = media ?? Astro.slots.has('media');
 const hasFooter = Astro.slots.has('footer');
 ---
 
