@@ -64,6 +64,10 @@ html.dark-theme {
   --ds-color-warning: var(--ds-amber-500);
   --ds-color-error: var(--ds-red-500);
 
+  /* Блоки кода, схем и таблиц: заметно отличаются от фона страницы */
+  --ds-color-code-bg: #171b25;
+  --ds-color-code-border: #2e3444;
+
   /* Elevation (без тяжёлых теней: тонкая ступенька + hairline border) */
   --ds-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.4);
   --ds-shadow-sheet: 0 -16px 40px rgba(0, 0, 0, 0.65);
@@ -99,6 +103,9 @@ html.light-theme {
 
   --ds-color-outline: #d4d4d8;
   --ds-color-outline-variant: #e4e4e7;
+
+  --ds-color-code-bg: #f0f0f3;
+  --ds-color-code-border: #d4d4d8;
 
   --ds-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.06);
   --ds-shadow-sheet: 0 -16px 40px rgba(0, 0, 0, 0.18);

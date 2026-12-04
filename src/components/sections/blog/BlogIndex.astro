@@ -128,13 +128,26 @@ const latestDate = latest ? formatDate(new Date(latest.data.pubDate), lang, 'lon
   <div class="ds-container ds-stack ds-stack--xl">
     <SectionHeader title={t('blog_other_posts')} />
 
-    <div class="ds-grid ds-grid--2">
+    <div class="ds-grid ds-grid--2" data-blog-list>
       {
         others.map((post) => (
-          <BlogCard post={post} lang={lang} showTags filterGroup="blog" />
+          <BlogCard post={post} lang={lang} showTags filterGroup="blog" data-blog-item />
         ))
       }
     </div>
+
+    <nav
+      class="blog-pagination"
+      data-blog-pagination
+      data-status-pattern={t('blog_page_status')}
+      aria-label={t('blog_pagination_label')}
+      hidden
+    >
+      <button type="button" class="blog-pagination__nav" data-blog-prev>{t('blog_pagination_prev')}</button>
+      <div class="blog-pagination__pages" data-blog-pages></div>
+      <button type="button" class="blog-pagination__nav" data-blog-next>{t('blog_pagination_next')}</button>
+      <span class="blog-pagination__status ds-label-sm ds-muted" data-blog-status aria-live="polite"></span>
+    </nav>
 
     {
       posts.length === 0 && (
@@ -148,6 +161,10 @@ const latestDate = latest ? formatDate(new Date(latest.data.pubDate), lang, 'lon
     }
   </div>
 </section>
+
+<script>
+  import '../../../scripts/ui/blogPagination';
+</script>
 
 <style>
   .blog-hero__title {
@@ -196,6 +213,62 @@ const latestDate = latest ? formatDate(new Date(latest.data.pubDate), lang, 'lon
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .blog-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-gutter-sm);
+    padding-top: var(--ds-gutter-md);
+  }
+
+  .blog-pagination__pages {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .blog-pagination__nav,
+  .blog-pagination__page {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-surface-container);
+    color: var(--ds-color-on-surface-variant);
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-label-lg-size);
+    cursor: pointer;
+    transition: var(--ds-transition-state);
+  }
+
+  .blog-pagination__page {
+    padding: 0;
+  }
+
+  .blog-pagination__nav:hover:not(:disabled),
+  .blog-pagination__page:hover {
+    color: var(--ds-color-on-surface);
+    border-color: var(--ds-color-primary);
+  }
+
+  .blog-pagination__page[aria-current='page'] {
+    background: var(--ds-color-primary);
+    border-color: var(--ds-color-primary);
+    color: var(--ds-color-on-primary);
+  }
+
+  .blog-pagination__nav:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .blog-pagination__status {
+    width: 100%;
+    text-align: center;
   }
 
   @media (min-width: 1024px) {

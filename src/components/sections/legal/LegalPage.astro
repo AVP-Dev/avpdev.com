@@ -141,10 +141,9 @@ const paymentHref = localePath(lang, '/payment/');
   }
 
   .legal-layout {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--ds-gutter-xl);
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-lg);
   }
 
   .legal-docs {
@@ -182,19 +181,28 @@ const paymentHref = localePath(lang, '/payment/');
     gap: var(--ds-gutter-md);
   }
 
-  /* На мобильных оглавление-плашка идёт первой, на десктопе — правая колонка */
+  /* На мобильных плашка оглавления закрепляется вверху и остаётся при скролле;
+     на десктопе это правая колонка с собственным sticky-навигацией. */
   .legal-toc-slot {
+    position: sticky;
+    top: 64px;
+    z-index: 20;
     order: -1;
     min-width: 0;
   }
 
   @media (min-width: 1024px) {
     .legal-layout {
+      display: grid;
       grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--ds-gutter-xl);
+      align-items: start;
     }
 
     .legal-toc-slot {
+      position: static;
       order: 0;
+      align-self: stretch;
     }
   }
 </style>

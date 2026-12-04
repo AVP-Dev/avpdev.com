@@ -74,6 +74,8 @@ html.retro-mode {
   --ds-color-success: #00ff66;
   --ds-color-warning: #ffe600;
   --ds-color-error: #ff007f;
+  --ds-color-code-bg: #0d0b1a;
+  --ds-color-code-border: rgba(0, 240, 255, 0.35);
   --ds-shadow-raised: 0 0 18px rgba(0, 240, 255, 0.12);
   --ds-shadow-sheet: 0 -10px 30px rgba(0, 240, 255, 0.25);
   --ds-overlay: rgba(3, 2, 10, 0.72);

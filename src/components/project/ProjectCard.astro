@@ -74,7 +74,7 @@ const filterAttrs = filterGroup
     )
   }
 
-  <span class="ds-label-sm ds-accent">{stack}</span>
+  <span class="ds-label-sm ds-accent project-card__stack">{stack}</span>
   <h3 class="ds-title-md ds-card__title">{title}</h3>
   <p class="ds-body-md">{description}</p>
 
@@ -89,3 +89,15 @@ const filterAttrs = filterGroup
     )
   }
 </Card>
+
+<style>
+  /* Стек — одна строка с многоточием: иначе перенос сдвигает заголовок
+     и названия карточек в сетке оказываются на разной высоте. */
+  .project-card__stack {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+</style>

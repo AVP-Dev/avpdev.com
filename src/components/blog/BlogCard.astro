@@ -22,9 +22,10 @@ interface Props {
   showTags?: boolean;
   filterGroup?: string;
   class?: string;
+  [key: string]: unknown;
 }
 
-const { post, lang, withMedia = false, showTags = false, filterGroup, class: className = '' } = Astro.props;
+const { post, lang, withMedia = false, showTags = false, filterGroup, class: className = '', ...rest } = Astro.props;
 const t = useTranslations(lang);
 
 const slug = post.id.replace(/^(ru|en)\//, '').replace(/\.mdx?$/, '');
@@ -44,6 +45,7 @@ const filterAttrs = filterGroup
   class={className}
   media={withMedia && Boolean(post.data.heroImage)}
   {...filterAttrs}
+  {...rest}
 >
   {
     withMedia && post.data.heroImage && (

@@ -114,12 +114,9 @@ const tocItems = headings
 
       {
         tocItems.length > 2 && (
-          <Toc
-            items={tocItems}
-            title={t('blog_toc_title')}
-            mobileTitle={t('blog_toc_mobile')}
-            class="article-toc"
-          />
+          <div class="article-toc-slot">
+            <Toc items={tocItems} title={t('blog_toc_title')} mobileTitle={t('blog_toc_mobile')} />
+          </div>
         )
       }
     </div>
@@ -209,19 +206,24 @@ const tocItems = headings
     display: block;
   }
 
+  /* Мобильные: flex-колонка, чтобы плашка оглавления шла первой и могла
+     закрепляться при скролле (sticky работает только после своей позиции). */
   .article-body {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--ds-gutter-xl);
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-lg);
+  }
+
+  .article-toc-slot {
+    position: sticky;
+    top: 64px;
+    z-index: 20;
+    order: -1;
+    min-width: 0;
   }
 
   .article-prose {
     max-width: none;
-    min-width: 0;
-  }
-
-  .article-toc {
     min-width: 0;
   }
 
@@ -252,7 +254,17 @@ const tocItems = headings
 
   @media (min-width: 1024px) {
     .article-body {
+      display: grid;
       grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--ds-gutter-xl);
+      align-items: start;
+    }
+
+    .article-toc-slot {
+      position: static;
+      order: 0;
+      margin-bottom: 0;
+      align-self: stretch;
     }
   }
 </style>

@@ -71,10 +71,9 @@ const { items, title, mobileTitle, class: className = '' } = Astro.props;
 
   /* --- Mobile --- */
   .ds-toc__mobile {
-    position: sticky;
-    top: 64px;
+    position: relative;
     z-index: 20;
-    margin-bottom: var(--ds-gutter-lg);
+    margin-bottom: 0;
     border: 1px solid var(--ds-color-outline-variant);
     border-radius: var(--ds-radius);
     background: var(--ds-color-surface-container);
@@ -144,6 +143,10 @@ const { items, title, mobileTitle, class: className = '' } = Astro.props;
   }
 
   @media (min-width: 1024px) {
+    .ds-toc {
+      height: 100%;
+    }
+
     .ds-toc__mobile {
       display: none;
     }

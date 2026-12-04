@@ -66,12 +66,20 @@ const turnstileSiteKey = String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x
     </div>
 
     <div class="contact-form__footer">
-      <Checkbox name="consent" id="legal-consent" required>
-        {t('form_consent_prefix')}{' '}
-        <a href={localePath(lang, '/legal/public-offer/')}>{t('form_consent_offer')}</a>{' '}
-        {t('form_consent_and')}{' '}
-        <a href={localePath(lang, '/legal/privacy-policy/')}>{t('form_consent_data')}</a>.
-      </Checkbox>
+      <div class="contact-form__aside">
+        <Checkbox name="consent" id="legal-consent" required>
+          {t('form_consent_prefix')}{' '}
+          <a href={localePath(lang, '/legal/public-offer/')}>{t('form_consent_offer')}</a>{' '}
+          {t('form_consent_and')}{' '}
+          <a href={localePath(lang, '/legal/privacy-policy/')}>{t('form_consent_data')}</a>.
+        </Checkbox>
+
+        <p id="consent-error" class="contact-form__error hidden">{t('form_consent_required')}</p>
+
+        <span class="contact-form__turnstile">
+          <span class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="auto" data-appearance="interaction-only"></span>
+        </span>
+      </div>
 
       <div class="contact-form__submit">
         <Button type="submit" id="submit-button" icon="arrow-right" iconPosition="end">
@@ -79,14 +87,6 @@ const turnstileSiteKey = String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x
         </Button>
         <span id="form-spinner" class="contact-form__spinner" hidden aria-hidden="true"></span>
       </div>
-    </div>
-
-    <p id="consent-error" class="contact-form__error hidden">{t('form_consent_required')}</p>
-
-    <div class="contact-form__meta">
-      <span class="contact-form__turnstile">
-        <span class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="auto" data-appearance="interaction-only"></span>
-      </span>
     </div>
   </form>
 </Card>
@@ -96,10 +96,19 @@ const turnstileSiteKey = String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x
 </script>
 
 <style>
+  /* Сбрасываем legacy-оформление формы: карточку и отступы даёт Card,
+     иначе внутри появляется второй фон и 48px паддинга. */
   .contact-form {
     display: flex;
     flex-direction: column;
-    gap: var(--ds-gutter-lg);
+    gap: var(--ds-gutter-md);
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .contact-form__grid {
@@ -121,9 +130,23 @@ const turnstileSiteKey = String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x
   .contact-form__footer {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     gap: var(--ds-gutter-md);
+  }
+
+  .contact-form__aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+
+  .contact-form__turnstile {
+    display: flex;
+    min-height: 0;
+    align-items: center;
   }
 
   .contact-form__submit {
@@ -148,20 +171,6 @@ const turnstileSiteKey = String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x
     font-family: var(--ds-font-body);
     font-size: var(--ds-label-sm-size);
     line-height: var(--ds-label-sm-line);
-  }
-
-  .contact-form__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--ds-gutter-sm);
-    min-height: 28px;
-  }
-
-  .contact-form__turnstile {
-    display: inline-flex;
-    min-height: 0;
   }
 
   @keyframes contact-form-spin {

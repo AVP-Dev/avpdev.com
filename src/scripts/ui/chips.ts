@@ -26,8 +26,10 @@ function applyFilter(groupId: string, value: string): void {
     target.toggleAttribute('hidden', !visible);
     if (visible) {
       target.removeAttribute('aria-hidden');
+      delete target.dataset.filteredOut;
     } else {
       target.setAttribute('aria-hidden', 'true');
+      target.dataset.filteredOut = 'true';
     }
   });
 }

@@ -66,11 +66,9 @@ const tocItems = headings
 
       {
         tocItems.length > 1 && (
-          <Toc
-            items={tocItems}
-            title={t('legal_toc_title')}
-            mobileTitle={t('legal_toc_mobile')}
-          />
+          <div class="legal-toc-slot">
+            <Toc items={tocItems} title={t('legal_toc_title')} mobileTitle={t('legal_toc_mobile')} />
+          </div>
         )
       }
     </div>
@@ -89,10 +87,17 @@ const tocItems = headings
   }
 
   .legal-body {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--ds-gutter-xl);
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-lg);
+  }
+
+  .legal-toc-slot {
+    position: sticky;
+    top: 64px;
+    z-index: 20;
+    order: -1;
+    min-width: 0;
   }
 
   .legal-prose {
@@ -102,7 +107,16 @@ const tocItems = headings
 
   @media (min-width: 1024px) {
     .legal-body {
+      display: grid;
       grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--ds-gutter-xl);
+      align-items: start;
+    }
+
+    .legal-toc-slot {
+      position: static;
+      order: 0;
+      align-self: stretch;
     }
   }
 </style>

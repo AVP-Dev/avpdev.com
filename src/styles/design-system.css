@@ -384,15 +384,15 @@ body.modal-open #cookie-banner {
   font-size: 0.9em;
   padding: 2px 6px;
   border-radius: var(--ds-radius-sm);
-  background: var(--ds-color-surface-low);
+  background: var(--ds-color-code-bg);
   color: var(--ds-color-on-surface);
 }
 
 .ds-prose pre {
   padding: var(--ds-gutter-md);
-  border: 1px solid var(--ds-color-outline-variant);
+  border: 1px solid var(--ds-color-code-border);
   border-radius: var(--ds-radius);
-  background: var(--ds-color-surface-container);
+  background: var(--ds-color-code-bg);
   overflow-x: auto;
   font-size: 13px;
   line-height: 20px;
@@ -423,7 +423,8 @@ body.modal-open #cookie-banner {
 .ds-prose th {
   color: var(--ds-color-on-surface);
   font-weight: var(--ds-weight-semibold);
-  background: var(--ds-color-surface-low);
+  background: var(--ds-color-code-bg);
+  border-bottom: 1px solid var(--ds-color-code-border);
 }
 
 .ds-prose blockquote {

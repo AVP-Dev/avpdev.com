@@ -204,6 +204,17 @@ const githubLabel = lang === 'ru' ? 'GitHub AVP-Dev' : 'AVP-Dev on GitHub';
     align-items: center;
   }
 
+  /* Невидимый мост через зазор между пунктом меню и панелью:
+     без него курсор терял :hover и меню закрывалось до выбора пункта. */
+  .site-header__dropdown-wrap::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: -12px;
+    right: -12px;
+    height: 16px;
+  }
+
   .site-header__link--dropdown {
     display: inline-flex;
     align-items: center;
