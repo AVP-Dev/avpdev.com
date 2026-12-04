@@ -1,11 +1,74 @@
 ---
-// src/components/ScrollToTop.astro
+/**
+ * ScrollToTop — кнопка возврата наверх по дизайн-системе.
+ *
+ * Появляется после первого экрана (класс `visible` ставит main.ts по хуку
+ * `.scroll-to-top`), клик — плавный скролл наверх.
+ */
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
-import Icon from './Icon.astro';
+import Icon from './ui/Icon.astro';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 ---
-<a href="#" class="scroll-to-top" aria-label={t("aria_scroll_top")}>
-    <Icon name="fa-arrow-up" aria-hidden="true" />
-</a>
+
+<button type="button" class="scroll-to-top ds-scroll-top" aria-label={t('aria_scroll_top')}>
+  <Icon name="arrow-up" size={18} />
+</button>
+
+<script>
+  document.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement | null)?.closest('.scroll-to-top');
+    if (!button) return;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+
+<style>
+  .ds-scroll-top {
+    position: fixed;
+    right: var(--ds-gutter-lg);
+    /* Выше плавающего чат-виджета (Pravia), чтобы кнопки не перекрывались */
+    bottom: calc(var(--ds-gutter-lg) + 68px);
+    z-index: var(--ds-z-toast);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--ds-radius-full);
+    border: 1px solid var(--ds-color-outline);
+    background: var(--ds-color-surface-container);
+    color: var(--ds-color-on-surface-variant);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity var(--ds-duration-surface) var(--ds-ease-surface),
+      transform var(--ds-duration-surface) var(--ds-ease-surface),
+      visibility var(--ds-duration-surface),
+      color var(--ds-duration-state) var(--ds-ease-state),
+      border-color var(--ds-duration-state) var(--ds-ease-state);
+  }
+
+  .ds-scroll-top.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .ds-scroll-top:hover {
+    color: var(--ds-color-on-primary);
+    background: var(--ds-color-primary);
+    border-color: var(--ds-color-primary);
+  }
+
+  @media (max-width: 767px) {
+    .ds-scroll-top {
+      right: var(--ds-gutter-md);
+      bottom: calc(var(--ds-gutter-md) + 64px);
+      width: 40px;
+      height: 40px;
+    }
+  }
+</style>

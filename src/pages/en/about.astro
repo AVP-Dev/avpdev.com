@@ -1,12 +1,12 @@
 ---
+// src/pages/en/about.astro
 export const prerender = true;
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import About from "../../components/sections/About.astro";
-import Contact from "../../components/sections/Contact.astro";
+import AboutPage from "../../components/sections/about/AboutPage.astro";
 
-const seoTitle = "About me — Aliaksei Patskevich | AVPdev";
-const seoDescription = "I am Aliaksei Patskevich, an independent engineer and the author of AVPdev. I design software systems, build products and tools, and automate processes.";
+const seoTitle = "About — Alex Patskevich | AVPdev";
+const seoDescription = "I am Alex Patskevich, an independent engineer and the author of AVPdev. I design software systems, build products and tools, and automate processes.";
 
 const schema = {
   "@context": "https://schema.org",
@@ -14,10 +14,20 @@ const schema = {
   "name": seoTitle,
   "description": seoDescription,
   "inLanguage": "en-US",
+  "mainEntity": {
+    "@type": "Person",
+    "name": "Alex Patskevich",
+    "jobTitle": "Software Engineer · Solutions Architect",
+    "url": "https://avpdev.com/en/about/",
+    "sameAs": [
+      "https://github.com/AVP-Dev",
+      "https://t.me/AVP_Dev",
+      "https://www.linkedin.com/in/avp-dev/"
+    ]
+  },
 };
 ---
 
 <BaseLayout title={seoTitle} description={seoDescription} isTranslationKey={false} schema={schema}>
-  <About />
-  <Contact />
+  <AboutPage lang="en" />
 </BaseLayout>

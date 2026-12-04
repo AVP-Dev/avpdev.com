@@ -1,109 +1,382 @@
 ---
-// src/layouts/CaseStudyLayout.astro
-import BaseLayout from "./BaseLayout.astro";
-import Breadcrumbs from "../components/Breadcrumbs.astro";
-import { getLangFromUrl, useTranslations } from "../i18n/utils";
-import type { ImageMetadata } from "astro";
-import { Image } from "astro:assets";
+/**
+ * CaseStudyLayout — страница кейса по дизайн-системе.
+ *
+ * Секции: хлебные крошки и возврат, hero (стек, H1, лид, мета, превью),
+ * метрики, задача/решение, markdown-контент (ds-prose), ключевые особенности,
+ * стек, развертывание, галерея, другие проекты, CTA.
+ *
+ * Данные берутся из записи коллекции `projects` и i18n; секции не хардкодятся
+ * на страницах. Логика страниц (SEO, schema, related) остаётся в route-файлах.
+ */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import Badge from '../components/ui/Badge.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+import Card from '../components/ui/Card.astro';
+import Icon from '../components/ui/Icon.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import ProjectCard from '../components/project/ProjectCard.astro';
+import CompanionLink from '../components/CompanionLink.astro';
+import ContactSection from '../components/sections/shared/ContactSection.astro';
+import { shortTitle, stackLabel } from '../data/projects';
+import { localePath, type Lang } from '../lib/nav';
+import { useTranslations } from '../i18n/utils';
+import type { TranslationKey } from '../env.d.ts';
 
-export interface Props {
-    title: any;
-    description: any;
-    ogImage: string;
-    clientKey: any;
-    servicesKey: any;
-    year: string | number;
-    heroImage: ImageMetadata;
-    heroImageAlt: string;
-    schema?: Record<string, any>;
-    breadcrumbs?: Array<{ name: string; href?: string }>;
-    serviceBadge?: { label: string; name: string; href: string };
+interface Props {
+  project: CollectionEntry<'projects'>;
+  lang: Lang;
+  /** Результат `render(project)` из astro:content. */
+  Content: any;
+  /** Связанные кейсы (2). */
+  related: CollectionEntry<'projects'>[];
+  relatedService?: { name: string; href: string };
+  schema?: Record<string, any> | Record<string, any>[];
 }
 
-const {
-    title,
-    description,
-    ogImage,
-    clientKey,
-    servicesKey,
-    year,
-    heroImage,
-    heroImageAlt,
-    schema,
-    breadcrumbs,
-    serviceBadge,
-} = Astro.props;
-
-const lang = getLangFromUrl(Astro.url);
+const { project, lang, Content, related, relatedService, schema } = Astro.props;
 const t = useTranslations(lang);
-const homePath = `/${lang}/`;
+
+const {
+  titleKey,
+  descriptionKey,
+  ogImage,
+  clientKey,
+  servicesKey,
+  year,
+  heroImage,
+  heroImageAlt,
+  header,
+  content,
+} = project.data;
+
+const stack = stackLabel(project.data.stack);
+const projectPath = localePath(lang, '/project/');
+
+const breadcrumbItems = [
+  { label: lang === 'ru' ? 'Главная' : 'Home', href: localePath(lang, '/') },
+  { label: t('nav_portfolio'), href: projectPath },
+  { label: shortTitle(t(titleKey as TranslationKey)) },
+];
 ---
 
 <BaseLayout
-    title={t(title)}
-    description={t(description)}
-    ogImage={ogImage}
-    isTranslationKey={false}
-    schema={schema}
+  title={t(titleKey as TranslationKey)}
+  description={t(descriptionKey as TranslationKey)}
+  ogImage={ogImage}
+  isTranslationKey={false}
+  schema={schema}
 >
-    <section class="case-study-header">
-        <div class="container">
-            {breadcrumbs && breadcrumbs.length > 1 && <Breadcrumbs items={breadcrumbs} />}
-            <!-- Заголовок и описание будут переданы из конкретной страницы кейса -->
-            <slot name="header" />
-            <div class="project-details">
-                <div class="detail-item">
-                    <h4>{t("case_client")}</h4>
-                    <p>{t(clientKey)}</p>
-                </div>
-                <div class="detail-item">
-                    <h4>{t("case_services")}</h4>
-                    <p>{t(servicesKey)}</p>
-                </div>
-                {serviceBadge && (
-                    <div class="detail-item">
-                        <h4>{serviceBadge.label}</h4>
-                        <p><a href={serviceBadge.href} class="service-badge-link">{serviceBadge.name}</a></p>
-                    </div>
-                )}
+  <section class="ds-section case-hero">
+    <div class="ds-container ds-stack ds-stack--xl">
+      <div class="case-topbar">
+        <Breadcrumbs items={breadcrumbItems} />
+        <a class="ds-link ds-link--muted" href={projectPath}>
+          <Icon name="arrow-left" size={14} />
+          {t('case_all_projects')}
+        </a>
+      </div>
 
+      <div class="case-hero__grid">
+        <div class="case-hero__text">
+          <span class="ds-label-sm ds-accent">{stack}</span>
+          <h1 class="ds-display-lg">{t(header.titleKey as TranslationKey)}</h1>
+          <p class="ds-body-lg">{t(header.descriptionKey as TranslationKey)}</p>
+
+          <dl class="case-meta">
+            <div class="case-meta__item">
+              <dt class="ds-label-sm ds-muted">{t('case_client')}</dt>
+              <dd class="ds-body-md">{t(clientKey as TranslationKey)}</dd>
             </div>
+            <div class="case-meta__item">
+              <dt class="ds-label-sm ds-muted">{t('case_services')}</dt>
+              <dd class="ds-body-md">{t(servicesKey as TranslationKey)}</dd>
+            </div>
+            <div class="case-meta__item">
+              <dt class="ds-label-sm ds-muted">{t('case_year')}</dt>
+              <dd class="ds-body-md">{year}</dd>
+            </div>
+            {
+              relatedService && (
+                <div class="case-meta__item">
+                  <dt class="ds-label-sm ds-muted">{t('case_service_label')}</dt>
+                  <dd class="ds-body-md">
+                    <a class="ds-link" href={relatedService.href}>
+                      {relatedService.name}
+                    </a>
+                  </dd>
+                </div>
+              )
+            }
+          </dl>
         </div>
-    </section>
 
-    <div class="container">
-        <Image
+        <div class="case-hero__media">
+          <Image
             src={heroImage}
             alt={heroImageAlt}
-            class="main-project-image lightbox-trigger"
-            data-lightbox={heroImage.src}
+            widths={[480, 800, 1200]}
+            sizes="(max-width: 1024px) 92vw, 40vw"
             loading="eager"
             fetchpriority="high"
-            widths={[400, 800, 1200, 1600]}
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 1200px, 1600px"
-        />
-    </div>
-
-    <div class="project-content-wrapper">
-        <div class="project-content">
-            <!-- Основной контент кейса -->
-            <slot name="content" />
-
-            <div class="case-cta-section">
-                <div class="case-cta-card">
-                    <h3>{lang === "ru" ? "Сотрудничество" : "Collaboration"}</h3>
-                    <p>{lang === 'ru' ? 'Открыт к обсуждению инженерных задач, консультациям и разработке.' : 'Open to discussing engineering problems, consulting and development.'}</p>
-                    <div class="case-cta-actions">
-                        <a href={`/${lang}/brief/`} class="cta-button">{lang === 'ru' ? 'Заполнить бриф' : 'Fill out brief'}</a>
-                        <a href="https://t.me/AVP_Dev" target="_blank" rel="noopener noreferrer" class="cta-button tg-button"><i class="fa-brands fa-telegram"></i> {lang === 'ru' ? 'Обсудить в Telegram' : 'Chat on Telegram'}</a>
-                    </div>
-                </div>
-            </div>
-            <div style="display: flex; justify-content: center; width: 100%;">
-                <a href={`/${lang}/project/`} class="back-to-main"
-                    ><span>{t("back_to_portfolio")}</span></a
-                >
-            </div>
+            class="lightbox-trigger"
+            data-lightbox={heroImage.src}
+          />
         </div>
+      </div>
     </div>
+  </section>
+
+  {
+    project.data.metrics && project.data.metrics.length > 0 && (
+      <section class="ds-section case-metrics" aria-label={t('case_key_features')}>
+        <div class="ds-container">
+          <div class="ds-grid ds-grid--3 case-metrics__grid">
+            {project.data.metrics.map((metric, index) => (
+              <Card padding="lg">
+                <span class:list={['ds-headline-md', index === 0 && 'ds-accent']}>{metric.value}</span>
+                <span class="ds-title-md">{metric.label}</span>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="ds-section">
+    <div class="ds-container ds-grid ds-grid--2 case-pair">
+      <Card padding="xl">
+        <div class="case-pair__head">
+          <Icon name="bolt" size={22} class="ds-accent" />
+          <h2 class="ds-headline-md">{t('case_task')}</h2>
+        </div>
+        <p class="ds-body-md" set:html={t(content.task.pKey as TranslationKey)} />
+      </Card>
+      {
+        content.solution && (
+          <Card padding="xl">
+            <div class="case-pair__head">
+              <Icon name="layers" size={22} class="ds-accent" />
+              <h2 class="ds-headline-md">{t('case_solution')}</h2>
+            </div>
+            <p class="ds-body-md" set:html={t(content.solution.pKey as TranslationKey)} />
+          </Card>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <div class="ds-container">
+      <div class="ds-prose case-prose">
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <div class="ds-container ds-stack ds-stack--xl">
+      <SectionHeader title={t(content.keyFeatures.titleKey as TranslationKey)} />
+      {
+        content.keyFeatures.pKey && (
+          <p class="ds-body-md">{t(content.keyFeatures.pKey as TranslationKey)}</p>
+        )
+      }
+      <div class="ds-grid ds-grid--2">
+        {content.keyFeatures.listKeys.map((key) => (
+          <Card padding="lg">
+            <p class="ds-body-md" set:html={t(key as TranslationKey)} />
+          </Card>
+        ))}
+      </div>
+
+      <div class="ds-stack ds-stack--sm case-stack">
+        <h2 class="ds-headline-md">{t('case_tech')}</h2>
+        <ul class="case-badges">
+          {content.techStack.map((tech) => (
+            <Badge as="li" variant="outline">{tech.title}</Badge>
+          ))}
+        </ul>
+      </div>
+
+      <div class="ds-stack ds-stack--sm">
+        <h2 class="ds-headline-md">{t(content.deployment.titleKey as TranslationKey)}</h2>
+        <p class="ds-body-md" set:html={t(content.deployment.pKey as TranslationKey)} />
+      </div>
+
+      {
+        content.gallery && (
+          <div class="ds-stack ds-stack--md">
+            <h2 class="ds-headline-md">{t(content.gallery.titleKey as TranslationKey)}</h2>
+            <div class="ds-grid ds-grid--2 case-gallery">
+              {content.gallery.items.map((item) => (
+                <figure class="case-gallery__item">
+                  <Image
+                    src={item.img}
+                    alt={t(item.captionKey as TranslationKey)}
+                    loading="lazy"
+                    widths={[480, 960]}
+                    sizes="(max-width: 768px) 92vw, 46vw"
+                    class="lightbox-trigger"
+                    data-lightbox={item.img.src}
+                  />
+                  <figcaption class="ds-label-sm ds-muted" set:html={t(item.captionKey as TranslationKey)} />
+                </figure>
+              ))}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <CompanionLink kind="project" id={project.id} />
+
+  {
+    related.length > 0 && (
+      <section class="ds-section">
+        <div class="ds-container ds-stack ds-stack--xl">
+          <SectionHeader
+            title={t('project_related')}
+            actionLabel={t('case_all_projects')}
+            actionHref={projectPath}
+          />
+          <div class="ds-grid ds-grid--2">
+            {related.map((item) => (
+              <ProjectCard project={item} lang={lang} withMedia />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <ContactSection />
 </BaseLayout>
+
+<style>
+  .case-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gutter-md);
+  }
+
+  .case-hero__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-xl);
+    align-items: center;
+  }
+
+  .case-hero__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-lg);
+    min-width: 0;
+  }
+
+  .case-hero__text h1 {
+    margin: 0;
+  }
+
+  .case-hero__media {
+    overflow: hidden;
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius-card);
+    background: var(--ds-color-surface-container);
+    aspect-ratio: 16 / 10;
+  }
+
+  .case-hero__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    cursor: zoom-in;
+  }
+
+  .case-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ds-gutter-md);
+    margin: 0;
+    padding-top: var(--ds-gutter-md);
+    border-top: 1px solid var(--ds-color-outline-variant);
+  }
+
+  .case-meta__item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .case-meta__item dd {
+    margin: 0;
+    color: var(--ds-color-on-surface);
+  }
+
+  .case-metrics__grid {
+    gap: var(--ds-gutter-lg);
+  }
+
+  .case-pair {
+    align-items: stretch;
+  }
+
+  .case-pair__head {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .case-pair__head h2 {
+    margin: 0;
+  }
+
+  .case-prose {
+    max-width: none;
+  }
+
+  .case-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-gutter-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .case-stack {
+    padding-top: var(--ds-gutter-lg);
+    border-top: 1px solid var(--ds-color-outline-variant);
+  }
+
+  .case-gallery__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+    margin: 0;
+  }
+
+  .case-gallery__item :global(img) {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius-card);
+    cursor: zoom-in;
+  }
+
+
+
+  @media (min-width: 1024px) {
+    .case-hero__grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+</style>

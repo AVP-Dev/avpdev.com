@@ -1,0 +1,58 @@
+---
+/**
+ * Logo — брендовая связка «знак + AVPdev.com».
+ * Один компонент для шапки и подвала: SVG не дублируется в разметке страниц.
+ */
+interface Props {
+  href: string;
+  size?: number;
+  class?: string;
+  label?: string;
+}
+
+const { href, size = 26, class: className = '', label = 'AVPdev.com' } = Astro.props;
+---
+
+<a href={href} class:list={['ds-logo', className]} aria-label={label}>
+  <svg
+    class="ds-logo__mark logo-img"
+    viewBox="0 0 100 100"
+    width={size}
+    height={size}
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <path d="M50 0L0 100H25L50 50L75 100H100L50 0Z" fill="currentColor"></path>
+    <path d="M50 50L62.5 75L75 50L87.5 75L100 100H75L62.5 75L50 100H25L50 50Z" fill="var(--ds-color-primary)"></path>
+  </svg>
+  <span class="ds-logo__wordmark logo-text ds-title-md">AVP<span class="ds-logo__accent">dev.com</span></span>
+</a>
+
+<style>
+  .ds-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-gutter-sm);
+    color: var(--ds-color-on-surface);
+    text-decoration: none;
+    transition: var(--ds-transition-state);
+  }
+
+  .ds-logo:hover {
+    color: var(--ds-color-on-surface);
+    opacity: 0.85;
+  }
+
+  .ds-logo__mark {
+    flex: none;
+  }
+
+  .ds-logo__wordmark {
+    white-space: nowrap;
+  }
+
+  .ds-logo__accent {
+    color: var(--ds-color-primary);
+  }
+</style>

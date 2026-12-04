@@ -49,6 +49,47 @@ html.retro-mode {
   --font-display-retro: 'Orbitron', 'Sora Variable', sans-serif;
   --font-pixel: 'Press Start 2P', monospace;
   --font-mono: 'JetBrains Mono', monospace;
+
+  /* --- Ретро-значения токенов дизайн-системы ---
+     Благодаря этому новые компоненты (--ds-*) автоматически получают
+     ретро-вид без отдельного CSS на каждый компонент. */
+  --ds-color-primary: #00f0ff;
+  --ds-color-primary-hover: #6ffcff;
+  --ds-color-primary-soft: #ff007f;
+  --ds-color-on-primary: #04030a;
+  --ds-color-primary-container: rgba(0, 240, 255, 0.12);
+  --ds-color-on-primary-container: #eef8ff;
+  --ds-color-secondary: #0f0d1e;
+  --ds-color-on-secondary: #eef8ff;
+  --ds-color-bg: #06050b;
+  --ds-color-on-bg: #eef8ff;
+  --ds-color-surface: #06050b;
+  --ds-color-surface-low: #0a0815;
+  --ds-color-surface-container: #0f0d1e;
+  --ds-color-surface-high: #17142e;
+  --ds-color-on-surface: #eef8ff;
+  --ds-color-on-surface-variant: #92a4c4;
+  --ds-color-outline: rgba(0, 240, 255, 0.45);
+  --ds-color-outline-variant: rgba(0, 240, 255, 0.22);
+  --ds-color-success: #00ff66;
+  --ds-color-warning: #ffe600;
+  --ds-color-error: #ff007f;
+  --ds-color-code-bg: #0d0b1a;
+  --ds-color-code-border: rgba(0, 240, 255, 0.35);
+  --ds-shadow-raised: 0 0 18px rgba(0, 240, 255, 0.12);
+  --ds-shadow-sheet: 0 -10px 30px rgba(0, 240, 255, 0.25);
+  --ds-overlay: rgba(3, 2, 10, 0.72);
+  --ds-radius-sm: 3px;
+  --ds-radius: 4px;
+  --ds-radius-md: 5px;
+  --ds-radius-lg: 6px;
+  --ds-radius-xl: 8px;
+  --ds-radius-control: 6px;
+  --ds-radius-card: 6px;
+  --ds-radius-input: 4px;
+  --ds-font-headline: var(--font-display-retro);
+  --ds-font-title: var(--font-display-retro);
+  --ds-font-label: var(--font-mono);
 }
 
 /* --------------------------------------------------------------------------

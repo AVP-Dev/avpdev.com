@@ -1,0 +1,35 @@
+---
+/**
+ * Главная · Как я принимаю технические решения.
+ * Три карточки-принципа, каждая ведёт к раскрывающей статье блога.
+ */
+import Card from '../../ui/Card.astro';
+import SectionHeader from '../../ui/SectionHeader.astro';
+import { HOME_PRINCIPLES } from '../../../data/home';
+import { localePath, type Lang } from '../../../lib/nav';
+import { getLangFromUrl, useTranslations } from '../../../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url) as Lang;
+const t = useTranslations(lang);
+---
+
+<section class="ds-section" id="principles" aria-labelledby="home-principles-title">
+  <div class="ds-container ds-stack ds-stack--xl">
+    <SectionHeader
+      id="home-principles-title"
+      title={t('home_principles_title')}
+      accent={t('home_principles_accent')}
+    />
+
+    <div class="ds-grid ds-grid--3">
+      {
+        HOME_PRINCIPLES.map((principle) => (
+          <Card variant="interactive" padding="lg" href={localePath(lang, principle.article)}>
+            <h3 class="ds-title-md ds-card__title">{principle.title[lang]}</h3>
+            <p class="ds-body-md">{principle.description[lang]}</p>
+          </Card>
+        ))
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,93 @@
+---
+/**
+ * Главная · Свежее из блога.
+ * Компактный список без изображений: дата (моно) → заголовок и описание.
+ */
+import type { CollectionEntry } from 'astro:content';
+import SectionHeader from '../../ui/SectionHeader.astro';
+import { formatDate } from '../../../lib/dates';
+import { localePath, type Lang } from '../../../lib/nav';
+import { getLangFromUrl, useTranslations } from '../../../i18n/utils';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
+
+const { posts } = Astro.props;
+const lang = getLangFromUrl(Astro.url) as Lang;
+const t = useTranslations(lang);
+
+
+---
+
+{
+  posts.length > 0 && (
+    <section class="ds-section" id="blog" aria-labelledby="home-blog-title">
+      <div class="ds-container ds-stack ds-stack--xl">
+        <SectionHeader
+          id="home-blog-title"
+          title={t('home_blog_title')}
+          accent={t('home_blog_accent')}
+          actionLabel={t('blog_latest_section_view_all')}
+          actionHref={localePath(lang, '/blog/')}
+        />
+
+        <div class="home-blog__list">
+          {posts.map((post) => {
+            const slug = post.id.split('/').pop();
+            return (
+              <a class="home-blog__row" href={localePath(lang, `/blog/${slug}/`)}>
+                <time class="ds-label-sm ds-muted" datetime={post.data.pubDate.toISOString()}>
+                  {formatDate(post.data.pubDate, lang)}
+                </time>
+                <span class="home-blog__copy">
+                  <span class="ds-title-md ds-card__title">{post.data.title}</span>
+                  <span class="ds-body-md">{post.data.description}</span>
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .home-blog__list {
+    border-top: 1px solid var(--ds-color-outline-variant);
+    border-bottom: 1px solid var(--ds-color-outline-variant);
+  }
+
+  .home-blog__row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-sm);
+    padding-block: var(--ds-gutter-lg);
+    text-decoration: none;
+    transition: var(--ds-transition-state);
+  }
+
+  .home-blog__row + .home-blog__row {
+    border-top: 1px solid var(--ds-color-outline-variant);
+  }
+
+  .home-blog__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .home-blog__row:hover :global(.ds-card__title) {
+    color: var(--ds-color-primary);
+  }
+
+  @media (min-width: 768px) {
+    .home-blog__row {
+      grid-template-columns: 2fr 10fr;
+      align-items: baseline;
+      gap: var(--ds-gutter-md);
+    }
+  }
+</style>

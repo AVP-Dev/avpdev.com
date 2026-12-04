@@ -1,523 +1,265 @@
 ---
-// src/components/Footer.astro refactoring
-import { getLangFromUrl, useTranslations } from "../i18n/utils";
-import { getRelativeLocaleUrl } from 'astro:i18n';
-import { CreatorSignature } from "./ui/CreatorSignature";
-import Icon from "./Icon.astro";
-import PaymentMethods from "./PaymentMethods.astro";
+/**
+ * Footer — единый подвал (Desktop и Mobile).
+ *
+ * Состав по дизайн-системе:
+ *  - бренд: SVG-логотип + AVPdev.com, слоган, контакты, соцсети;
+ *  - «Навигация» (8 ссылок в две колонки);
+ *  - «Информация» (юридические документы);
+ *  - «География и оплата» (регионы, платёжные бейджи, ссылка на географию);
+ *  - нижняя строка копирайта.
+ *
+ * Ссылки и реквизиты — из src/lib/nav.ts. Классы-хуки footer-root/footer-title/
+ * footer-logo/footer-nav/social-links сохранены для ретро-темы.
+ */
+import Logo from './ui/Logo.astro';
+import Icon from './ui/Icon.astro';
+import IconButton from './ui/IconButton.astro';
+import Badge from './ui/Badge.astro';
+import {
+  CONTACTS,
+  FOOTER_INFORMATION,
+  FOOTER_NAVIGATION,
+  GEO_REGIONS,
+  PAYMENT_METHODS,
+  footerHref,
+  localePath,
+  type FooterLink,
+  type Lang,
+} from '../lib/nav';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
 
-const lang = getLangFromUrl(Astro.url);
+const lang = getLangFromUrl(Astro.url) as Lang;
 const t = useTranslations(lang);
+
+const homeHref = localePath(lang, '/');
+const year = new Date().getFullYear();
+
+const hrefFor = (link: FooterLink) => footerHref(lang, link);
+const external = (link: FooterLink) => Boolean(link.url);
+
+const socials = [
+  { icon: 'github', label: 'GitHub', url: CONTACTS.githubUrl },
+  { icon: 'linkedin', label: 'LinkedIn', url: CONTACTS.linkedinUrl },
+  { icon: 'telegram', label: 'Telegram', url: CONTACTS.telegramUrl },
+  { icon: 'whatsapp', label: 'WhatsApp', url: CONTACTS.whatsappUrl },
+] as const;
 ---
 
 <footer class="footer-root">
-    <div class="container">
-        <div class="footer-grid">
-            <!-- Column 1: Brand & Social -->
-            <div class="footer-col brand-col">
-                <a href={`/${lang}/`} class="footer-logo">
-                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="footer-logo-img" width="30" height="30" style="margin-right: 10px; vertical-align: middle;">
-                        <path d="M50 0L0 100H25L50 50L75 100H100L50 0Z" fill="currentColor"/>
-                        <path d="M50 50L62.5 75L75 50L87.5 75L100 100H75L62.5 75L50 100H25L50 50Z" fill="url(#paint_footer_logo_orange)"/>
-                        <defs>
-                            <linearGradient id="paint_footer_logo_orange" x1="62.5" y1="50" x2="62.5" y2="100" gradientUnits="userSpaceOnUse">
-                                <stop stop-color="#FFC837"/>
-                                <stop offset="1" stop-color="#FF8C00"/>
-                            </linearGradient>
-                        </defs>
-                    </svg>
-                    AVP<span>dev.com</span>
-                </a>
-                <p class="footer-tagline">
-                    {t("footer_tagline")}
-                </p>
-                <div class="social-links">
-                    <a
-                        href="https://github.com/AVP-Dev"
-                        target="_blank"
-                        rel="noopener"
-                        aria-label="GitHub"
-                    >
-                        <Icon name="fa-github" />
-                    </a>
-                    <a
-                        href="https://www.linkedin.com/in/avp-dev/"
-                        target="_blank"
-                        rel="noopener"
-                        aria-label="LinkedIn"
-                    >
-                        <Icon name="fa-linkedin-in" />
-                    </a>
-                    <a
-                        href="https://t.me/AVP_Dev"
-                        target="_blank"
-                        rel="noopener"
-                        aria-label="Telegram"
-                    >
-                        <Icon name="fa-telegram-plane" />
-                    </a>
-                    <a
-                        href="https://wa.me/375291217371"
-                        target="_blank"
-                        rel="noopener"
-                        aria-label="WhatsApp"
-                    >
-                        <Icon name="fa-whatsapp" />
-                    </a>
-                </div>
-                {/* NAP-блок: единый контактный адрес сайта (SEO + геопродвижение) */}
-                <address class="footer-nap">
-                    <a href="mailto:contact@avpdev.com" class="nap-link">contact@avpdev.com</a>
-                    <a href="tel:+375291217371" class="nap-link">+375 29 121-73-71</a>
-                </address>
-            </div>
+  <div class="ds-container ds-footer">
+    <div class="ds-footer__grid">
+      <div class="ds-footer__brand">
+        <Logo href={homeHref} class="footer-logo" size={26} label={t('alt_logo')} />
+        <p class="ds-body-md">{t('footer_slogan')}</p>
 
-            <!-- Column 2: Navigation -->
-<div class="footer-col nav-col">
-    <h3 class="footer-title">{t("footer_nav")}</h3>
-    <nav class="footer-nav">
-        <a href={getRelativeLocaleUrl(lang, 'project')}>{t("nav_portfolio")}</a>
-        <a href="https://apps.avpdev.com/">{lang === "ru" ? "Приложения AVP-Dev" : "AVP-Dev Apps"}</a>
-        <a href={`/${lang}/blog/`}>{t("nav_blog")}</a>
-        <a href={getRelativeLocaleUrl(lang, lang === "ru" ? "uslugi" : "services")}>{t("nav_services")}</a>
-        <a href={`/${lang}/faq/`}>{t("nav_faq")}</a>
-        <a href={`/${lang}/reviews/`}>{t("nav_reviews")}</a>
-        <a href={`/${lang}/brief/`}>{t("nav_brief")}</a>
-        <a href={`/${lang}/contacts/`}>{t("nav_contact")}</a>
-    </nav>
-</div>
+        <address class="ds-footer__contacts">
+          <a class="ds-footer__contact" href={`mailto:${CONTACTS.email}`}>{CONTACTS.email}</a>
+          <a class="ds-footer__contact ds-muted" href={`tel:${CONTACTS.phone}`}>{CONTACTS.phoneDisplay}</a>
+        </address>
 
-            <!-- Column 3: Legal & Local -->
-            <div class="footer-col legal-col">
-                <h3 class="footer-title">{t("footer_info")}</h3>
-                <nav class="footer-nav secondary">
-<a href={`/${lang}/legal/privacy-policy/`}>{t("footer_privacy")}</a>
-        <a href={`/${lang}/legal/terms-of-service/`}>{t("footer_terms")}</a>
-        <a href={`/${lang}/legal/public-offer/`}>{t("footer_public_offer")}</a>
-        <a href={`/${lang}/guarantee/`}>{t("nav_guarantee")}</a>
-        <a href={`/${lang}/payment/`}>{t("nav_payment")}</a>
-                </nav>
-            </div>
+        <div class="social-links">
+          {
+            socials.map((social) => (
+              <IconButton
+                icon={social.icon}
+                href={social.url}
+                label={social.label}
+                target="_blank"
+                size={32}
+                iconSize={16}
+              />
+            ))
+          }
         </div>
+      </div>
 
-        <!-- Geo Links Section for SEO -->
-        <div class="footer-geo-section">
-            <h3 class="footer-title">
-                <a href={`/${lang}/locations/`} class="geo-title-link">
-                    {t("geoLinks.title")}
-                </a>
-            </h3>
-            <div class="geo-links-row">
-                {
-                    [
-                        { slug: "belarus", ru: "Беларусь", en: "Belarus", region: "cis" },
-                        { slug: "russia", ru: "Россия", en: "Russia", region: "cis" },
-                        {
-                            slug: "kazakhstan",
-                            ru: "Казахстан",
-                            en: "Kazakhstan",
-                            region: "cis",
-                        },
-                        { slug: "europe", ru: "Европа", en: "Europe", region: "europe" },
-                        { slug: "usa", ru: "США", en: "USA", region: "americas" },
-                    ].map((loc) => (
-                        <a href={`/${lang}/locations/?region=${loc.region}`} class="geo-tag">
-                            {lang === "ru" ? loc.ru : loc.en}
-                        </a>
-                    ))
-                }
-            </div>
+      <nav class="ds-footer__col" aria-label={t('footer_nav')}>
+        <h2 class="footer-title ds-label-lg">{t('footer_nav')}</h2>
+        <div class="footer-nav ds-footer__links ds-footer__links--2col">
+          {
+            FOOTER_NAVIGATION.map((link) => (
+              <a
+                href={hrefFor(link)}
+                target={external(link) ? '_blank' : undefined}
+                rel={external(link) ? 'noopener noreferrer' : undefined}
+              >
+                {link.label[lang]}
+              </a>
+            ))
+          }
         </div>
+      </nav>
 
-        <PaymentMethods isRibbon={true} />
-
-        <div class="footer-bottom">
-            <div class="footer-bottom-content">
-                <div class="copyright-wrap">
-                    <p class="copyright" set:html={t("footer_copyright")} />
-                    <button type="button" class="footer-cli-trigger" data-open-terminal title="Open AVP-OS Terminal [ ~ ]">
-                        <i class="fa-solid fa-terminal"></i> <span>CLI_OS</span>
-                    </button>
-                    <!-- Easter Egg 8-Bit Mascot -->
-                    <div class="footer-mascot-box">
-                        <button type="button" id="footer-mascot-btn" class="footer-mascot-btn" aria-label="AVP Dev Mascot" title="Psst... click me! 👾">
-                            <span class="mascot-sprite">👾</span>
-                        </button>
-                        <div id="mascot-speech-bubble" class="mascot-bubble" aria-hidden="true"></div>
-                    </div>
-                </div>
-                <div class="footer-signature">
-                    <CreatorSignature />
-                </div>
-            </div>
+      <nav class="ds-footer__col" aria-label={t('footer_info')}>
+        <h2 class="footer-title ds-label-lg">{t('footer_info')}</h2>
+        <div class="footer-nav ds-footer__links">
+          {
+            FOOTER_INFORMATION.map((link) => (
+              <a href={hrefFor(link)}>
+                {link.label[lang]}
+              </a>
+            ))
+          }
         </div>
+      </nav>
+
+      <div class="ds-footer__col">
+        <h2 class="footer-title ds-label-lg">{GEO_REGIONS.label[lang]}</h2>
+        <p class="ds-body-md">{GEO_REGIONS.value[lang]}</p>
+        <ul class="ds-footer__badges">
+          {PAYMENT_METHODS.map((method) => <Badge as="li">{method}</Badge>)}
+        </ul>
+        <a class="ds-link ds-link--muted" href={localePath(lang, GEO_REGIONS.path)}>
+          {GEO_REGIONS.link[lang]}
+          <Icon name="arrow-right" size={14} />
+        </a>
+      </div>
     </div>
+
+    <div class="ds-footer__bottom">
+      <span class="ds-body-md">{t('footer_copyright_plain').replace('{year}', String(year))}</span>
+      <span class="ds-label-sm ds-muted">{t('footer_signature')}</span>
+    </div>
+  </div>
 </footer>
 
 <style>
-    .footer-root {
-        background: var(--bg-color); /* Match global dark background */
-        color: var(--text-color);
-        padding-top: 60px;
-        border-top: 1px solid var(--border-color);
-        position: relative;
-    }
+  .footer-root {
+    border-top: 1px solid var(--ds-color-outline-variant);
+    background: var(--ds-color-surface-low);
+    padding-block: var(--ds-section-mobile);
+  }
 
-/* Footer links: clean underline, no forced color inheritance */
-.footer-root :global(a) {
-    text-decoration-color: currentColor;
-}
+  .ds-footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-xl);
+  }
 
-    .footer-grid {
-        display: grid;
-        grid-template-columns: 2fr 1fr 1fr;
-        gap: 4rem;
-        margin-bottom: 40px;
-    }
+  .ds-footer__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-xl);
+  }
 
-    .footer-col {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-    }
+  .ds-footer__brand {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+  }
 
-    .footer-logo {
-        font-family: var(--font-heading);
-        font-size: 1.5rem;
-        font-weight: 800;
-        text-decoration: none;
-        color: var(--text-color);
-        margin-bottom: 1.5rem;
-        display: flex;
-        align-items: center;
-    }
+  .ds-footer__contacts {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-style: normal;
+    padding-top: var(--ds-gutter-xs);
+  }
 
-    .footer-logo span {
-        background: var(--accent-gradient);
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-        color: transparent;
-    }
-
-    .footer-tagline {
-        color: var(--text-secondary-color);
-        font-size: 0.95rem;
-        line-height: 1.6;
-        max-width: 320px;
-        margin-bottom: 2rem;
-    }
-
-    .social-links {
-        display: flex;
-        gap: 1.25rem;
-    }
-
-    .social-links a {
-        color: var(--text-color);
-        font-size: 1.25rem;
-        transition: all 0.3s ease;
-        opacity: 0.6;
-    }
-
-    .social-links a:hover {
-        opacity: 1;
-        color: var(--accent-color-start);
-        transform: translateY(-3px);
-    }
-
-    .footer-nap {
-        display: flex;
-        flex-direction: column;
-        gap: 0.35rem;
-        margin-top: 1.5rem;
-        font-style: normal;
-        font-size: 0.9rem;
-    }
-
-    .footer-nap .nap-link {
-        color: var(--text-color);
-        text-decoration: none;
-        opacity: 0.85;
-    }
-
-    .footer-nap .nap-link:hover {
-        color: var(--accent-color-start);
-        opacity: 1;
-    }
-
-    .footer-title {
-        font-family: var(--font-heading);
-        font-size: 1.1rem;
-        font-weight: 700;
-        margin-bottom: 1.5rem;
-        color: var(--text-color);
-        text-align: left;
-    }
-
-    .footer-nav {
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-        align-items: flex-start;
-    }
-
-    .footer-nav a {
-        color: var(--text-secondary-color);
-        text-decoration: none;
-        font-size: 0.95rem;
-        transition: all 0.3s ease;
-    }
-
-    .footer-nav a:hover {
-        color: var(--text-color);
-        transform: translateX(5px);
-    }
-
-    .footer-bottom {
-        padding: 30px 0;
-        border-top: 1px solid var(--border-color);
-        margin-top: 40px;
-    }
-
-    .footer-bottom-content {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 2rem;
-    }
-
-    .copyright {
-        font-size: 0.85rem;
-        color: var(--text-secondary-color);
-        opacity: 0.9;
-        margin: 0;
-        text-align: left;
-        white-space: nowrap;
-    }
-
-.footer-signature {
-    flex-shrink: 0;
-    font-family: var(--font-body);
-}
-
-.footer-signature a {
-    color: var(--text-color) !important;
+  .ds-footer__contact {
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-body-md-size);
+    line-height: var(--ds-body-md-line);
+    color: var(--ds-color-on-surface);
     text-decoration: none;
-    transition: color 0.3s ease;
-}
+    font-variant-numeric: tabular-nums;
+    transition: var(--ds-transition-state);
+  }
 
-.footer-signature a:hover {
-    color: var(--accent-color-start) !important;
-}
+  .ds-footer__contact:hover {
+    color: var(--ds-color-primary);
+  }
 
-.footer-signature .sig-name {
-    font-weight: 700;
-    font-size: 0.9rem;
-    color: var(--text-color);
-    opacity: 0.9;
-}
+  .social-links {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gutter-sm);
+    padding-top: var(--ds-gutter-xs);
+  }
 
-.footer-signature .sig-role {
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--text-secondary-color);
-    opacity: 0.7;
-}
+  /* Ярлыки соцсетей: подсветка и лёгкое увеличение при наведении */
+  .social-links :global(.ds-icon-btn) {
+    transition: var(--ds-transition-state), transform var(--ds-duration-state) var(--ds-ease-state);
+  }
 
-.footer-signature .sig-role a {
-    font-size: 0.7rem;
-    text-transform: none;
-    letter-spacing: 0;
-    opacity: 0.8;
-}
+  .social-links :global(.ds-icon-btn:hover),
+  .social-links :global(.ds-icon-btn:focus-visible) {
+    color: var(--ds-color-primary);
+    border-color: var(--ds-color-primary);
+    background: var(--ds-color-primary-container);
+    transform: translateY(-2px) scale(1.08);
+  }
 
-    /* --- Geo Links Styling --- */
-    .footer-geo-section {
-        margin-top: 3rem;
-        padding-top: 2rem;
-        border-top: 1px solid var(--border-color);
-        text-align: center;
+  .ds-footer__col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .ds-footer__col h2 {
+    margin: 0;
+    color: var(--ds-color-on-surface);
+  }
+
+  .ds-footer__links {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ds-footer__links--2col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px var(--ds-gutter-md);
+  }
+
+  .ds-footer__links a {
+    color: var(--ds-color-on-surface-variant);
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-body-md-size);
+    line-height: var(--ds-body-md-line);
+    text-decoration: none;
+    transition: var(--ds-transition-state);
+  }
+
+  .ds-footer__links a:hover {
+    color: var(--ds-color-primary);
+  }
+
+  .ds-footer__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-gutter-xs);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ds-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gutter-md);
+    padding-top: var(--ds-gutter-lg);
+    border-top: 1px solid var(--ds-color-outline-variant);
+  }
+
+  @media (min-width: 640px) {
+    .ds-footer__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .footer-root {
+      padding-block: var(--ds-section);
     }
 
-    .footer-geo-section .footer-title {
-        text-align: center;
-        width: 100%;
-        margin-bottom: 1rem;
+    .ds-footer__grid {
+      grid-template-columns: 3fr 3fr 3fr 3fr;
+      gap: var(--ds-gutter-lg);
     }
-
-    .geo-title-link {
-        color: inherit;
-        text-decoration: none;
-        transition: color 0.3s ease;
-    }
-
-    .geo-title-link:hover {
-        color: var(--accent-color-start);
-    }
-
-    .geo-links-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1rem 2rem;
-        justify-content: center;
-    }
-
-    .geo-tag {
-        font-size: 0.85rem;
-        color: var(--text-secondary-color);
-        opacity: 0.9;
-        text-decoration: none;
-        transition: all 0.3s ease;
-    }
-
-    .geo-tag:hover {
-        opacity: 1;
-        color: var(--accent-color-start);
-    }
-
-    .footer-signature :global(.w-full) {
-        padding: 0 !important;
-        text-align: right !important;
-    }
-
-    @media (max-width: 992px) {
-        .footer-bottom-content {
-            flex-direction: column;
-            gap: 1.5rem;
-            text-align: center;
-        }
-
-        .copyright {
-            text-align: center;
-            white-space: normal;
-        }
-
-        .footer-signature :global(.w-full) {
-            text-align: center !important;
-        }
-    }
-
-    @media (max-width: 992px) {
-        .footer-grid {
-            grid-template-columns: 1fr 1fr;
-            gap: 3rem;
-        }
-        .brand-col {
-            grid-column: span 2;
-        }
-    }
-
-    @media (max-width: 640px) {
-        .footer-root {
-            padding-top: 60px;
-        }
-        .footer-grid {
-            grid-template-columns: 1fr;
-            gap: 3rem;
-            text-align: center;
-        }
-        .footer-col {
-            align-items: center;
-        }
-        .footer-nav {
-            align-items: center;
-        }
-        .footer-title {
-            text-align: center;
-        }
-        .brand-col {
-            grid-column: span 1;
-        }
-        .footer-tagline {
-            max-width: 100%;
-        }
-        .social-links {
-            justify-content: center;
-        }
-        .footer-nav a:hover {
-            transform: translateY(-2px);
-        }
-    }
-
-    /* --- Footer 8-Bit Pixel Mascot Styles --- */
-    .footer-mascot-box {
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-    }
-
-    .footer-mascot-btn {
-        background: transparent;
-        border: none;
-        cursor: pointer;
-        padding: 4px;
-        font-size: 1.25rem;
-        line-height: 1;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-        user-select: none;
-        animation: mascot-float 3s ease-in-out infinite;
-    }
-
-    .footer-mascot-btn:hover {
-        transform: scale(1.35) rotate(-8deg);
-        filter: drop-shadow(0 0 8px #00f0ff);
-    }
-
-    .footer-mascot-btn.jump {
-        animation: mascot-jump 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    .mascot-bubble {
-        position: absolute;
-        bottom: calc(100% + 10px);
-        left: 50%;
-        transform: translateX(-50%) translateY(8px);
-        background: #0e0720;
-        border: 1px solid #00f0ff;
-        box-shadow: 0 0 16px rgba(0, 240, 255, 0.35);
-        color: #ffe600;
-        font-family: var(--font-heading, "JetBrains Mono", monospace);
-        font-size: 0.78rem;
-        padding: 8px 14px;
-        border-radius: 6px;
-        white-space: nowrap;
-        pointer-events: none;
-        opacity: 0;
-        visibility: hidden;
-        transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        z-index: 100;
-    }
-
-    .mascot-bubble::after {
-        content: '';
-        position: absolute;
-        top: 100%;
-        left: 50%;
-        transform: translateX(-50%);
-        border-width: 6px;
-        border-style: solid;
-        border-color: #00f0ff transparent transparent transparent;
-    }
-
-    .mascot-bubble.visible {
-        opacity: 1;
-        visibility: visible;
-        transform: translateX(-50%) translateY(0);
-    }
-
-    @keyframes mascot-float {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-4px); }
-    }
-
-    @keyframes mascot-jump {
-        0% { transform: scale(1) rotate(0); }
-        40% { transform: translateY(-16px) scale(1.4) rotate(360deg); filter: drop-shadow(0 0 14px #ff007f); }
-        100% { transform: scale(1) rotate(360deg); }
-    }
+  }
 </style>

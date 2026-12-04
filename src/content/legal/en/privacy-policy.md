@@ -7,7 +7,7 @@ This Privacy Policy for personal data (hereinafter - the Policy) applies to all 
 
 Using the Site means the User's unconditional consent to this Policy and the terms of processing their personal data specified therein. If the User disagrees with these terms, they must refrain from using the Site.
 
-### 1. Terms and Definitions
+### 1. Terms and Definitions {#privacy-1}
 
 **1.1. Administration** – Patskevich Alexey Vladimirovich (UNP MA6914161), who independently organizes and carries out the processing of personal data, as well as manages the Site.
 
@@ -19,7 +19,7 @@ Using the Site means the User's unconditional consent to this Policy and the ter
 
 **1.5. Cross-border Transfer of Personal Data** – transfer of personal data to the territory of a foreign state.
 
-### 2. Composition and Legal Basis for Processing Personal Data
+### 2. Composition and Legal Basis for Processing Personal Data {#privacy-2}
 
 2.1. The Administration processes the following personal data provided by the User through contact forms on the Site:
 
@@ -36,7 +36,7 @@ Using the Site means the User's unconditional consent to this Policy and the ter
 
 2.3. The legal basis for the processing of personal data is the consent of the personal data subject (User), except as provided by the legislation of the Republic of Belarus. By submitting data through the forms on the Site, the User expresses their consent to its processing.
 
-### 3. Purposes of Personal Data Processing
+### 3. Purposes of Personal Data Processing {#privacy-3}
 
 3.1. The Administration uses the collected data for the following purposes:
 
@@ -46,7 +46,7 @@ Using the Site means the User's unconditional consent to this Policy and the ter
 - To conduct analysis to improve the Site's operation;
 - To monitor the use of the Site to detect and resolve technical problems.
 
-### 4. Rights of the Personal Data Subject
+### 4. Rights of the Personal Data Subject {#privacy-4}
 
 4.1. In accordance with the Law of the Republic of Belarus "On the Protection of Personal Data", the User has the right:
 
@@ -58,7 +58,7 @@ Using the Site means the User's unconditional consent to this Policy and the ter
 
 4.2. To exercise their rights, the User can send the Administration a statement in writing or as an electronic document to the email: contact@avpdev.com. The statement must contain: Full name, address, date of birth, the essence of the requirements, a personal signature or an electronic digital signature.
 
-### 5. Data Processing and Protection Procedure
+### 5. Data Processing and Protection Procedure {#privacy-5}
 
 5.1. The Administration ensures the safety of data and takes all necessary legal, organizational, and technical measures to protect it from unauthorized access.
 
@@ -66,11 +66,11 @@ Using the Site means the User's unconditional consent to this Policy and the ter
 
 **Cross-border Data Transfer:** Your information may be stored on servers located outside the Republic of Belarus. The Administration guarantees that such a transfer is carried out only to countries that provide an adequate level of protection for the rights of personal data subjects, or with your explicit consent.
 
-### 6. Use of Cookies
+### 6. Use of Cookies {#privacy-6}
 
 6.1. The Site uses cookies to improve the user experience. By continuing to use the Site, you agree to the use of cookies. You can manage cookies through your browser settings.
 
-### 7. Final Provisions
+### 7. Final Provisions {#privacy-7}
 
 7.1. The Administration has the right to make changes to this Policy. The new version comes into force from the moment it is posted on the Site. It is recommended to periodically review this Policy for changes.
 

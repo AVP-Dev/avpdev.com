@@ -1,0 +1,65 @@
+---
+/**
+ * SectionHeader — заголовок секции по дизайн-системе:
+ * выравнивание влево под сетку карточек, акцентное слово оранжевым,
+ * опциональное описание и действие-ссылка справа.
+ */
+interface Props {
+  title: string;
+  accent?: string;
+  description?: string;
+  actionLabel?: string;
+  actionHref?: string;
+  as?: 'h1' | 'h2';
+  id?: string;
+  class?: string;
+}
+
+const {
+  title,
+  accent,
+  description,
+  actionLabel,
+  actionHref,
+  as: Heading = 'h2',
+  id,
+  class: className = '',
+} = Astro.props;
+---
+
+<div class:list={['ds-section-header', className]}>
+  <div class="ds-section-header__text">
+    <Heading id={id} class={accent ? 'ds-headline-lg' : 'ds-headline-lg'}>
+      {title}{accent && <span class="ds-accent"> {accent}</span>}
+    </Heading>
+    {description && <p class="ds-body-md">{description}</p>}
+  </div>
+  {
+    (actionLabel && actionHref) && (
+      <a class="ds-link" href={actionHref}>
+        {actionLabel}
+      </a>
+    )
+  }
+</div>
+
+<style>
+  .ds-section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ds-gutter-md);
+  }
+
+  .ds-section-header__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .ds-section-header h1,
+  .ds-section-header h2 {
+    margin: 0;
+  }
+</style>

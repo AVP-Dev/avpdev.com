@@ -1,0 +1,118 @@
+---
+/**
+ * Accordion — FAQ и раскрывающиеся списки.
+ *
+ * Нативный <details>/<summary>: работает без JS, доступен с клавиатуры,
+ * `name` делает группу эксклюзивной (открыт один пункт).
+ * В статичных макетах первый пункт раскрыт — здесь по умолчанию всё закрыто.
+ */
+interface AccordionItem {
+  id: string;
+  question: string;
+  /** HTML-контент (может содержать ссылки/абзацы). */
+  answer: string;
+  /** Теги для фильтрации (контракт ChipGroup). */
+  tags?: string[];
+}
+
+interface Props {
+  items: AccordionItem[];
+  name?: string;
+  openId?: string;
+  class?: string;
+  /** Группа фильтров: пункты скрываются через data-filter-tags. */
+  filterGroup?: string;
+}
+
+const { items, name, openId, filterGroup, class: className = '' } = Astro.props;
+
+const filterAttrs = (item: AccordionItem) =>
+  filterGroup
+    ? { 'data-filter-group': filterGroup, 'data-filter-tags': (item.tags ?? []).join(',') }
+    : {};
+---
+
+<div class:list={['ds-accordion', className]}>
+  {
+    items.map((item) => (
+      <details
+        class="ds-accordion__item"
+        name={name}
+        open={item.id === openId}
+        id={item.id}
+        {...filterAttrs(item)}
+      >
+        <summary class="ds-accordion__summary">
+          <span class="ds-accordion__question ds-title-md">{item.question}</span>
+          <span class="ds-accordion__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
+        </summary>
+        <div class="ds-accordion__answer ds-body-md" set:html={item.answer} />
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .ds-accordion {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--ds-color-outline-variant);
+  }
+
+  .ds-accordion__item {
+    border-bottom: 1px solid var(--ds-color-outline-variant);
+  }
+
+  .ds-accordion__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gutter-md);
+    padding-block: var(--ds-gutter-md);
+    cursor: pointer;
+    list-style: none;
+    transition: var(--ds-transition-state);
+  }
+
+  .ds-accordion__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ds-accordion__summary:hover .ds-accordion__question {
+    color: var(--ds-color-primary);
+  }
+
+  .ds-accordion__icon {
+    display: inline-flex;
+    color: var(--ds-color-on-surface-variant);
+    transition: transform var(--ds-duration-state) var(--ds-ease-state);
+  }
+
+  .ds-accordion__item[open] .ds-accordion__icon {
+    transform: rotate(180deg);
+    color: var(--ds-color-primary);
+  }
+
+  .ds-accordion__answer {
+    padding-bottom: var(--ds-gutter-md);
+    max-width: 72ch;
+  }
+
+  .ds-accordion__answer :global(p) {
+    margin: 0;
+  }
+
+  .ds-accordion__answer :global(p + p) {
+    margin-top: var(--ds-gutter-sm);
+  }
+
+  .ds-accordion__answer :global(a) {
+    color: var(--ds-color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>

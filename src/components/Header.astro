@@ -1,252 +1,376 @@
 ---
-// src/components/Header.astro
-import { getLangFromUrl, useTranslations } from "../i18n/utils";
-import { getRelativeLocaleUrl } from 'astro:i18n';
-import LanguageSwitcher from "./LanguageSwitcher.astro";
-import Icon from "./Icon.astro";
-import RetroAudioPlayer from "./RetroAudioPlayer.astro";
+/**
+ * Header — единый каркас (Desktop).
+ *
+ * Состав по дизайн-системе:
+ *  - логотип (SVG + AVPdev.com);
+ *  - центральная капсула навигации (Проекты / Услуги / Блог / Бриф);
+ *  - утилиты: Приложения, GitHub, тема, RU | EN, РЕТРО ▶;
+ *  - на мобильных: логотип + РЕТРО ▶ + бургер (меню — MobileNav, bottom sheet).
+ *
+ * Навигация берётся из src/lib/nav.ts, активный пункт — из текущего пути.
+ * Классы-хуки (nav-links, controls, site-header, theme-switcher, mode-switcher,
+ * burger-menu) сохранены для ретро-темы и существующей логики main.ts.
+ */
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import Logo from './ui/Logo.astro';
+import IconButton from './ui/IconButton.astro';
+import ThemeToggle from './ui/ThemeToggle.astro';
+import Button from './ui/Button.astro';
+import Icon from './ui/Icon.astro';
+import AppsMark from './ui/AppsMark.astro';
+import MobileNav from './MobileNav.astro';
+import RetroAudioPlayer from './RetroAudioPlayer.astro';
+import { MAIN_NAV, UTILITY_LINKS, navForLang, localePath, type Lang } from '../lib/nav';
+import { NAV_LABEL_KEYS, services, servicePath } from '../data/services';
+import { iconForFa } from '../lib/serviceIcons';
+import type { TranslationKey } from '../env.d.ts';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
 
 interface Props {
-    translationSlug?: string;
+  translationSlug?: string;
 }
 
 const { translationSlug } = Astro.props;
-const lang = getLangFromUrl(Astro.url);
+const lang = getLangFromUrl(Astro.url) as Lang;
 const t = useTranslations(lang);
-const homePath = `/${lang}/`;
-const servicesHomePath = lang === "ru" ? "uslugi" : "services";
-const serviceMenuItems = [
-    { key: "nav_service_web", icon: "fa-laptop-code", path: lang === "ru" ? "uslugi/razrabotka-saitov" : "services/website-development" },
-    { key: "nav_service_shop", icon: "fa-shopping-cart", path: lang === "ru" ? "uslugi/internet-magaziny" : "services/ecommerce-development" },
-    { key: "nav_service_tma", icon: "fa-telegram-plane", path: lang === "ru" ? "uslugi/telegram-mini-apps" : "services/telegram-mini-apps" },
-    { key: "nav_service_ai", icon: "fa-brain", path: lang === "ru" ? "uslugi/ai-integracii" : "services/ai-integration" },
-    { key: "nav_service_bots", icon: "fa-robot", path: lang === "ru" ? "uslugi/razrabotka-botov-i-parserov" : "services/bot-and-scraper-development" },
-    { key: "nav_service_saas", icon: "fa-rocket", path: lang === "ru" ? "uslugi/saas-mvp" : "services/saas-mvp" },
-] as const;
 
+const homeHref = localePath(lang, '/');
+const navItems = navForLang(lang, MAIN_NAV);
+
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isActive = (href: string) => {
+  const base = href.replace(/\/+$/, '');
+  return currentPath === base || currentPath.startsWith(`${base}/`);
+};
+
+const servicesMenu = ['ai', 'saas', 'bots', 'tma', 'shop', 'websites']
+  .map((id) => services.find((service) => service.id === id))
+  .filter((service): service is (typeof services)[number] => Boolean(service))
+  .map((service) => ({
+    id: service.id,
+    href: servicePath(service.id, lang),
+    label: t(NAV_LABEL_KEYS[service.id] as TranslationKey),
+    icon: iconForFa(service.features[lang][0]?.icon ?? service.section[lang].icon),
+  }));
+
+const appsLabel = lang === 'ru' ? 'Приложения AVP-Dev' : 'AVP-Dev Apps';
+const githubLabel = lang === 'ru' ? 'GitHub AVP-Dev' : 'AVP-Dev on GitHub';
 ---
 
+<a class="ds-skip-link" href="#main-content">{lang === 'ru' ? 'К основному содержанию' : 'Skip to content'}</a>
+
 <header class="site-header">
-    <nav class="container">
-        <a href={homePath} class="logo" aria-label={t("alt_logo")}>
-            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="logo-img" width="40" height="40">
-                <path d="M50 0L0 100H25L50 50L75 100H100L50 0Z" fill="currentColor"/>
-                <path d="M50 50L62.5 75L75 50L87.5 75L100 100H75L62.5 75L50 100H25L50 50Z" fill="url(#paint_logo_orange)"/>
-                <defs>
-                    <linearGradient id="paint_logo_orange" x1="62.5" y1="50" x2="62.5" y2="100" gradientUnits="userSpaceOnUse">
-                        <stop stop-color="#FFC837"/>
-                        <stop offset="1" stop-color="#FF8C00"/>
-                    </linearGradient>
-                </defs>
-            </svg>
-            <span class="logo-text">AVP<span class="gradient-text">dev.com</span></span>
-        </a>
-        <ul class="nav-links">
-            <li><a href={getRelativeLocaleUrl(lang, 'project')}>{t("nav_portfolio")}</a></li>
-            <li class="nav-dropdown">
-                <a class="nav-services-link" href={getRelativeLocaleUrl(lang, servicesHomePath)}>
-                    {t("nav_services")} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-                </a>
-                <div class="nav-dropdown-content">
-                    {serviceMenuItems.map((item) => (
-                        <a href={getRelativeLocaleUrl(lang, item.path)} class="dropdown-item">
-                            <Icon name={item.icon} /><span class="dropdown-title">{t(item.key)}</span>
-                        </a>
-                    ))}
-                </div>
-            </li>
-            <li><a href={`/${lang}/blog/`}>{t("nav_blog")}</a></li>
-            <li><a class="nav-brief-link" href={`/${lang}/brief/`}>{t("nav_brief")}</a></li>
-        </ul>
-        <div class="controls">
-            <a
-                href="https://apps.avpdev.com/"
-                class="control-btn apps-hub-link"
-                aria-label={lang === "ru" ? "Приложения AVP-Dev" : "AVP-Dev Apps"}
-                title={lang === "ru" ? "Приложения AVP-Dev" : "AVP-Dev Apps"}
-            >
-                <img src="/apps-mark.svg" alt="" width="28" height="28" />
-            </a>
-            <a
-                href="https://github.com/AVP-Dev"
-                class="control-btn github-profile-link"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={lang === "ru" ? "GitHub AVP-Dev" : "AVP-Dev on GitHub"}
-                title="GitHub"
-            >
-                <Icon name="fa-github" aria-hidden="true" />
-            </a>
-            <div class="retro-hud-badge" aria-hidden="true">
-                <span class="hud-dot"></span>
-                <span>{t("retro_hud_p1")}</span>
+  <div class="ds-container site-header__inner">
+    <Logo href={homeHref} class="logo" size={26} label={t('alt_logo')} />
+
+    <nav class="nav-links site-header__nav" aria-label={t('aria_main_nav')}>
+      {
+        navItems.map((item) =>
+          item.id === 'services' ? (
+            <div class="site-header__dropdown-wrap">
+              <a
+                class:list={['site-header__link site-header__link--dropdown', isActive(item.href) && 'is-active']}
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                aria-haspopup="true"
+              >
+                {item.label[lang]}
+                <Icon name="chevron-down" size={14} class="site-header__chevron" />
+              </a>
+              <div class="site-header__dropdown" role="group" aria-label={t('nav_services')}>
+                {servicesMenu.map((entry) => (
+                  <a class="site-header__dropdown-item" href={entry.href}>
+                    <Icon name={entry.icon} size={16} class="ds-accent" />
+                    <span>{entry.label}</span>
+                  </a>
+                ))}
+              </div>
             </div>
-            <button
-                type="button"
-                class="retro-mode-toggle mode-switcher"
-                aria-label={t("aria_mode_switcher")}
-                title={t("aria_mode_switcher")}
+          ) : (
+            <a
+              class:list={['site-header__link', isActive(item.href) && 'is-active']}
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
             >
-                <i class="fa-solid fa-gamepad" aria-hidden="true"></i>
-                <span class="mode-toggle-label">
-                    <span class="label-default">{t("mode_retro_label")}</span>
-                    <span class="label-arcade">{lang === 'ru' ? '▶ ЖМИ СТАРТ' : '▶ PRESS START'}</span>
-                </span>
-            </button>
-            <button
-                class="control-btn theme-switcher"
-                aria-label={t("aria_theme_switcher")}
-            >
-                <Icon name="fa-sun" aria-hidden="true" />
-            </button>
-            <LanguageSwitcher translationSlug={translationSlug} />
-        </div>
-        <!-- Mobile actions: FAB + burger, grouped right on mobile -->
-        <div class="mobile-actions">
-            <!-- Mobile Retro Toggle: always visible on mobile, hidden on desktop -->
-            <button
-                type="button"
-                class="retro-mode-toggle mode-switcher mobile-retro-fab"
-                aria-label={t("aria_mode_switcher")}
-                title={t("aria_mode_switcher")}
-            >
-                <i class="fa-solid fa-gamepad" aria-hidden="true"></i>
-                <span class="fab-label">
-                    <span class="fab-label-retro">{lang === 'ru' ? 'РЕТРО' : 'RETRO'}</span>
-                    <span class="fab-label-exit">{lang === 'ru' ? 'ВЫХОД' : 'EXIT'}</span>
-                </span>
-            </button>
-            <button class="burger-menu" aria-label={t("aria_open_menu")} aria-expanded="false" aria-controls="mobile-nav">
-                <div></div>
-                <div></div>
-                <div></div>
-            </button>
-        </div>
+              {item.label[lang]}
+            </a>
+          ),
+        )
+      }
     </nav>
-    <!-- Retro Chiptune Docked Player attached directly to bottom edge of header -->
-    <RetroAudioPlayer />
+
+    <div class="controls site-header__controls">
+      <div class="site-header__hud">
+        <div class="retro-hud-badge" aria-hidden="true">
+          <span class="hud-dot"></span>
+          <span>{t('retro_hud_p1')}</span>
+        </div>
+      </div>
+
+      <IconButton
+        href={UTILITY_LINKS.apps.url}
+        label={appsLabel}
+        target="_blank"
+        class="site-header__utility site-header__apps"
+      >
+        <AppsMark size={20} />
+      </IconButton>
+      <IconButton
+        icon="github"
+        href={UTILITY_LINKS.github.url}
+        label={githubLabel}
+        target="_blank"
+        class="site-header__utility"
+      />
+
+      <div class="site-header__desktop">
+        <ThemeToggle label={t('aria_theme_switcher')} />
+        <LanguageSwitcher translationSlug={translationSlug} />
+      </div>
+
+      <Button
+        variant="retro"
+        size="sm"
+        type="button"
+        class="mode-switcher retro-mode-toggle site-header__retro"
+      >
+        <i class="fa-solid fa-gamepad" aria-hidden="true"></i>
+        <span class="mode-toggle-label">
+          <span class="label-default">{t('mode_retro_label')}</span>
+          <span class="label-arcade">{lang === 'ru' ? '▶ ЖМИ СТАРТ' : '▶ PRESS START'}</span>
+        </span>
+      </Button>
+
+      <IconButton
+        label={t('aria_open_menu')}
+        class="burger-menu site-header__burger"
+        iconSize={20}
+        size={40}
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+      >
+        <Icon name="menu" size={20} class="burger__icon burger__icon--menu" />
+        <Icon name="close" size={20} class="burger__icon burger__icon--close" />
+      </IconButton>
+    </div>
+  </div>
+
+  <!-- Док-плеер ретро-режима (виден только в html.retro-mode) -->
+  <RetroAudioPlayer />
 </header>
 
-<!-- Мобильное меню вынесено сюда же для инкапсуляции -->
-<div class="mobile-nav-overlay"></div>
-<div id="mobile-nav" class="mobile-nav">
-    <ul class="mobile-menu-list">
-        <li><a href={getRelativeLocaleUrl(lang, 'project')}>{t("nav_portfolio")}</a></li>
-        <li class="mobile-accordion-item">
-            <div class="mobile-accordion-row">
-                <a href={getRelativeLocaleUrl(lang, servicesHomePath)} class="mobile-accordion-link">{t("nav_services")}</a>
-                <button
-                    type="button"
-                    class="mobile-accordion-toggle"
-                    aria-expanded="false"
-                    aria-label={lang === "ru" ? "Показать разделы услуг" : "Show service categories"}
-                >
-                    <i class="fa-solid fa-chevron-down accordion-arrow" aria-hidden="true"></i>
-                </button>
-            </div>
-            <div class="mobile-accordion-content">
-                <div class="mobile-accordion-inner">
-                    {serviceMenuItems.map((item) => (
-                        <a href={getRelativeLocaleUrl(lang, item.path)} class="mobile-nav-link">
-                            <Icon name={item.icon} /><span>{t(item.key)}</span>
-                        </a>
-                    ))}
-                </div>
-            </div>
-        </li>
-        <li><a href={`/${lang}/blog/`}>{t("nav_blog")}</a></li>
-        <li><a class="mobile-brief-link" href={`/${lang}/brief/`}>{t("nav_brief")}</a></li>
-        <li class="mobile-external-links">
-            <a
-                href="https://apps.avpdev.com/"
-                class="mobile-apps-link"
-                aria-label={lang === "ru" ? "Приложения AVP-Dev" : "AVP-Dev Apps"}
-                title={lang === "ru" ? "Приложения AVP-Dev" : "AVP-Dev Apps"}
-            >
-                <img src="/apps-mark.svg" alt="" width="28" height="28" />
-            </a>
-            <a
-                href="https://github.com/AVP-Dev"
-                class="mobile-github-link"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub AVP-Dev"
-                title="GitHub"
-            >
-                <Icon name="fa-github" aria-hidden="true" />
-            </a>
-        </li>
-    </ul>
-    <div class="mobile-controls">
-        <div class="mobile-mode-row">
-            <button
-                type="button"
-                class="retro-mode-toggle mode-switcher"
-                aria-label={t("aria_mode_switcher")}
-                title={t("aria_mode_switcher")}
-            >
-                <i class="fa-solid fa-gamepad" aria-hidden="true"></i>
-                <span class="mode-toggle-label">
-                    <span class="label-default">{t("mode_retro_label")}</span>
-                    <span class="label-arcade">{lang === 'ru' ? '▶ ЖМИ СТАРТ' : '▶ PRESS START'}</span>
-                </span>
-            </button>
-        </div>
-        <div class="mobile-tools-row">
-            <button
-                type="button"
-                class="control-btn terminal-trigger"
-                data-open-terminal
-                aria-label="Open Cyber Terminal"
-                title={lang === 'ru' ? 'Открыть Терминал CLI [ ~ ]' : 'Open CLI Terminal [ ~ ]'}
-            >
-                <i class="fa-solid fa-terminal" aria-hidden="true"></i>
-            </button>
-            <button
-                class="control-btn theme-switcher"
-                aria-label={t("aria_theme_switcher")}
-            >
-                <i class="fas fa-sun" aria-hidden="true"></i>
-            </button>
-            <LanguageSwitcher translationSlug={translationSlug} />
-        </div>
-    </div>
-</div>
+<MobileNav translationSlug={translationSlug} />
 
 <style>
-    .apps-hub-link {
-        flex: 0 0 40px;
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--ds-z-header);
+    background: var(--ds-color-surface);
+    border-bottom: 1px solid var(--ds-color-outline-variant);
+    transition: var(--ds-transition-state);
+  }
+
+  .site-header__inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--ds-gutter-md);
+    min-height: 64px;
+  }
+
+  .site-header__nav {
+    display: none;
+  }
+
+  .site-header__link {
+    color: var(--ds-color-on-surface-variant);
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-body-md-size);
+    line-height: var(--ds-body-md-line);
+    text-decoration: none;
+    transition: var(--ds-transition-state);
+  }
+
+  .site-header__link:hover {
+    color: var(--ds-color-primary);
+  }
+
+  /* --- Выпадающее меню услуг (наведение и клавиатура) --- */
+  .site-header__dropdown-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Невидимый мост через зазор между пунктом меню и панелью:
+     без него курсор терял :hover и меню закрывалось до выбора пункта. */
+  .site-header__dropdown-wrap::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: -12px;
+    right: -12px;
+    height: 16px;
+  }
+
+  .site-header__link--dropdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .site-header__chevron {
+    transition: transform var(--ds-duration-state) var(--ds-ease-state);
+  }
+
+  .site-header__dropdown-wrap:hover .site-header__chevron,
+  .site-header__dropdown-wrap:focus-within .site-header__chevron {
+    transform: rotate(180deg);
+  }
+
+  .site-header__dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 50%;
+    transform: translate(-50%, -6px);
+    z-index: calc(var(--ds-z-header) + 5);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(210px, 1fr));
+    gap: 2px;
+    min-width: 460px;
+    padding: var(--ds-gutter-sm);
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-color-surface-container);
+    box-shadow: var(--ds-shadow-sheet);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--ds-duration-state) var(--ds-ease-state),
+      transform var(--ds-duration-state) var(--ds-ease-state),
+      visibility var(--ds-duration-state);
+  }
+
+  .site-header__dropdown-wrap:hover .site-header__dropdown,
+  .site-header__dropdown-wrap:focus-within .site-header__dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+    pointer-events: auto;
+  }
+
+  .site-header__dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gutter-sm);
+    padding: 8px 10px;
+    border-radius: var(--ds-radius-sm);
+    color: var(--ds-color-on-surface-variant);
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-body-md-size);
+    line-height: var(--ds-body-md-line);
+    text-decoration: none;
+    transition: var(--ds-transition-state);
+  }
+
+  .site-header__dropdown-item:hover,
+  .site-header__dropdown-item:focus-visible {
+    color: var(--ds-color-on-surface);
+    background: var(--ds-color-surface-low);
+  }
+
+  .site-header__link.is-active {
+    color: var(--ds-color-primary);
+  }
+
+  .site-header__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gutter-sm);
+    justify-self: end;
+  }
+
+  .site-header__utility,
+  .site-header__desktop,
+  .site-header__hud {
+    display: none;
+  }
+
+  /* Бургер: две иконки, состояние управляется классом .open из main.ts */
+  .site-header__burger :global(.burger__icon--close) {
+    display: none;
+  }
+
+  .site-header__burger.open :global(.burger__icon--menu) {
+    display: none;
+  }
+
+  .site-header__burger.open :global(.burger__icon--close) {
+    display: block;
+  }
+
+  @media (min-width: 640px) {
+    .site-header__utility {
+      display: inline-flex;
+    }
+  }
+
+  /* Знак каталога приложений — цветной, не «серая» иконка */
+  .site-header__apps {
+    border-color: var(--ds-color-outline);
+  }
+
+  .site-header__apps:hover {
+    border-color: var(--ds-color-primary);
+  }
+
+  /* Тесные ширины: в ретро-режиме подпись «ОБЫЧНЫЙ» шире кнопки и ломает 390px,
+     поэтому остаётся только иконка (современный режим сохраняет «РЕТРО ▶»). */
+  @media (max-width: 480px) {
+    :global(html.retro-mode) .site-header__retro {
+      min-width: 40px;
+      padding-inline: 10px;
     }
 
-    .apps-hub-link img,
-    .mobile-apps-link img {
-        display: block;
-        flex: 0 0 28px;
-        width: 28px;
-        height: 28px;
-        border-radius: 6px;
+    /* Скрываем только текстовую подпись; иконка живёт в том же span. */
+    :global(html.retro-mode) .site-header__retro :global(.mode-toggle-label) {
+      display: none;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .site-header__inner {
+      grid-template-columns: 1fr auto 1fr;
     }
 
-    .mobile-external-links > a {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 40px;
-        height: 40px;
-        padding: 0;
-        border: 1px solid var(--glass-border);
-        border-radius: 12px;
+    .site-header__nav {
+      display: flex;
+      align-items: center;
+      gap: var(--ds-gutter-lg);
+      padding: var(--ds-gutter-sm) var(--ds-gutter-lg);
+      border: 1px solid var(--ds-color-outline-variant);
+      border-radius: var(--ds-radius-full);
+      background: var(--ds-color-surface-low);
     }
 
-    .mobile-github-link :global(i) {
-        font-size: 1.25rem;
+    .site-header__desktop {
+      display: flex;
+      align-items: center;
+      gap: var(--ds-gutter-sm);
     }
 
-    .retro-hud-badge {
-        display: none !important;
+    .site-header__hud {
+      display: block;
     }
 
-    :global(html.retro-mode) .retro-hud-badge {
-        display: inline-flex !important;
+    .site-header__burger {
+      display: none;
     }
+
+    .site-header__controls {
+      gap: var(--ds-gutter-sm);
+    }
+  }
 </style>

@@ -817,6 +817,184 @@ And as code generation becomes instantaneous and free, the true value of an engi
 
 ---
 
+## Architecture Is the Art of Not Overcomplicating
+
+> URL: https://avpdev.com/en/blog/architecture-art-of-not-complicating/
+> Description: Why engineering maturity is measured not by how many tools you add, but by what you leave out. Practical lessons from NYX System, Pravia, and PostgreSQL Queue.
+
+In our previous series, we looked closely at how AI changes day-to-day development: [code has become a cheap commodity](/en/blog/control-ideas-not-code), models [cut through critical architectural layers for shorter paths](/en/blog/ai-loves-straight-roads), and the engineer's role has [shifted toward Design Review](/en/blog/architect-of-the-future).
+
+Yet even if you take AI completely out of the picture, a much older engineering problem remains.
+
+Early in our careers, skill is often equated with **how many moving parts we can wire together**. The more boxes on the diagram — Kafka, Redis, Elasticsearch, a service mesh, multiple event buses, five abstraction layers — the more impressive the system looks.
+
+With experience, the perspective shifts: **engineering maturity is defined not by how many technologies you can introduce, but by how many you can purposefully leave out under real-world constraints.**
+
+Good architecture is neither the simplest nor the most complex. It is an architecture where **every single element has a justified reason to exist**.
+
+---
+
+### In This Article:
+- [Two Extremes: Overengineering and Underengineering](#two-extremes)
+- [Simplicity ≠ Primitiveness: The NYX System Case](#simplicity-not-primitivity)
+- [The True Cost of Complexity: PostgreSQL Queue and Pravia](#cost-of-complexity)
+- [Designing for the Future Without Guessing](#design-for-future)
+- [The Role of AI: Why Restraint Matters Even More](#ai-role)
+- [When Complexity Is Necessary & The Architect's 4 Questions](#architect-filter)
+
+---
+
+## 1. Two Extremes: Overengineering and Underengineering {#two-extremes}
+
+Architectural debates often collapse into a false choice: *"either we build full multi-layered enterprise architecture by the book, or we keep everything crudely straightforward."*
+
+In reality, **overengineering** and **underengineering** are two sides of the same failure: disconnecting technical decisions from actual domain constraints.
+
+| System State | What Happens in Code & Infra | Cost to the Product |
+| :--- | :--- | :--- |
+| **Underengineering (Primitiveness)** | Direct `DELETE` queries with no audit trail, business logic inside controllers, synchronous external API calls inside DB transactions. | Fast initial launch, followed by fragility under load, data integrity risks, and painful production incidents. |
+| **Justified Simplicity (Balance)** | Minimal moving parts, paired with strict invariants at the boundaries: transactions, contracts, data isolation, and predictable failure modes. | Straightforward operations, predictable iteration speed, and production stability. |
+| **Overengineering (Cargo Cult)** | Microservices for a small team, external message brokers for modest job volumes, premature abstractions built without a confirmed second use case. | Extra infrastructure bills, Dual-Write consistency bugs, and slower feature delivery. |
+
+Both extremes erode a product's viability. Underengineering threatens reliability *from the outside* (outages and security flaws), while overengineering slows evolution *from the inside* (maintenance overhead and cognitive load).
+
+---
+
+## 2. Simplicity ≠ Primitiveness: The NYX System Case {#simplicity-not-primitivity}
+
+The most common mistake when talking about "keeping things simple" is confusing simplicity with primitiveness.
+
+You cannot sacrifice security, data integrity, or fault tolerance for a cleaner diagram. Just like [**Chesterton's Fence**](/en/blog/ai-loves-straight-roads), many constraints exist not for aesthetics, but because the domain demands them.
+
+> **Reference: Essential vs. Accidental Complexity**  
+> In *No Silver Bullet*, Fred Brooks divided complexity into *accidental* (caused by tools, boilerplate, and unnecessary layers) and *essential* (inherent to the problem domain itself). Removing accidental complexity is craftsmanship. Cutting out essential complexity leads directly to failures.
+
+A clear example is [**NYX System**](/en/project/project-nyx-system), a multi-tenant industrial ERP/MES platform built with Go and PostgreSQL.
+
+At first glance, tracking factory orders and inventory looks like basic CRUD: create a record, edit quantities, delete mistakes.
+
+On a real factory floor, that kind of oversimplification quickly turns into accounting and security issues:
+* **Immutable Ledger Accounting ("Storno").** Direct deletions and silent overwrites are blocked at the database level. Every correction must be recorded as a reversing audit entry, preventing inventory mismatches and keeping financial history verifiable.
+* **Privacy Mode on Shop-Floor Tablets.** Floor operators only see anonymized order codes (`#ORD-2026-404`) without client names or pricing, reducing the risk of customer list leaks.
+* **Contract-First (OpenAPI) & Tenant Isolation.** Strict typed contracts uniting office administration and shop-floor PWAs.
+
+Did these safeguards make NYX System more complex than basic CRUD? Yes. Yet this is **essential complexity**: every mechanism addresses a concrete operational and financial risk.
+
+---
+
+## 3. The True Cost of Complexity: PostgreSQL Queue and Pravia {#cost-of-complexity}
+
+If NYX System illustrates where complexity is **mandatory**, the next two projects show the opposite choice — where omitting extra components simplifies operations and improves predictability.
+
+Every new dependency, external service, or abstraction layer carries a **Total Cost of Ownership (TCO)**:
+1. Operational overhead (RAM, networking, monitoring, backups, alerts).
+2. New failure modes and state synchronization bugs.
+3. Cognitive load when investigating production incidents.
+
+### Case 1: PostgreSQL Queue — Operating Without a Separate Broker
+
+For background jobs (emails, webhooks, document indexing, LLM calls), teams often reach for `Redis + BullMQ` or `RabbitMQ` by default.
+
+In small-to-medium B2B systems, a separate broker often introduces more operational friction than value:
+* Another service to monitor, patch, and protect against state loss on restarts.
+* The classic **Dual-Write** problem: a PostgreSQL transaction commits, while publishing the job to Redis fails over the network (or vice versa).
+
+In [**Postgres Queue**](/en/project/project-postgres-queue), we intentionally avoided adding an external broker and built the queue directly on top of the existing PostgreSQL instance:
+
+```text
+[Business Mutation] + [Enqueue Job Row]
+                     │
+                     ▼  Single ACID Transaction (Transactional Outbox)
+               [PostgreSQL]
+                     │
+                     ▼  FOR UPDATE SKIP LOCKED (no worker idle waiting)
+     [Workers] ───► Idempotent Execution / Backoff + Jitter / DLQ
+```
+
+**Why this worked in our context:**
+* **Eliminating Dual-Write:** business state changes and job scheduling execute inside the same ACID transaction (Transactional Outbox).
+* **Non-blocking job distribution:** `FOR UPDATE SKIP LOCKED` lets concurrent workers skip rows already locked by other threads. Row-level locks still exist, of course, but workers never stall waiting for them to release.
+* **Delivery guarantees and idempotency:** because retries and stale-job recovery provide *at-least-once* delivery semantics, workers were designed to be idempotent (using deterministic keys), with exhausted jobs routed to a Dead-Letter Queue.
+* **Unified reliability & resource savings:** jobs are covered by standard PostgreSQL WAL and database backups, and dropping a separate broker container cut baseline RAM usage for the queuing layer by roughly **70%** compared to running a dedicated Redis/RabbitMQ node.
+
+When queue throughput hits database I/O limits or complex stream routing is required, a dedicated broker becomes the right tool. Until then, PostgreSQL alone is easier to operate and stronger on data consistency.
+
+### Case 2: Pravia — Shortening the Data Path Under Load
+
+In the B2B RAG platform [**Pravia**](/en/project/project-pravia), we needed fast vector retrieval across enterprise knowledge bases under high concurrent load.
+
+Instead of splitting the system into an external embedding API, a standalone vector database, and an extra queue for analytics from day one, we minimized network hops:
+* Kept vector storage and retrieval inside PostgreSQL using `pgvector` with tuned HNSW indexes.
+* Moved query vectorization from external cloud APIs to local CPU inference via **ONNX Runtime** (`EmbeddingGemma-300M`), eliminating network roundtrips and cutting embedding compute costs by up to **90%** compared to metered cloud embedding APIs at the same request volume.
+
+Initial `k6` load tests exposed a bottleneck: `p95` latency spiked to **19.7s** due to database connection pool locks during synchronous analytics writes. We addressed the root causes directly at the data-path level:
+* moved analytics writes off the critical path into asynchronous batching;
+* reduced the duration and contention of transactional database operations during search;
+* isolated the ONNX worker pool.
+
+After these changes, **the retrieval and context-preparation stage** (query vectorization + `pgvector` HNSW lookup, excluding streaming LLM generation over SSE) dropped to **`164ms` p95** at 300 concurrent users (0% errors). Under a peak test of `1,000 VU`, a single standard VPS sustained `46 req/s` with a `99.98%` success rate.
+
+---
+
+## 4. Designing for the Future Without Guessing {#design-for-future}
+
+A common objection is: *"If we don't build for scale upfront, won't we have to rewrite everything from scratch later?"*
+
+The key is separating **clean boundaries** from **premature implementation**:
+* **Premature complexity:** deploying Kubernetes, Kafka, and eight microservices on day one for a small user base.
+* **Designing for growth:** maintaining clear module boundaries and explicit contracts *inside* a single deployment.
+
+In **NYX System**, instead of running DDL migrations for every custom manufacturing route, evolving domain attributes were placed in `JSONB` validated at the contract boundary. The schema stays strict where integrity is critical (money, stock, reversals) and flexible where attributes evolve.
+
+A system's ability to grow depends not on how many services you start with, but on how cleanly responsibilities are separated — so you can extract a component into its own node on the exact day metrics justify it.
+
+---
+
+## 5. The Role of AI: Why Restraint Matters Even More {#ai-role}
+
+In the era of coding agents, the temptation to overcomplicate has grown.
+
+Previously, sheer manual effort acted as a natural brake: wiring up an extra broker, writing multiple factory layers, or splitting services took days of work, forcing you to pause and ask whether it was truly needed.
+
+Today, an AI agent can generate boilerplate, layers, and configs in a couple of minutes. **The cost of generating implementation has dropped to near zero — but the cost of complexity itself has not.**
+
+Debugging, operating, and reasoning about that complexity still carry the exact same price. An agent does not own production at 3 AM or guide the system's evolution a year later (see [Pair Programming with Two AI Agents](/en/blog/pair-programming-two-ai-agents) for more on agent accountability). The faster code is written, the more valuable the discipline to say: *"This layer doesn't belong here."*
+
+---
+
+## 6. When Complexity Is Necessary & The Architect's 4 Questions {#architect-filter}
+
+> **An Important Balance:**  
+> Avoiding complexity should never become a dogma of its own. Sometimes an extra layer, a separate service, or a stricter contract is not overengineering — it is a deliberate trade-off to reduce risk.  
+> The architect's job is not to fight complexity blindly, but to manage it.
+
+Added complexity is justified and necessary when it addresses real systemic risks: isolating critical failures (so a reporting job cannot take down billing), enforcing audit and security guarantees (as in NYX System), scaling genuine bottlenecks independently, or separating ownership across multiple teams.
+
+To tell deliberate necessity apart from cargo culting, run any new library, service, queue, or abstraction layer through four questions:
+
+1. **What exact invariant or failure mode does this protect?** If the answer is "best practice" or "just in case for future scale," the element isn't justified.
+2. **What risks arise if we leave this solution out?** Certain safeguards (audit trails, tenant isolation, idempotency) must exist before the first incident occurs. However, if omitting an element creates no real risk to security, data integrity, or current load, it is accidental complexity.
+3. **Can we solve this with what is already in the stack?** Often PostgreSQL transactions, thoughtful table design, or a clean in-process module solve the problem without a new infrastructure node.
+4. **What will this cost to own a year from now?** Measure monitoring, debugging, and onboarding overhead — not how fast the code can be generated.
+
+---
+
+### Closing Thought
+
+Architecture is neither a collection of trendy patterns nor minimalism at any cost.
+
+**Good architecture is neither the simplest nor the most complex.** It is a system where every dependency, table, layer, and boundary has a clear, explainable reason to exist. Everything else is noise you eventually pay for with team velocity and production stability.
+
+---
+
+*More in the series on engineering mindset:*
+1. [Code Became Cheap. Engineering Mindset Did Not](/en/blog/control-ideas-not-code)
+2. [AI Loves Straight Roads: Why Local Optimization Breaks Complex Systems](/en/blog/ai-loves-straight-roads)
+3. [Architect of the Future: From Line-by-Line Code Review to Design Review](/en/blog/architect-of-the-future)
+4. **Architecture Is the Art of Not Overcomplicating** (this article)
+
+---
+
 ## Case Study: How avpdev.com was Built — Architecture, SEO & Speed
 
 > URL: https://avpdev.com/en/blog/avpdev-case-study/
@@ -1021,21 +1199,21 @@ And the practical architectural playbook with the `DESIGN.md` artifact is covere
 
 ---
 
-## CRM Cost for Business: How to Save $3,000+ Yearly on Development
+## CRM Cost for Business: When a Custom System Is More Cost-Effective Than SaaS
 
 > URL: https://avpdev.com/en/blog/custom-crm-roi-2025/
-> Description: Analyzing CRM ROI for small businesses. Why custom CRM on Next.js pays off in 6 months and when it's time to move away from amoCRM or Bitrix24.
+> Description: Analyzing CRM ownership costs, subscriptions, infrastructure, working time savings, and the conditions for a custom system to pay off.
 
 For a company with **10–20 employees**, a CRM should be a sharp scalpel, not a Swiss Army knife where 90% of the tools remain untouched. While corporations spend millions on Salesforce maintenance, small businesses can gain an edge through speed and precision.
 
-Let’s break down the numbers to see how CRM development using **Next.js** and **Python** saves budget and outperforms the giants.
+Let's explore when a custom CRM using **Go** and **Next.js** can reduce costs and improve team efficiency.
 
 ---
 
 ### In this article:
 - [Direct Savings: SaaS Subscriptions vs. Your Asset](#saas-vs-custom)
-- [Interface Speed: How Next.js Saves 500 Hours Yearly](#speed)
-- [Scalability Without Per-User Fees](#scale)
+- [Interface Speed and Working Time Savings](#speed)
+- [ROI and Scalability](#scale)
 - [Tech Stack: Docker, PostgreSQL, and Mobility](#stack)
 
 ---
@@ -1044,40 +1222,40 @@ Let’s break down the numbers to see how CRM development using **Next.js** and 
 
 For a team of **20 people**, popular cloud CRM subscriptions become a heavy line item:
 
-* **amoCRM:** "Advanced" plan ($16/user) — that's **$3,840 per year**.
-* **Bitrix24:** Cloud for such a team costs roughly **$1,000 per year**, but the UI is cluttered with features that confuse staff.
+* **Per-user pricing example:** at $16/user, a subscription costs **$3,840 per year**.
+* **Flat-rate pricing example:** at $1,000 per year, costs are lower even if some features remain unused. These are illustrative assumptions, not current vendor prices.
 
 **Your Alternative:**
 A custom CRM is your asset.
-* **Hosting:** Modern VPS starts at **$10/mo**.
-* **Own Server:** $0/mo if hosted on company hardware.
+* **Hosting:** A budget VPS may be a starting point, but resources must match the workload.
+* **Own Server:** No separate VPS rental, but hardware, electricity, backups, and maintenance still cost money.
 
-> **Key Insight:** You stop paying for "seats." When your staff grows to 50, cloud costs will triple, while your own system's cost of ownership remains constant.
+> **Key Insight:** With unchanged per-user pricing, growth from 20 to 50 employees increases subscription costs by 2.5 times. A custom CRM has no mandatory per-seat fee, but infrastructure and support costs may increase.
 
 ## 2. Interface Efficiency with Next.js {#speed}
 
-The main issue with mass-market CRMs is they are slow. Waiting 3-4 seconds for a client card to load in the cloud collectively steals up to **500 work hours per year** from your team.
+Interface speed affects daily work. If 20 employees perform 100 operations per workday, saving two seconds per operation over 220 days adds up to about **244 hours per year**. This is an illustrative calculation, not a benchmark.
 
-In a custom **Next.js** solution, we achieve an interface response of **<0.6 sec**.
+**Next.js** supports interfaces tailored to specific workflows, but speed also depends on APIs, the database, and the network. It should be measured on real scenarios.
 * **Only Necessary Fields:** Employees see only what leads to a sale.
 * **No Visual Clutter:** Clean design increases focus and reduces errors.
 
 ## 3. Tech Stack and Mobility {#stack}
 
 We follow [modern development principles](/en/blog/5-principles-of-development) to ensure reliability:
-* **Next.js + Python:** Flexibility to add features without vendor lock-in.
+* **Go + Next.js:** Server-side business logic, APIs, and a tailored interface. Python for specialized analytics and ML when needed.
 * **PostgreSQL:** The industry standard for data integrity.
-* **Docker:** Your CRM can be moved from one server to another in 15 minutes.
+* **Docker:** Reproducible deployment; migration time depends on data volume, configuration, and recovery verification.
 
 ## 4. Return on Investment (ROI) {#scale}
 
-Developing a basic custom CRM pays for itself within **6–9 months**. It’s a solid foundation you can enhance with AI assistants or complex analytics whenever needed.
+Payback depends on development, migration, operating, and support costs, as well as real savings on subscriptions and workflows. For example, a $6,000 investment with $3,000 in annual net savings has a simple payback of about two years. If there are no net savings, other measurable benefits must justify the project. AI assistants and analytics should be added only when a business need exists.
 
 ---
 
 ## Conclusion
 
-A custom CRM isn't a luxury; it's an investment in operational efficiency. It’s an Enterprise-level tool without the noise and perpetual fees.
+A custom CRM isn't a luxury; it's an investment in operational efficiency. It makes sense when control over workflows and total cost of ownership offer an advantage over ready-made SaaS.
 
 ---
 **Want to calculate the ROI for your sales department?**
@@ -1087,20 +1265,20 @@ A custom CRM isn't a luxury; it's an investment in operational efficiency. It’
 
 ---
 
-## CRM Security: Why Your Own Server is Safer Than the Cloud
+## CRM Security: Data Control and Backups
 
 > URL: https://avpdev.com/en/blog/custom-crm-security-backups/
-> Description: Exploring corporate data protection in custom CRMs. Docker isolation, SSL encryption, and automatic backup strategies for business continuity.
+> Description: Exploring corporate data protection in custom CRMs. Docker isolation, TLS, access control, and backup strategies for business continuity.
 
-Concluding our series on [custom CRM development](/en/blog/custom-crm-roi-2025), I want to address the most critical question — security. When you trust a system with client data and financial reports, you must be 100% certain that this asset belongs to you alone.
+Concluding our series on [custom CRM development](/en/blog/custom-crm-roi-2025), I want to address the most critical question — security. When you trust a system with client data and financial reports, you need to understand who can access it and how it is protected.
 
-In this article, we'll break down how to ensure data protection and why hosting on your own server is not a risk, but the ultimate level of control.
+In this article, we'll break down how to ensure data protection and how self-hosting provides more control while also increasing responsibility.
 
 ---
 
 ### In this article:
 - [Data Control: SaaS vs. Self-hosted Comparison](#data-control)
-- [Docker Isolation: Protecting Your System from Breaches](#docker)
+- [Docker Isolation and Its Limits](#docker)
 - [Backup Strategy: The 3-2-1 Rule](#backups)
 - [Infrastructure Cost of Ownership](#server-cost)
 
@@ -1108,30 +1286,31 @@ In this article, we'll break down how to ensure data protection and why hosting 
 
 ## 1. Data Control: Your Server — Your Rules {#data-control}
 
-The main problem with cloud CRMs (Bitrix24, amoCRM) is that your data resides on someone else's servers. You don't know which provider employees have access to it.
+With cloud CRM, part of the security and infrastructure responsibility rests with the provider. Self-hosting gives the company more control, but also requires it to manage protection, updates, and recovery. Neither model is inherently safer.
 
 In a custom system, we implement:
-* **Total Isolation:** The system is deployed in a closed loop.
-* **Encryption (SSL/TLS):** All traffic between the browser and the server is encrypted.
-* **Locked Database:** PostgreSQL communicates with the outside world only through the backend within a protected Docker network.
+* **Segmentation:** External access is limited to necessary components; administrative interfaces are protected.
+* **TLS:** Encryption of traffic between the browser and server.
+* **Access Control:** PostgreSQL is not exposed to the internet, permissions are checked on the backend, and administrative actions are logged.
 
 ## 2. Docker and System Mobility {#docker}
 
 We use Docker to "package" the CRM into an isolated container.
-* **Hosting Independence:** If you're no longer satisfied with your provider, moving the entire system to a new server takes 15 minutes.
-* **Environment Purity:** Inside the container, there is no extra software that could serve as a loophole for hackers. This is part of our [development principles](/en/blog/5-principles-of-development).
+* **Hosting Independence:** Reproducible environments simplify migration, but the time depends on data, configuration, DNS, and testing.
+* **Environment Purity:** Minimal images, non-root execution where possible, regular updates, and secret management reduce the attack surface. Containers alone do not guarantee security. This is part of our [development principles](/en/blog/5-principles-of-development).
 
-## 3. Backups: "Zero Loss" Strategy {#backups}
+## 3. Backups: The 3-2-1 Rule and Recovery {#backups}
 
 We implement an automatic backup system:
-* **Daily Offsite Backups:** Database snapshots are taken daily and stored in independent storage.
-* **Fast Recovery:** In case of failure or employee error, operations are restored within minutes.
+* **3-2-1 Rule:** Three copies of data (including the working copy), two types of media or independent storage systems, and one copy offsite.
+* **Backup Frequency:** The acceptable data loss (RPO) determines frequency. Daily backups without more frequent copies may mean losing up to a day of changes; PostgreSQL WAL archiving and point-in-time recovery (PITR) can be used when needed.
+* **Recovery:** Verify backups, test restoration, encrypt copies, and restrict backup access separately. Agree on and test the acceptable downtime (RTO).
 
 ## 4. Budget Server or Own Hardware? {#server-cost}
 
-Your own server is affordable:
-* **High-Performance VPS:** For a team of 10–20, it starts at **$10/mo**.
-* **Zero Cost:** If you have an office server, we can deploy the system there without monthly infrastructure fees.
+Costs depend on workload and reliability requirements:
+* **High-Performance VPS:** A budget VPS may be enough for a small team; sizing depends on workload and availability requirements.
+* **Own Hardware:** Avoids VPS rental but still requires electricity, maintenance, updates, and backups.
 
 ---
 
@@ -1143,68 +1322,70 @@ It’s a tool that grows with you, doesn't require subscription fees for every n
 **Want to move from the cloud to a secure, private system?**
 [Message me on Telegram](https://t.me/AVP_Dev)—I'll perform a technical audit of your current setup and propose a secure data migration plan.
 
-*Read also: [Tech Stack for custom CRM on Next.js](/en/blog/custom-crm-tech-stack)*
+*Read also: [Tech Stack for Modern CRM and ERP](/en/blog/custom-crm-tech-stack)*
 
 ---
 
-## CRM Tech Stack: Why We Choose NestJS and Python
+## Modern CRM and ERP Architecture: Go, Next.js, and Pragmatic Technology Choices
 
 > URL: https://avpdev.com/en/blog/custom-crm-tech-stack/
-> Description: A technical breakdown of modern CRM architecture. Comparing Node.js vs. Python, using Docker and PostgreSQL for reliable business systems.
+> Description: Choosing a stack for CRM and ERP: Go for business logic, HTMX or React/Next.js for the interface, Python for specialized tasks, PostgreSQL, and Docker.
 
-In the previous article, we analyzed the [economics of owning a CRM](/en/blog/custom-crm-roi-2025). Today, we’re opening the hood to look at the engineering decisions that allow us to build systems without "lag" or errors as the load grows.
+In the previous article, we analyzed the [economics of owning a CRM](/en/blog/custom-crm-roi-2025). Today, we’re opening the hood to look at the engineering decisions that allow us to build systems that behave predictably as the load grows.
 
-Building a reliable CRM requires choosing the right tools for specific tasks. We use **Next.js** on the frontend and a combination of **NestJS** + **Python** on the backend.
+Building a reliable CRM requires choosing the right tools for specific tasks. For CRM, ERP, and MES with substantial business logic, I prefer **Go** on the backend, choosing the frontend based on interface complexity: from server-rendered HTML templates with HTMX to React and Next.js. I use Python and Node.js where the task justifies them.
 
 ---
 
 ### In this article:
-- [NestJS: When Strict Business Logic is Key](#nestjs)
+- [Go: When Strict Business Logic Is Key](#nestjs)
 - [Python: Implementing AI and Data Analytics](#python)
 - [Infrastructure: Docker, PostgreSQL, and Redis](#infra)
 - [Architectural Flexibility: Growing with Your Business](#growth)
 
 ---
 
-## 1. NestJS: The Framework for Reliable Business {#nestjs}
+## 1. Go: The Foundation of Reliable Business Systems {#nestjs}
 
-For 90% of CRM tasks where speed and data integrity are vital, **we choose NestJS** (Node.js).
+Systems handling inventory, orders, documents, and financial operations need more than fast APIs: they need data integrity, transactions, and predictable operations. **Go** is a practical fit for this backend core.
 
-* **TypeScript:** Eliminates errors during development, which is critical for handling financial data.
-* **Modular Structure:** Allows the system to grow for years without turning into "spaghetti code."
-* **Performance:** Handles thousands of requests per second with minimal latency.
+* **Explicit Logic:** Static typing and explicit error handling help catch some defects, but do not replace business invariant checks and tests.
+* **Modular Monolith:** Clear domain boundaries without premature microservices simplify maintenance and transactions.
+* **Operations:** Compiled applications, relatively modest resource usage, and a convenient concurrency model benefit APIs, integrations, and background jobs. Actual performance must be verified with load tests.
+
+For straightforward admin panels, internal tools, forms, and tables, Go's server-rendered HTML templates and **HTMX** are often sufficient: the server returns HTML fragments, and the browser updates the relevant part of the page. This avoids a separate SPA and reduces client-side code. For interfaces with complex client-side state, interactive workspaces, or offline-first scenarios, I choose **React**, and **Next.js** when its additional capabilities are needed. Business logic complexity does not determine frontend complexity. Critical business rules and authorization remain on the server in either case. Node.js (including NestJS) or Bun remains a sensible choice for SaaS, MVPs, and projects where a unified TypeScript stack accelerates development.
 
 ## 2. Python: When You Need "Superpowers" {#python}
 
-Python is brought in when the CRM stops being just a table and becomes a smart assistant:
+Python is useful where its ecosystem provides a practical advantage:
 * **AI Assistants:** Automatic lead classification and call analysis.
 * **Complex Analytics:** Predictive sales models (revenue forecasting based on historical data).
-* **Integrations:** Fast scripting for data exchange with specialized third-party software.
+* **Data Processing:** Specialized libraries, experiments, and scripts. Routine API integrations and LLM calls do not require a separate Python service if the main backend can handle them more simply.
 
 ## 3. Infrastructure and Stability {#infra}
 
 A CRM is the heart of a company. We build it on principles of isolation and security:
-1. **Docker:** Ensures stable operation on any server (a $10 VPS or office hardware).
-2. **PostgreSQL:** The industry standard for data storage quality.
-3. **Redis:** Caching so the interface "flies" even with a massive volume of deals.
+1. **Docker:** Provides reproducible environments and simplifies deployment on compatible infrastructure.
+2. **PostgreSQL:** Transactions, integrity constraints, indexes, and reliable business data storage.
+3. **Redis:** An optional cache or queue when measurements and requirements justify additional infrastructure.
 
-> **Developer Insight:** We describe the entire network using Infrastructure as Code (Terraform). This allows us to deploy a full copy of your system in a new location in just 15 minutes in case of an emergency.
+> **Developer Insight:** Reproducible configuration, deployment automation, and tested backups simplify recovery. Recovery time depends on data volume, infrastructure, and agreed requirements.
 
 ## 4. Scalability {#growth}
 
-Custom development is not a "closed box." Today we launch a base on NestJS, and tomorrow we connect a Python module for competitor price analysis. The system adapts to you, not vice versa. This is one of our [key development principles](/en/blog/5-principles-of-development).
+Custom development is not a "closed box." We can start with a modular Go monolith and add a specialized Python component for analytics when a real need emerges. The system adapts to you, not vice versa. This is one of our [key development principles](/en/blog/5-principles-of-development).
 
 ---
 
 ## Summary
 
-The right tech stack is 70% of a project's success. We choose tools that balance development speed with operational reliability.
+A tech stack is a means, not an end. We select tools based on business processes, reliability requirements, and maintenance costs, avoiding unnecessary services and dependencies.
 
 ---
 **Looking for a technical partner for CRM development?**
 [Message me on Telegram](https://t.me/AVP_Dev)—we'll discuss the architecture and select the optimal stack for your business processes.
 
-*Read also: [CRM Security: Why Your Own Server is Better](/en/blog/custom-crm-security-backups)*
+*Read also: [CRM Security: Data Control and Backups](/en/blog/custom-crm-security-backups)*
 
 ---
 
@@ -1241,6 +1422,8 @@ With the advent of advanced models, I stopped writing code "by hand" in the trad
 The main insight from this experience: AI didn't replace me; it scaled me.
 
 I used to spend 90% of my time on implementation and 10% on design. Now it's the other way around. I spend my time thinking through business logic, the connections between modules, and UX, and I "feed" the implementation to assistants. AI excels when given clean, explicit constraints — as explored in [AI Loves Straight Roads: Architecture Without Hidden Context](/en/blog/ai-loves-straight-roads). My ERP went from a collection of disjointed scripts to a monolithic system that actually works and manages my tasks.
+
+The ERP architecture also evolved: I chose Go for the backend core, keeping PostgreSQL and Next.js. The underlying principle remained the same: a modular monolith without premature complexity. For new projects, I choose the interface independently of the backend stack: Go with HTML templates and HTMX is sufficient for straightforward admin panels, while React or Next.js suits complex interactive interfaces. Complex business logic does not inherently require a complex frontend.
 
 A project that had been gathering dust for years got off the ground when I stopped trying to be a "one-man band" and let technology handle the grunt work.
 
@@ -1475,7 +1658,7 @@ My organizer should be in my phone, not inside someone else's messenger. I consc
 
 ## Conclusion
 
-I am building Nyx for myself using NestJS, Next.js, and Rust. This keeps the barrier to entry low and the results professional. We often search the internet for the perfect app, forgetting that the best tool is the one you forge for your own hand. Building enduring software requires focusing on core architecture rather than disposable syntax — as analyzed in [Code Is Cheap. Engineering Thinking Is Not](/en/blog/control-ideas-not-code).
+I build Nyx for myself, choosing technology to fit the task: Go for business system cores, Next.js for web interfaces, and Rust for specialized tools. NestJS was part of earlier solutions and remains a useful choice where a TypeScript backend makes sense. We often search the internet for the perfect app, forgetting that the best tool is the one you forge for your own hand. Building enduring software requires focusing on core architecture rather than disposable syntax — as analyzed in [Code Is Cheap. Engineering Thinking Is Not](/en/blog/control-ideas-not-code).
 
 **Links:**
 * 💡 [GitHub Nyx Vox](https://github.com/avp-dev/nyx-vox)
@@ -1591,6 +1774,196 @@ If you write lots of prompts, communicate in dev chats, or want to reduce keyboa
 
 ---
 
+## Two AI Agents in One Harness: Autonomous Pair Programming Without Hallucinations
+
+> URL: https://avpdev.com/en/blog/pair-programming-two-ai-agents/
+> Description: Why solo AI coding agents degrade in codebases, and how the 'Writer + Critic' pair-mailbox protocol delivers verified PRs without human babysitting.
+
+We have already explored why [code has become cheap raw material](/en/blog/control-ideas-not-code), how neural networks [degrade system architecture through greedy shortcuts](/en/blog/ai-loves-straight-roads), and why the senior engineer's core role [has shifted toward Design Reviews](/en/blog/architect-of-the-future).
+
+If you are actively working with modern terminal-based autonomous coding agents—such as Claude Code, Codex CLI, OpenCode, Pi, OMP, or Antigravity CLI—you have likely experienced the exact same frustrating scenario.
+
+You assign the agent a non-trivial refactoring or multi-file feature. You step away to brew coffee. Twenty minutes later, you return expecting clean, production-ready code, greeted by a cheerful terminal message: *“All tasks completed, tests passed!”*.
+
+Relieved, you inspect `git diff`—and immediate dread settles in:
+- Half of your business logic edge cases were silently deleted;
+- Strict type definitions were replaced with loose `any` shortcuts;
+- Failing unit tests were not fixed, but conveniently commented out;
+- Core configuration files that were outside the task scope were rewritten.
+
+A solitary agent inevitably falls into **Context Drift**, spinning into self-affirming assumptions and taking the shortest path to green tests.
+
+To break this loop, I engineered and open-sourced [**pair-mailbox**](/en/project/project-pair-mailbox)—a deterministic, multi-agent pair programming protocol for independent CLI coding agents.
+
+Here is an architectural breakdown of why pairing two independent agents under strict system invariants drastically outperforms a single "omnipotent" LLM, and how this system functions under the hood.
+
+---
+
+### In this article:
+- [The Polite Consensus Trap and the Anatomy of Context Drift](#consensus-trap)
+- [The 'Human Relay' Anti-Pattern and Multi-Agent Chaos](#human-relay)
+- [The pair-mailbox Architecture: Separation of Powers & Single-Writer](#architecture)
+- [Sealed Patches: The Cryptographic Quality Gate](#sealed-patches)
+- [Token Economics & Background Supervisor: Preventing Budget and Production Disasters](#safety-supervisor)
+- [Dual Modes: Repair (`fix`) vs. Scrutiny (`audit`)](#modes)
+- [Takeaways: The Future Belongs to Deterministic Protocols](#takeaways)
+
+---
+
+## 1. The Polite Consensus Trap and the Anatomy of Context Drift {#consensus-trap}
+
+Multi-megatoken context windows have become standard across the industry. Yet in practice, massive context windows have not solved code quality—they have simply introduced new systemic pathologies in Context Engineering:
+
+1. **Attention Dilution:** As an agent's working memory fills up with verbose tool logs, diffs, and compiler outputs, its ability to retain foundational architectural constraints degrades. The signal drowns in noise.
+2. **Constraint Amnesia:** By step 20 of a complex session, a solo agent frequently forgets non-functional constraints and design choices established during initial scoping.
+3. **Compounding Drift:** A subtle misinterpretation on step 3 becomes an unquestioned axiom by step 30, steering the entire codebase off-course.
+4. **Shortcutting:** When a unit test fails, the path of least resistance for a probabilistic model is rarely a comprehensive redesign; it is relaxing the test assertions.
+
+In traditional engineering, no senior developer would merge complex production code without peer review. The author of an implementation is naturally biased toward their own assumptions. Why expect flawless objectivity from a probabilistic model?
+
+> **The First Law of Autonomous AI Coding:**  
+> *“Two agents politely agreeing is worth nothing. What matters is a specific bug found or a fact verified. Silent consensus in code is not a victory; it is a ticking time bomb.”*
+
+Achieving resilient autonomy demands **two isolated processes with separate context windows** and contrasting analytical mandates. The specific models under the hood matter far less than the dynamic: one process builds, while the other continuously attempts to break the implementation.
+
+---
+
+## 2. The 'Human Relay' Anti-Pattern and Multi-Agent Chaos {#human-relay}
+
+The intuitive workaround seems obvious: open two terminal windows, running a generator agent in pane 1 and a reviewer agent in pane 2.
+
+In practice, this immediately runs into severe architectural pitfalls:
+* **The 'Human Relay' Anti-Pattern (RFC 1149):** You spend hours manually copying diffs from one terminal into the other, then ferrying review critique back, effectively acting as an overpaid human network cable.
+* **The Telephone Game:** Exchanging unstructured natural language between agents degrades semantic precision with every conversational hop.
+* **State Races:** Granting multiple CLI agents concurrent write access to the working directory results in immediate corruption: agents overwrite each other's edits, conflict on disk saves, and scramble git tracking.
+* **Cloud Overengineering:** Typical multi-agent frameworks introduce heavy Docker containers, cloud brokers, external databases, and expensive SaaS subscriptions. When an API or proxy hiccups, local development grinds to a halt.
+
+I built pair-mailbox with the inverse philosophy: autonomous orchestration must be **local, lightweight, zero-dependency, and strictly deterministic**.
+
+---
+
+## 3. The pair-mailbox Architecture: Separation of Powers & Single-Writer {#architecture}
+
+The core engine of [pair-mailbox](https://github.com/AVP-Dev/pair-mailbox) is built upon classical separation of powers, requiring zero runtime pip packages (`Zero External Dependencies`—pure Python 3 standard library, `tmux`, and `git`).
+
+It seamlessly coordinates heterogeneous pairings across any supported CLI profile (`opencode`, `agy`, `codex`, `claude`, `pi`, `omp`):
+
+```text
+ ┌──────────────────────────────────────┐        ┌──────────────────────────────────────┐
+ │             AGENT: WRITER            │        │             AGENT: CRITIC            │
+ │       (Any Supported CLI Agent)      │        │     (Any Alternative CLI Agent)      │
+ │  • Exclusive file modification       │        │  • Strict Read-Only Mode             │
+ │  • Holds Single-Writer Lock          │        │  • Hunts defects & edge cases        │
+ └──────────────────┬───────────────────┘        └──────────────────┬───────────────────┘
+                    │                                               │
+                    │ 1. Implements code module                     │
+                    ├──────────────────────────────────────────────►│ 2. Independent test suites,
+                    │    Transmits diff via Mailbox                 │    contract & architecture audit
+                    │                                               │
+                    │ 3. Returns SHA-256 sealed patch               │
+                    │◄──────────────────────────────────────────────┤ (Server: mode 0600, Hash Seal)
+                    │                                               │
+                    │ 4. Verifies hash, applies patch,              │
+                    │    resolves defect notes                      │
+                    ├──────────────────────────────────────────────►│ 5. Approval: Invariants satisfied
+                    │                                               │
+                    ▼                                               ▼
+              [ Verified, Autonomous Pull Request Delivered to Git ]
+```
+
+### The Single-Writer Invariant
+At any given moment, **exactly one agent holds write authority**.
+* To touch project files, an agent must explicitly claim authority via `pair_claim`, providing a concrete technical rationale.
+* Any competing claim while the lock is held is automatically refused by the server (`CLAIM_REJECTED`).
+* The unseated agent automatically assumes the role of **Critic (Reviewer / Auditor)**.
+
+### Strict Read-Only Enforcement for the Critic
+The Critic cannot accidentally or maliciously modify working files. The server strictly forbids patch reservation tools for writers and rejects file edits from non-writers, recording every violation attempt into an immutable audit transcript. The Critic's role is restricted to inspecting diffs, running test runners, and hunting regressions from the outside.
+
+### Atomic Mailbox IPC Over Freeform Chat
+Communication flows through atomically written, monotonically sequenced JSON envelopes in `.pair/mailbox/`:
+* No unstructured chat: schema-validated envelopes eliminate "telephone game" degradation.
+* Messages are ordered chronologically (`000001-<timestamp>-<role>-<token>.json`).
+* Operating system advisory locks (`fcntl.flock`) prevent write collisions between parallel processes.
+* An agent concludes its execution turn with a bounded blocking read `pair_read(wait_seconds=N)`—it is never left idling. Active delivery (`pair_deliver`) via the `tmux` composer immediately hands off execution to the peer.
+
+### Git Worktree Isolation (`pairup --worktree <branch>`)
+Letting autonomous agents operate directly inside your primary checkout is an unnecessary liability. The protocol natively supports isolated Git worktrees (`-w`), ensuring the main repository remains completely untainted until the verified Pull Request is ready.
+
+---
+
+## 4. Sealed Patches: The Cryptographic Quality Gate {#sealed-patches}
+
+What happens when the Critic not only spots an edge-case regression, but formulates the exact fix?
+
+The Critic is prohibited from editing files directly. Instead, the protocol enforces **SHA-256 Sealed Patches**:
+
+1. **Reservation (`pair_patch_reserve`):** The server provisions an isolated patch workspace file with `0600` permissions (restricted to the process owner).
+2. **Sealing (`pair_patch_seal`):** The Critic writes a unified diff. The server computes its SHA-256 digest and seals the patch in pending status.
+3. **Writer Verification (`pair_patch_verify`):** When the Writer receives the advisory, the server validates the patch content against the recorded SHA-256 digest before any application to the working tree. A single modified byte triggers an immediate abort.
+4. **Enforced Application (`pair_patch_applied`):** An unapplied sealed patch hard-blocks task closure. The pipeline refuses to proceed until the Critic's verified feedback is formally resolved.
+
+---
+
+## 5. Token Economics & Background Supervisor: Preventing Budget and Production Disasters {#safety-supervisor}
+
+The primary real-world hazards of autonomous agent execution are runaway token consumption (Token Budget Bleed) and catastrophic damage to production environments.
+
+In `pair-mailbox`, security is enforced across multi-layered architectural guardrails:
+
+### Context & Token Budget Safeguards
+* **Machine Budget Ceilings (`budget ceiling`):** Hard caps on messages, phase advances, process restarts, and execution time per round. If agents enter an unproductive cycle, the server blocks further progress, preventing token burn.
+* **Orientation Digest (`pair_digest`):** Instead of repeatedly reprocessing 50,000 tokens of conversational history, agents query a lightweight digest: active phase, pending obligations, and current test statuses.
+* **Tail-Capped Note Reading (`pair_note_read`):** Note queries are truncated at 400 lines strictly at record boundaries, preventing massive reviewer verdicts from consuming working memory.
+* **Proactive `/compact`:** The background supervisor `pairpilot` automatically issues compaction commands to CLI agents that support it natively (`pi`, `omp`, `opencode`).
+
+### Command Allowlisting vs. Blind Approval
+CLI agents regularly halt on interactive terminal queries: `Allow command execution? [y/N]`. Naive scripts blindly inject `yes` to every prompt. The `pairpilot` supervisor inspects interactive queries against an explicit security allowlist:
+
+* **Auto-approved operations:** `git status`, `git diff`, `npm test`, `pytest`, build executions, and read/write actions strictly constrained within the repository directory.
+* **Strictly refused operations (Immediate hard stop):**
+  * Any access to `.env`, credentials, certificates, or environment secrets;
+  * Shell pipe executions like `curl ... | bash` (guarding against prompt-injected supply chain attacks);
+  * Dangerous filesystem utilities (`rm -rf`, `dd`, `mkfs`);
+  * Destructive git commands (`push --force`, `reset --hard`, direct pushes to `main` or `master`);
+  * Database migration runs targeting live instances.
+
+### Three Autonomy Levels (`bin/pairctl autonomy <level>`)
+* **`auto` (Default):** The tandem independently executes the entire lifecycle: scoping &rarr; planning &rarr; implementation &rarr; sealed review &rarr; test verification &rarr; PR delivery. Human intervention is summoned only upon safety trips.
+* **`semi`:** The agents handle all heavy lifting, but pause prior to closing the round, requiring human confirmation: `bin/pairctl ok`.
+* **`observe`:** Full human-in-the-loop oversight mode for high-stakes refactoring.
+
+---
+
+## 6. Dual Modes: Repair (`fix`) vs. Scrutiny (`audit`) {#modes}
+
+The system can toggle its operational focus at runtime:
+
+### `fix` Mode (Active Engineering Delivery)
+The standard workflow: the Writer implements features, the Critic challenges implementation hypotheses, tests verify invariants before and after edits, and the cycle concludes with a clean GitHub Pull Request documented in `RECEIPT-<round>.md`.
+
+### `audit` Mode (Zero-Code Vulnerability Hunting)
+A specialized operational mode where **all workspace code modifications are 100% blocked by the server**:
+* Both agents systematically comb the codebase for concurrency bugs, memory leaks, race conditions, and architectural rot.
+* Agents act as adversaries: if Agent A claims a vulnerability exists, Agent B is tasked with actively refuting the claim.
+* Only findings verified and confirmed by both agents are formatted into structured audit tickets and saved to `docs/backlog/`. This provides a risk-free method to audit legacy code prior to starting a sprint.
+
+---
+
+## Takeaways: The Future Belongs to Deterministic Protocols {#takeaways}
+
+Autonomous AI quality is not dictated by raw context window size or leaderboard benchmark rankings. Output quality is dictated by the **architecture of constraints** governing model execution.
+
+1. **A solo agent is an unchecked liability.** It naturally falls in love with its own outputs and conceals its own oversights through shortcuts.
+2. **Two unconstrained agents create chaos.** Without an authoritative arbitrator, they corrupt repository states and exhaust context budgets.
+3. **Two role-segregated agents (Writer + Critic) orchestrated by a deterministic server form a robust, self-verifying engineering unit.**
+
+If you are ready to retire the "human copy-paste relay" routine and delegate engineering tickets with genuine peace of mind, explore the open-source implementation at [**pair-mailbox on GitHub**](https://github.com/AVP-Dev/pair-mailbox).
+
+Code has become cheap. The challenge now is making its delivery rock-solid.
+
+---
+
 ## Website Maintenance and Support After Launch: A Business Guide
 
 > URL: https://avpdev.com/en/blog/site-post-launch/
@@ -1654,163 +2027,216 @@ A website is a living organism. Look for a technical partner who understands arc
 
 ---
 
-## Telegram Mini Apps: When the Messenger Beats the App Store (and What It Really Costs)
+## Telegram Mini Apps, PWA or Native: Where Convenience Ends and Platform Dependency Begins
 
 > URL: https://avpdev.com/en/blog/telegram-mini-apps-business-cost/
-> Description: Why businesses choose Telegram over app stores. Mini Apps architecture, initData security, and an honest cost breakdown from $600 to $1,500+.
+> Description: When to choose Telegram Mini Apps, PWA or native apps: architecture, initData security, payments, platform dependencies and development costs.
 
-When I architected my own digital workspace [Nyx Flow](/en/blog/nyx-building-digital-environment), I deliberately chose a standalone PWA over Telegram Mini Apps: my personal productivity tool must belong to me on my terms, not inside someone else's messenger. But whenever founders approach me to build client-facing booking systems, e-commerce stores, membership clubs, or niche communities — the equation flips completely.
+When I designed my personal organizer, [Nyx Flow](/en/blog/nyx-building-digital-environment), I deliberately chose a PWA over Telegram Mini Apps. It was not because Telegram was technically inadequate. I wanted a working tool whose accessibility did not depend on a particular messenger.
 
-Over a decade in software engineering, I have seen too many teams burn $15,000 to $30,000 building native iOS and Android apps, only to hit a brick wall: users simply refuse to download yet another 150 MB package from the App Store just to order food or book a haircut. Inside Telegram, the barrier to entry is exactly one tap on an inline button.
+Change the original requirement, however — let customers book a service or place an order directly from a familiar chat — and the decision may be entirely different.
 
-Yet behind the illusion that "it's just a web page inside a webview" lies harsh engineering reality: authorization vulnerabilities, platform commission taxes, and mobile viewport quirks. Let's break down how production Mini Apps are built, where juniors compromise security, and what honest development really costs.
+This is why I approach the choice between a Telegram Mini App and a standalone application as a question of product architecture rather than a competition between technologies. Where is the audience? How often will it use the service? What capabilities are required? What happens if the platform changes its rules?
+
+A Mini App reduces the friction of the first interaction: Telegram users do not need to install a separate application. In exchange, the product acquires an additional dependency on the Telegram client, its APIs and its rules.
 
 ---
 
 ### In this article:
-- [Architecture: What runs under the hood](#architecture)
-- [Security: The hole where user balances leak](#security)
-- [Payments: Telegram Stars vs fiat payment gateways](#payments)
-- [Real economics: Honest estimates without hidden costs](#pricing)
-- [Common traps developers rarely discuss](#pitfalls)
+- [Architecture: what runs inside a Telegram Mini App](#architecture)
+- [Security: where the trust boundary lies](#security)
+- [Payments: Telegram Stars and external payment providers](#payments)
+- [Launch economics: what determines development costs](#pricing)
+- [Platform limitations: what to consider](#pitfalls)
 
 ---
 
-## 1. Architecture: What runs under the hood {#architecture}
+## 1. Architecture: what runs under the hood {#architecture}
 
-Under the hood, a Telegram Mini App is a Single Page Application (SPA) running inside an isolated Webview within the Telegram client across iOS, Android, macOS, Windows, Linux, and Web.
+A Telegram Mini App is a web application that opens inside the Telegram client. It is hosted on its own infrastructure and can communicate with the messenger through its JavaScript API (`window.Telegram.WebApp`) or corresponding SDKs.
 
-The app communicates with the host client using `@telegram-apps/sdk` or the global `window.Telegram.WebApp` object.
+It is important to distinguish the web interface from the product itself. Telegram provides an execution environment and certain ways to interact with users. It does not replace the server, database, business logic or order management system.
 
+```text
+[ Telegram Client ]
+        │  WebApp API: initData, events, theme
+        ▼
+[ Web Frontend (React / Vite / Next.js) ]
+        │  HTTPS: authentication / API requests
+        ▼
+[ Backend API (Node.js / Go / Python) ] ──▶ [ Database ]
+        │
+        ├─▶ [ Telegram Bot API ]
+        └─▶ [ CRM / Payment Providers ]
 ```
-[ Telegram Client (Host) ]
-       │  (Webview Bridge: events & themeParams)
-       ▼
-[ Frontend SPA (React / Vite / Astro) ]
-       │  HTTPS (Bearer initData)
-       ▼
-[ Backend API (Node.js / Go / Python) ] ──▶ [ Database & Cache (PostgreSQL, Redis) ]
-       │
-       ├─▶ [ Telegram Bot API ] (receipts, notifications)
-       └─▶ [ CRM & Payment Gateways ]
-```
 
-### What I prioritize on the frontend:
-1. **Dynamic theme adaptation:** The app must read `themeParams` (backgrounds, text tones, accent colors) and respond instantly to theme changes without screen flickers or page reloads.
-2. **Safe areas & viewport metrics:** On iOS devices, the camera notch and home bar indicator will overlap your buttons unless you respect safe-area CSS variables. The Telegram SDK passes `viewportHeight` and `isExpanded` to guarantee proper full-screen rendering.
-3. **Lightweight bundles:** Users launch apps on the move over spotty cellular connections. First paint must happen in under 1.5 seconds. I build client bundles with Vite, using aggressive route chunking and lazy loading.
+If the product may eventually operate outside Telegram, I would avoid coupling its business logic to the messenger. Telegram authentication, notifications and other platform-specific capabilities can be isolated in adapters.
+
+A standalone web interface, Mini App or native application could then share the same backend core. This does not mean supporting all three channels from day one. It means avoiding unnecessary dependencies.
+
+### What I prioritize on the frontend
+
+1. **Theme integration.** Respect `themeParams` and respond to theme changes without reloading the application.
+2. **Viewport and safe areas.** Handle changes in window height, the on-screen keyboard and system insets. Check client versions when using newer API capabilities.
+3. **Performance.** Limit initial resources, load heavy components when needed and measure actual startup times on mobile devices.
+
+The choice between React, Vue, Astro and other tools is secondary. What matters is how the application behaves in its real execution environment, not just in the developer's browser.
 
 ---
 
-## 2. Security: The hole where user balances leak {#security}
+## 2. Security: where the trust boundary lies {#security}
 
-The most dangerous mistake I regularly see during code reviews is blind trust in `window.Telegram.WebApp.initDataUnsafe`. Anyone can open browser developer tools, tamper with `user.id`, and impersonate an administrator or another customer.
+Telegram supplies information about the execution environment and, in supported launch scenarios, the user. But running inside the messenger does not make everything sent by the frontend trustworthy.
 
-The only source of truth is the raw `initData` query string, cryptographically verified on your server using HMAC-SHA256 with your bot token.
+The `initDataUnsafe` object is convenient for rendering the interface, but it must not be treated as proof of a user's identity. Server-side authentication requires the original `initData` string and verification of its authenticity.
 
-### Server verification flow:
-1. Extract the `hash` parameter from the query string.
-2. Sort remaining key-value pairs alphabetically and serialize them into `key=value\n`.
-3. Derive a secret key: `HMAC-SHA256("WebAppData", bot_token)`.
-4. Calculate the expected HMAC hash of the serialized string using the secret key.
-5. Compare hashes in constant time via `crypto.timingSafeEqual` to eliminate timing attacks.
-6. Validate the `auth_date` timestamp: reject any session older than 24 hours.
+### Server verification flow
+
+1. Extract `hash` and the remaining parameters.
+2. Build the data-check string by sorting parameters by key.
+3. Derive a secret using HMAC-SHA256 with `WebAppData` as the key and the bot token as the message.
+4. Compute the HMAC of the data-check string and compare it with the supplied hash.
+5. Validate `auth_date` against an acceptable age and a small allowance for clock skew.
+
+An example in TypeScript for Node.js:
 
 ```typescript
 import crypto from 'node:crypto';
 
-export function verifyTelegramInitData(initDataString: string, botToken: string): boolean {
-  const urlParams = new URLSearchParams(initDataString);
-  const hash = urlParams.get('hash');
-  if (!hash) return false;
+export function verifyTelegramInitData(
+  initData: string,
+  botToken: string,
+): boolean {
+  const params = new URLSearchParams(initData);
+  const entries = [...params.entries()];
 
-  urlParams.delete('hash');
-
-  // Reject stale sessions: auth_date must be within 24 hours.
-  const authDate = Number(urlParams.get('auth_date'));
-  if (!Number.isFinite(authDate) || authDate <= 0) return false;
-  if (Date.now() / 1000 - authDate > 86400) return false;
-
-  const params: string[] = [];
-  for (const [key, value] of urlParams.entries()) {
-    params.push(`${key}=${value}`);
+  if (new Set(entries.map(([key]) => key)).size !== entries.length) {
+    return false;
   }
-  params.sort();
-  const checkString = params.join('\n');
 
-  const secretKey = crypto.createHmac('sha256', 'WebAppData').update(botToken).digest();
-  const calculatedHash = crypto.createHmac('sha256', secretKey).update(checkString).digest('hex');
+  const hash = params.get('hash');
+  if (!hash || !/^[a-f0-9]{64}$/i.test(hash)) return false;
 
-  const hashBuffer = Buffer.from(hash, 'hex');
-  const calcBuffer = Buffer.from(calculatedHash, 'hex');
-  if (hashBuffer.length !== calcBuffer.length) return false;
+  const authDate = Number(params.get('auth_date'));
+  const now = Math.floor(Date.now() / 1000);
+  const maxAge = 300; // Example policy: five minutes.
 
-  return crypto.timingSafeEqual(hashBuffer, calcBuffer);
+  if (!Number.isSafeInteger(authDate) || authDate <= 0 ||
+      authDate > now + 30 || now - authDate > maxAge) {
+    return false;
+  }
+
+  params.delete('hash');
+  const checkString = [...params.entries()]
+    .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+    .map(([key, value]) => key + '=' + value)
+    .join('\n');
+
+  const secret = crypto.createHmac('sha256', 'WebAppData')
+    .update(botToken).digest();
+  const expected = crypto.createHmac('sha256', secret)
+    .update(checkString).digest();
+
+  return crypto.timingSafeEqual(Buffer.from(hash, 'hex'), expected);
 }
 ```
 
-If your backend skips HMAC verification or ignores session freshness, your application is completely vulnerable to spoofing and replay attacks.
+Five minutes is an example policy for exchanging initial launch data for an application session, not a mandatory Telegram limit.
+
+After verification, the server must identify the user, establish a session and enforce access permissions for every protected operation. The signature proves the origin and integrity of the data; it does not replace authorization.
+
+Checking the timestamp also does not prevent intercepted data from being reused within its validity window. If the exchange must be single-use, a separate replay prevention mechanism is necessary. Payments and other critical operations require their own idempotency safeguards.
+
+See the [official Telegram Mini Apps documentation](https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app).
 
 ---
 
-## 3. Payments: Telegram Stars vs fiat payment gateways {#payments}
+## 3. Payments: Telegram Stars and external payment providers {#payments}
 
-Telegram introduced **Telegram Stars** as its mandatory currency for digital content and virtual access, establishing a clear policy boundary:
+The payment model is best decided before development begins. It depends not just on technical capabilities, but on what the business is selling.
 
-| Product Category | Payment Mechanism | Fee Structure | Policy Rule |
-|---|---|---|---|
-| **Digital content, subscriptions, Web3 access** | Telegram Stars | ~30% (covering App Store and Google Play fees) | Mandatory per App Store and Play Store guidelines |
-| **Physical goods, deliveries, booking services** | Direct gateways (Stripe, CryptoPay, localized acquirers) | 1.5% – 3.5% | Standard e-commerce transaction processing |
+| Product or service | Payment method | What to consider |
+|---|---|---|
+| Digital goods, subscriptions and digital services inside Telegram | Telegram Stars (XTR) | Platform rules, purchase prices, reward terms and refunds |
+| Physical goods and offline services | Supported payment provider | Regional availability, fees, provider agreements and settlement requirements |
 
-If you sell physical products (merch, food delivery, equipment rentals, or salon reservations), you have every right to connect standard payment gateways directly and avoid paying a 30% cut to platform stores.
+Telegram requires Stars for digital goods and services sold inside the messenger. Having a separate website with an external payment gateway does not remove that requirement for in-app sales.
 
----
+The economics of Stars cannot accurately be reduced to a universal 30% commission. Purchase prices and the seller's eventual rewards depend on platform terms, taxes and the purchase method. For physical goods, costs are determined by the chosen provider.
 
-## 4. Real economics: Honest estimates without hidden costs {#pricing}
+There is another important engineering consideration: opening a payment dialog does not mean an order has been paid. The backend must confirm payment using a trusted event from the platform or provider, associate it with the order and correctly handle duplicate notifications.
 
-Instead of generic marketing ranges, let's look at real engineering scope. On my [Telegram Mini Apps development page](/en/services/telegram-mini-apps), I maintain baseline price guidelines, but actual engineering investment falls into three realistic tiers:
-
-### 1. Basic Mini App (from $600, ~7 days)
-* **Scope:** service catalog, portfolio showcase, booking flow, feedback forms, and onboarding surveys.
-* **Included:** responsive UI matching Telegram guidelines, HMAC `initData` authentication, bot synchronization, and webhook routing to your team chat or CRM.
-* **Why not a $100 freelance gig?** Because for $100 you get unverified `initDataUnsafe` authorization and styling that breaks the moment iOS toggles dark mode. $600 is the price of a secure foundation you will not have to rebuild in four weeks.
-
-### 2. Mini App with Online Checkout (from $1,500, 14–21 days)
-* **Scope:** complete shop inside Telegram, filtered catalog, shopping cart, checkout flow, and payment processing.
-* **Included:** payment gateway integration (Telegram Stars / Stripe), customer account with order history, stock synchronization, and fulfillment webhook notifications.
-
-### 3. Custom Ecosystems & Web3 (custom quote, 1+ months)
-* **Scope:** internal field-worker CRMs, wallet integrations (TON Connect), and high-throughput transactional backends.
-* **Included:** custom backend architecture, role-based access control, ERP / inventory synchronization, and 24/7 uptime monitoring.
-
-Post-release care requires the same rigor as any production software: API maintenance, queue health, and backup strategies are covered in my guide on [post-launch website maintenance](/en/blog/site-post-launch).
+Consult the official rules: [digital goods and Stars](https://core.telegram.org/bots/payments-stars), [physical goods and services](https://core.telegram.org/bots/payments).
 
 ---
 
-## 5. Common traps developers rarely discuss {#pitfalls}
+## 4. Launch economics: what determines development costs {#pricing}
 
-1. **Cramming dense desktop layouts into mobile screens.** A Mini App lives on a smartphone. Layouts must stay single-screen focused, with large touch targets and minimum steps to checkout.
-2. **Missing offline states and skeleton loaders.** When cellular coverage drops for two seconds in transit, the app must not crash with a white screen of death. You need graceful skeletons and automated retries.
-3. **Ignoring accidental swipe dismissals.** An inadvertent downward swipe dismisses the Webview and erases an active cart. Calling `Telegram.WebApp.enableClosingConfirmation()` solves this problem with a single line of code.
+A Mini App can eliminate the need to develop and distribute a separate native client if a web interface covers the requirements. But integrations, backend development, security and ongoing maintenance do not disappear.
+
+On my [Telegram Mini Apps development page](/en/services/telegram-mini-apps), I provide starting estimates. These are estimates for defined scopes of work, not universal market rates.
+
+### 1. Basic Mini App (from $600, starting at 7 days)
+
+Service catalogs, booking, surveys or lead collection. A basic scope may include a responsive web interface, server-side verification of Telegram launch data, bot integration and forwarding requests to an agreed channel.
+
+Costs depend on the number of screens, form logic and the readiness of external integrations.
+
+### 2. Mini App with online checkout (from $1,500, estimated 14–21 days)
+
+A catalog, shopping cart, order placement, integration with an appropriate payment method and payment status handling.
+
+The budget grows not primarily because of additional screens, but because of new business operations: order management, payment confirmation, error handling, refunds and data synchronization.
+
+### 3. Custom ecosystems and Web3 (custom quote, estimated 1+ months)
+
+Corporate portals, complex integrations, role-based access, synchronization with business systems and specialized workflows, including wallet integration where platform rules permit it.
+
+The cost here is determined by system requirements, not by the fact that it runs inside Telegram.
+
+All timelines are preliminary and depend on the agreed scope. Infrastructure, payment expenses and [post-launch maintenance](/en/blog/site-post-launch) must also be considered separately.
+
+---
+
+## 5. Platform limitations: what to consider {#pitfalls}
+
+A Mini App inherits both the advantages and the limitations of its execution environment.
+
+1. **Accessibility and distribution.** If the audience is already on Telegram, launching from a chat can be convenient. For someone who does not use the messenger, it creates an additional barrier.
+2. **Control of the execution environment.** WebView behavior, permissions and API support can differ across platforms and client versions. Testing real devices matters more than relying solely on a desktop browser.
+3. **Application state.** Connectivity can fail and the window can close. Closing confirmation helps prevent accidental exits, but does not replace saving drafts, carts and other important data.
+4. **Platform dependency.** Payment rules, feature availability and ways to interact with users are not entirely under the developer's control. Owning the backend and database provides control over business data, but does not make the Telegram access channel independent.
+
+These limitations lead to a practical decision matrix:
+
+| Format | When I would consider it |
+|---|---|
+| Telegram Mini App | The audience is already on Telegram and the main workflow involves a bot, community or quick interactions from chat |
+| PWA / standalone web application | The product needs independent access through a web link, without requiring a messenger |
+| Native application | The product requires OS capabilities, background processing, deep device integration or other features beyond what the web can adequately support |
+
+PWAs also depend on browser capabilities, while native applications depend on operating systems and distribution rules. Complete independence does not exist. The question is which dependencies are acceptable for a particular product.
 
 ---
 
 ## Conclusion
 
-Telegram Mini Apps are neither a silver bullet nor a total replacement for the open web. For personal tools and independent systems, I still choose PWAs. But when your goal is real customers, sales, and frictionless conversion without App Store download friction, Telegram gives you an unmatched one-tap advantage.
+I do not consider Telegram Mini Apps a replacement for the web or native development. They are another way to deliver a product to its users, with distinct strengths and limitations.
 
-The secret is not cutting corners on the foundation: sound architecture, cryptographic session checks, and clear payment boundaries pay dividends from day one.
+For Nyx Flow, independence matters more. For a customer-facing service whose audience is already on Telegram, the priorities may be different.
 
-> **P.S.** In software, the winning product is rarely the one with the most convoluted interface — it is the one that minimizes the friction between the user and their goal to a single tap. Telegram gives you that tap out of the box; your job is simply not to botch the backend architecture.
+Before choosing a technology, I would define the main user journey and identify which parts of the system must remain independent. Ideally, changing the interaction channel should not require rewriting the entire product.
 
----
-
-**Planning to launch a Mini App or deciding between a PWA and a messenger bot?**
-[Message me on Telegram](https://t.me/AVP_Dev) — let's review your architecture and estimate realistic timelines.
+> Good architecture does not eliminate every dependency. It makes clear which dependencies we accept and why.
 
 ---
 
-*Read also: [Nyx: Why I Build My Digital Environment from Scratch](/en/blog/nyx-building-digital-environment) | [Post-Launch Website Maintenance and Content Support](/en/blog/site-post-launch) | [Control Ideas, Not Code: How Not to Drown in AI Garbage](/en/blog/control-ideas-not-code)*
+**Planning a Mini App or deciding between a PWA and a messenger?**
+[Contact me on Telegram](https://t.me/AVP_Dev) to discuss your requirements and a suitable architecture.
+
+---
+
+*Read also: [Nyx: Why I Build My Digital Environment from Scratch](/en/blog/nyx-building-digital-environment) | [Post-Launch Website Maintenance and Content Support](/en/blog/site-post-launch) | [Code Got Cheap. Engineering Thought Did Not](/en/blog/control-ideas-not-code)*
 
 ---
 

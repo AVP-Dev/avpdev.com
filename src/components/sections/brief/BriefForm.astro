@@ -1,0 +1,644 @@
+---
+/**
+ * Бриф: hero с прогрессом, экспресс-канал, sticky-структура из 10 шагов и форма.
+ *
+ * Все поля сохраняют имена API (`/api/sendBrief`), логика — в
+ * src/scripts/forms/briefForm.ts. Обязательные блоки по манифесту:
+ * контакты, тип задачи (с вариантом «Свой»), бюджет и сроки (с «Своим»),
+ * дополнительная информация, поддержка и развитие.
+ */
+import Breadcrumbs from '../../ui/Breadcrumbs.astro';
+import Button from '../../ui/Button.astro';
+import Card from '../../ui/Card.astro';
+import Field from '../../ui/Field.astro';
+import Checkbox from '../../ui/Checkbox.astro';
+import ChoiceGroup from '../../ui/ChoiceGroup.astro';
+import Icon from '../../ui/Icon.astro';
+import { CONTACTS, localePath, type Lang } from '../../../lib/nav';
+import { useTranslations } from '../../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const homeHref = localePath(lang, '/');
+const briefHref = localePath(lang, '/brief/');
+const turnstileSiteKey = String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA');
+
+const steps = [
+  { id: 'step-1', label: t('brief_step_1') },
+  { id: 'step-2', label: t('brief_step_2') },
+  { id: 'step-3', label: t('brief_step_3') },
+  { id: 'step-4', label: t('brief_step_4') },
+  { id: 'step-5', label: t('brief_step_5') },
+  { id: 'step-6', label: t('brief_step_6') },
+  { id: 'step-7', label: t('brief_step_7') },
+  { id: 'step-8', label: t('brief_step_8') },
+  { id: 'step-9', label: t('brief_step_9') },
+  { id: 'step-10', label: t('brief_step_10') },
+];
+
+const contactMethods = [
+  { value: 'Telegram', label: 'Telegram' },
+  { value: 'WhatsApp', label: 'WhatsApp' },
+  { value: 'Email', label: 'Email' },
+  { value: 'Call', label: t('brief_contact_call') },
+];
+
+const goals = [
+  { value: 'Selling goods or services online', label: t('brief_goal_1') },
+  { value: 'Lead generation', label: t('brief_goal_2') },
+  { value: 'Corporate presence', label: t('brief_goal_3') },
+  { value: 'Information portal or blog', label: t('brief_goal_4') },
+  { value: 'Internal process automation', label: t('brief_goal_5') },
+];
+
+const siteTypes = [
+  { value: 'Website', label: t('brief_site_type_1') },
+  { value: 'Online Store', label: t('brief_site_type_2') },
+  { value: 'Web Service / SaaS', label: t('brief_site_type_3') },
+  { value: 'Telegram Mini App', label: t('brief_site_type_4') },
+  { value: 'Bot / Parser', label: t('brief_site_type_5') },
+  { value: 'Automation & Integrations', label: t('brief_site_type_6') },
+  { value: 'AI Solution', label: t('brief_site_type_7') },
+  { value: 'Need consultation', label: t('brief_site_type_8') },
+  { value: 'Other', label: t('brief_site_type_other') },
+];
+
+const features = [
+  { value: 'Catalog / Showcase', label: t('brief_feat_1') },
+  { value: 'Blog / News / SEO', label: t('brief_feat_2') },
+  { value: 'User Account & Roles', label: t('brief_feat_3') },
+  { value: 'Cart & Online Payments', label: t('brief_feat_4') },
+  { value: 'Calculator / Configurator', label: t('brief_feat_5') },
+  { value: 'Multilingual', label: t('brief_feat_6') },
+  { value: 'Integrations', label: t('brief_feat_7') },
+  { value: 'Bot & Notifications', label: t('brief_feat_8') },
+  { value: 'AI Features', label: t('brief_feat_9') },
+  { value: 'other', label: t('brief_feat_other') },
+];
+
+const identities = [
+  { value: 'Yes, have everything', label: t('brief_identity_1') },
+  { value: 'Only logo', label: t('brief_identity_2') },
+  { value: 'No, need development', label: t('brief_identity_3') },
+];
+
+const contentProviders = [
+  { value: 'We have ready content', label: t('brief_content_1') },
+  { value: 'We will prepare content', label: t('brief_content_2') },
+  { value: 'Need help with content', label: t('brief_content_3') },
+];
+
+const hostingOptions = [
+  { value: 'Yes, have', label: t('brief_domain_hosting_1') },
+  { value: 'No, need help', label: t('brief_domain_hosting_2') },
+];
+
+const budgets = [
+  { value: 'Up to $100', label: t('brief_budget_micro') },
+  { value: 'Up to $500', label: t('brief_budget_mini') },
+  { value: 'Up to $1000', label: t('brief_budget_1') },
+  { value: '$1000 - $3000', label: t('brief_budget_2') },
+  { value: '$3000 - $7000', label: t('brief_budget_3') },
+  { value: '$7000 - $15000', label: t('brief_budget_4') },
+  { value: 'Over $15000', label: t('brief_budget_5') },
+  { value: 'To be discussed', label: t('brief_budget_6') },
+];
+
+const deadlines = [
+  { value: '1–3 days', label: t('brief_deadline_1') },
+  { value: '1–2 weeks', label: t('brief_deadline_2') },
+  { value: '3–4 weeks', label: t('brief_deadline_3') },
+  { value: 'Flexible', label: t('brief_deadline_4') },
+  { value: 'Other', label: t('brief_deadline_custom') },
+];
+
+const supportOptions = [
+  { value: 'Technical support', label: t('brief_support_1') },
+  { value: 'Further development', label: t('brief_support_2') },
+  { value: 'Not required at this stage', label: t('brief_support_3') },
+  { value: 'Hard to answer', label: t('brief_support_4') },
+];
+---
+
+<div class="brief-page">
+  <section class="ds-section">
+    <div class="ds-container ds-stack ds-stack--lg">
+      <Breadcrumbs
+        items={[
+          { label: t('breadcrumb_home'), href: homeHref },
+          { label: t('nav_brief') },
+        ]}
+      />
+
+      <div class="brief-hero">
+        <div class="brief-hero__text">
+          <h1 class="ds-display-lg brief-hero__title" set:html={t('brief_title')} />
+          <p class="ds-body-lg">{t('brief_subtitle')}</p>
+        </div>
+
+        <div class="brief-progress">
+          <div class="brief-progress__row">
+            <span
+              id="brief-progress-text"
+              class="ds-label-sm ds-accent"
+              data-pattern={t('brief_progress_pattern')}
+            >
+              {t('brief_progress_pattern').replace('{n}', '1').replace('{total}', '10').replace('{pct}', '10')}
+            </span>
+          </div>
+          <div class="brief-progress__track">
+            <div id="brief-progress-fill" class="brief-progress__fill" style="width: 10%"></div>
+          </div>
+        </div>
+      </div>
+
+      <Card padding="lg">
+        <div class="brief-express">
+          <div class="ds-stack ds-stack--sm">
+            <span class="ds-label-sm ds-accent">{t('brief_express_badge')}</span>
+            <h2 class="ds-title-md">{t('brief_express_title')}</h2>
+            <p class="ds-body-md">{t('brief_express_text')}</p>
+          </div>
+          <Button href={CONTACTS.telegramUrl} variant="secondary" target="_blank" icon="send">
+            {t('brief_express_cta')}
+          </Button>
+        </div>
+      </Card>
+    </div>
+  </section>
+
+  <section class="ds-section ds-section--flush">
+    <div class="ds-container brief-layout">
+      <aside class="brief-sidebar" aria-label={t('brief_structure_label')}>
+        <Card padding="lg" class="brief-sidebar__card">
+          <span class="ds-label-sm ds-accent">{t('brief_structure_label')}</span>
+          <ol class="brief-sidebar__list">
+            {
+              steps.map((step, index) => (
+                <li>
+                  <a
+                    class="brief-sidebar__link"
+                    href={`#${step.id}`}
+                    data-brief-nav
+                    data-target={step.id}
+                  >
+                    <span class="brief-sidebar__index ds-label-sm">{index + 1}</span>
+                    <span class="ds-body-md">{step.label.replace(/^\d+\.\s*/, '')}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </Card>
+      </aside>
+
+      <form
+        id="brief-form"
+        class="brief-form"
+        data-lang={lang}
+        data-turnstile-alert={t('brief_alert_turnstile')}
+        novalidate
+      >
+        <div id="step-1" class="form-block" data-step="1">
+          <Card padding="xl" class="ds-stack ds-stack--lg">
+            <div class="brief-block__head">
+              <h2 class="ds-headline-md">{t('brief_step_1')}</h2>
+              <span class="ds-label-sm ds-muted">{t('brief_required_step')}</span>
+            </div>
+            <div class="brief-grid">
+              <Field
+                name="company_name"
+                id="company_name"
+                label={t('brief_company_name')}
+                required
+              />
+              <Field
+                name="contacts"
+                id="contacts"
+                label={t('brief_contacts')}
+                placeholder={t('home_form_contact_placeholder')}
+                icon="mail"
+                required
+              />
+            </div>
+            <ChoiceGroup
+              name="preferred_contact"
+              legend={t('brief_contact_method')}
+              options={contactMethods}
+              required
+              columns={3}
+            />
+          </Card>
+        </div>
+
+        <div id="step-2" class="form-block" data-step="2">
+          <Card padding="xl" class="ds-stack ds-stack--lg">
+            <h2 class="ds-headline-md">{t('brief_step_2')}</h2>
+            <Field
+              name="business_sphere"
+              id="business_sphere"
+              as="textarea"
+              label={t('brief_business_sphere')}
+              rows={3}
+              required
+            />
+            <div class="brief-grid">
+              <Field name="current_site" id="current_site" label={t('brief_current_site')} placeholder={t('brief_placeholder_url')} />
+              <Field
+                name="competitors"
+                id="competitors"
+                label={t('brief_competitors')}
+                placeholder={t('brief_competitors_placeholder')}
+              />
+            </div>
+          </Card>
+        </div>
+
+        <div id="step-3" class="form-block" data-step="3">
+          <Card padding="xl" class="ds-stack ds-stack--lg">
+            <h2 class="ds-headline-md">{t('brief_step_3')}</h2>
+            <ChoiceGroup
+              name="project_goal"
+              legend={t('brief_goals_title')}
+              options={goals}
+              required
+              columns={2}
+            />
+            <Field name="success_metrics" id="success_metrics" label={t('brief_success_metrics')} />
+          </Card>
+        </div>
+
+        <div id="step-4" class="form-block" data-step="4">
+          <Card padding="xl" class="ds-stack ds-stack--lg">
+            <h2 class="ds-headline-md">{t('brief_step_4')}</h2>
+            <Field name="target_audience" id="target_audience" as="textarea" label={t('brief_target_audience')} rows={3} />
+            <Field
+              name="user_action"
+              id="user_action"
+              label={t('brief_user_action')}
+              placeholder={t('brief_user_action_placeholder')}
+            />
+          </Card>
+        </div>
+
+        <div id="step-5" class="form-block" data-step="5">
+          <Card padding="xl" class="ds-stack ds-stack--lg">
+            <h2 class="ds-headline-md">{t('brief_step_5')}</h2>
+            <ChoiceGroup
+              name="site_type"
+              legend={t('brief_site_type')}
+              type="checkbox"
+              options={siteTypes}
+              hint={t('brief_site_type_hint')}
+              required
+              columns={2}
+              other={{
+                name: 'site_type_other',
+                label: t('brief_site_type_other'),
+                placeholder: t('brief_site_type_other_placeholder'),
+              }}
+            />
+            <ChoiceGroup
+              name="features"
+              legend={t('brief_functionality')}
+              type="checkbox"
+              options={features}
+              hint={t('brief_functionality_hint')}
+              columns={2}
+              other={{
+                name: 'features_other',
+                label: t('brief_feat_other'),
+                placeholder: t('brief_feat_other_placeholder'),
+                triggerValue: 'other',
+              }}
+            />
+          </Card>
+        </div>
+
+        <div id="step-6" class="form-block" data-step="6">
+          <Card padding="xl" class="ds-stack ds-stack--lg">
+            <h2 class="ds-headline-md">{t('brief_step_6')}</h2>
+            <ChoiceGroup name="brand_identity" legend={t('brief_identity')} options={identities} columns={3} />
+            <Field
+              name="design_examples"
+              id="design_examples"
+              as="textarea"
+              label={t('brief_design_examples')}
+              placeholder={t('brief_design_placeholder')}
+              rows={3}
+            />
+            <ChoiceGroup name="content_provider" legend={t('brief_content')} options={contentProviders} columns={3} />
+          </Card>
+        </div>
+
+        <div id="step-7" class="form-block" data-step="7">
+          <Card padding="xl" class="ds-stack ds-stack--lg">
+            <h2 class="ds-headline-md">{t('brief_step_7')}</h2>
+            <ChoiceGroup name="hosting_domain" legend={t('brief_domain_hosting')} options={hostingOptions} columns={2} />
+            <Field
+              name="integrations"
+              id="integrations"
+              as="textarea"
+              label={t('brief_integrations')}
+              placeholder={t('brief_integrations_placeholder')}
+              rows={3}
+            />
+          </Card>
+        </div>
+
+        <div id="step-8" class="form-block" data-step="8">
+          <Card padding="xl" class="ds-stack ds-stack--lg">
+            <h2 class="ds-headline-md">{t('brief_step_8')}</h2>
+            <ChoiceGroup
+              name="budget"
+              legend={t('brief_budget')}
+              options={budgets}
+              columns={3}
+            />
+            <ChoiceGroup
+              name="deadline"
+              legend={t('brief_deadline')}
+              options={deadlines}
+              columns={3}
+              other={{
+                name: 'deadline_custom',
+                label: t('brief_deadline_custom_label'),
+                placeholder: t('brief_deadline_custom_label'),
+              }}
+            />
+          </Card>
+        </div>
+
+        <div id="step-9" class="form-block" data-step="9">
+          <Card padding="xl" class="ds-stack ds-stack--lg">
+            <h2 class="ds-headline-md">{t('brief_step_9')}</h2>
+            <Field
+              name="additional_info"
+              id="additional_info"
+              as="textarea"
+              label={t('brief_additional_info')}
+              rows={4}
+            />
+          </Card>
+        </div>
+
+        <div id="step-10" class="form-block" data-step="10">
+          <Card padding="xl" class="ds-stack ds-stack--lg">
+            <h2 class="ds-headline-md">{t('brief_step_10')}</h2>
+            <ChoiceGroup
+              name="support"
+              legend={t('brief_support_title')}
+              type="checkbox"
+              options={supportOptions}
+              columns={2}
+            />
+          </Card>
+
+          <Card padding="xl" class="ds-stack ds-stack--lg">
+            <Checkbox name="consent" id="legal-consent" required>
+              {t('form_consent_prefix')}{' '}
+              <a href={localePath(lang, '/legal/public-offer/')}>{t('form_consent_offer')}</a>{' '}
+              {t('form_consent_and')}{' '}
+              <a href={localePath(lang, '/legal/privacy-policy/')}>{t('form_consent_data')}</a>.
+            </Checkbox>
+
+            <p id="consent-error" class="brief-error hidden">{t('form_consent_required')}</p>
+
+            <div class="brief-submit">
+              <Button type="submit" id="brief-submit" icon="arrow-right" iconPosition="end">
+                {t('brief_submit')}
+              </Button>
+              <span id="brief-spinner" class="brief-spinner" hidden aria-hidden="true"></span>
+              <div class="brief-turnstile">
+                <div
+                  class="cf-turnstile"
+                  data-sitekey={turnstileSiteKey}
+                  data-theme="auto"
+                  data-appearance="interaction-only"
+                ></div>
+              </div>
+            </div>
+          </Card>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<script>
+  import '../../../scripts/forms/briefForm';
+</script>
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
+
+<style>
+  .brief-hero {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-lg);
+    align-items: end;
+  }
+
+  .brief-hero__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-md);
+    min-width: 0;
+  }
+
+  .brief-hero__title {
+    margin: 0;
+  }
+
+  /* Legacy-акцент из i18n: <span class="gradient-text"> */
+  .brief-hero__title :global(.gradient-text) {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: var(--ds-color-primary);
+  }
+
+  .brief-progress {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+    min-width: 220px;
+  }
+
+  .brief-progress__row {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .brief-progress__track {
+    height: 6px;
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-surface-high);
+    overflow: hidden;
+  }
+
+  .brief-progress__fill {
+    height: 100%;
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-primary);
+    transition: width var(--ds-duration-surface) var(--ds-ease-surface);
+  }
+
+  .brief-express {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gutter-lg);
+  }
+
+  .brief-express > :first-child {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+
+  .brief-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-xl);
+    align-items: start;
+  }
+
+  .brief-sidebar {
+    min-width: 0;
+  }
+
+  .brief-sidebar__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-md);
+  }
+
+  .brief-sidebar__list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .brief-sidebar__link {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gutter-sm);
+    padding: 6px 8px;
+    border-radius: var(--ds-radius-sm);
+    color: var(--ds-color-on-surface-variant);
+    text-decoration: none;
+    transition: var(--ds-transition-state);
+  }
+
+  .brief-sidebar__link:hover {
+    color: var(--ds-color-on-surface);
+    background: var(--ds-color-surface-low);
+  }
+
+  .brief-sidebar__link[aria-current='step'] {
+    color: var(--ds-color-primary);
+    background: var(--ds-color-primary-container);
+  }
+
+  .brief-sidebar__index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex: none;
+    border-radius: var(--ds-radius-full);
+    border: 1px solid var(--ds-color-outline-variant);
+    background: var(--ds-color-surface-low);
+  }
+
+  .brief-sidebar__link[aria-current='step'] .brief-sidebar__index {
+    border-color: var(--ds-color-primary);
+    background: var(--ds-color-primary);
+    color: var(--ds-color-on-primary);
+  }
+
+  .brief-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-lg);
+    min-width: 0;
+  }
+
+  .brief-block__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .brief-block__head h2 {
+    margin: 0;
+  }
+
+  .brief-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-md);
+  }
+
+  .brief-error {
+    margin: 0;
+    color: var(--ds-color-error);
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-label-sm-size);
+    line-height: var(--ds-label-sm-line);
+  }
+
+  .brief-submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-gutter-md);
+  }
+
+  .brief-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--ds-color-outline);
+    border-top-color: var(--ds-color-primary);
+    border-radius: var(--ds-radius-full);
+    animation: brief-spin 0.8s linear infinite;
+  }
+
+  .brief-turnstile {
+    margin-left: auto;
+  }
+
+  @keyframes brief-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (min-width: 768px) {
+    .brief-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .brief-hero {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    }
+
+    .brief-layout {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    }
+
+    .brief-sidebar {
+      position: sticky;
+      top: 96px;
+    }
+  }
+</style>

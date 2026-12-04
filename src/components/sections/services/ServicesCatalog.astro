@@ -1,0 +1,188 @@
+---
+/**
+ * Каталог услуг (страница «Услуги»): hero с форматом работы, шесть направлений
+ * и организационный FAQ.
+ *
+ * Данные — src/data/services.ts (те же, что на детальных страницах услуг).
+ * Форма заявки — общий ContactSection.
+ */
+import Button from '../../ui/Button.astro';
+import Card from '../../ui/Card.astro';
+import Icon from '../../ui/Icon.astro';
+import Breadcrumbs from '../../ui/Breadcrumbs.astro';
+import SectionHeader from '../../ui/SectionHeader.astro';
+import Accordion from '../../ui/Accordion.astro';
+import ContactSection from '../shared/ContactSection.astro';
+import { SERVICE_INDEX_FAQ, services, servicePath, shortDuration, type Lang } from '../../../data/services';
+import { iconForFa } from '../../../lib/serviceIcons';
+import { CONTACTS, localePath } from '../../../lib/nav';
+import { getLangFromUrl, useTranslations } from '../../../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url) as Lang;
+const t = useTranslations(lang);
+
+/** Порядок карточек — как в макете: AI, SaaS, боты, Mini Apps, магазины, сайты. */
+const order = ['ai', 'saas', 'bots', 'tma', 'shop', 'websites'] as const;
+
+const cards = order
+  .map((id) => services.find((service) => service.id === id))
+  .filter((service): service is (typeof services)[number] => Boolean(service))
+  .map((service) => {
+    const pricing = service.pricing[lang];
+    const termFact = pricing.facts.find((fact) => /^(Срок|Timeline)$/i.test(fact.k))?.v ?? '';
+    return {
+      id: service.id,
+      href: servicePath(service.id, lang),
+      title: service.schema.serviceName[lang],
+      description: service.hero[lang].subtitle,
+      icon: iconForFa(service.features[lang][0]?.icon ?? service.section[lang].icon),
+      price: pricing.tiers[0]?.value ?? '',
+      term: shortDuration(termFact),
+    };
+  });
+
+const faq = SERVICE_INDEX_FAQ[lang].map((item, index) => ({
+  id: `services-faq-${index + 1}`,
+  question: item.q,
+  answer: item.a,
+}));
+---
+
+<section class="ds-section">
+  <div class="ds-container ds-stack ds-stack--xl">
+    <Breadcrumbs
+      items={[
+        { label: t('breadcrumb_home'), href: localePath(lang, '/') },
+        { label: t('nav_services') },
+      ]}
+    />
+
+    <div class="services-hero">
+      <div class="services-hero__text">
+        <h1 class="ds-display-lg">
+          {t('services_h1_lead')} <span class="ds-accent">{t('services_h1_accent')}</span>
+        </h1>
+        <p class="ds-body-lg">{t('services_lead')}</p>
+        <div class="ds-row">
+          <Button href={localePath(lang, '/brief/')} variant="primary">{t('home_cta_primary')}</Button>
+          <Button href={CONTACTS.telegramUrl} variant="secondary" target="_blank" icon="send">
+            {t('home_contact_telegram')}
+          </Button>
+        </div>
+      </div>
+
+      <Card padding="lg" class="services-hero__format">
+        <span class="ds-label-sm ds-accent">{t('services_format_label')}</span>
+        <span class="ds-title-md">{t('services_format_title')}</span>
+        <p class="ds-body-md">{t('services_format_desc')}</p>
+      </Card>
+    </div>
+  </div>
+</section>
+
+<section class="ds-section">
+  <div class="ds-container ds-stack ds-stack--xl">
+    <SectionHeader
+      title={t('services_grid_title')}
+      accent={t('services_grid_accent')}
+      description={t('services_grid_desc')}
+    />
+
+    <div class="ds-grid ds-grid--3">
+      {
+        cards.map((card) => (
+          <Card variant="action" padding="lg" href={card.href}>
+            <div class="services-card__top">
+              <Icon name={card.icon} size={22} class="ds-accent" />
+              <span class="ds-label-sm ds-muted">
+                {card.term ? `${card.term} • ${card.price}` : card.price}
+              </span>
+            </div>
+            <h2 class="ds-title-md ds-card__title">{card.title}</h2>
+            <p class="ds-body-md">{card.description}</p>
+            <Fragment slot="footer">
+              <span class="ds-link">
+                {t('services_learn_more')}
+                <Icon name="arrow-right" size={14} />
+              </span>
+            </Fragment>
+          </Card>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<section class="ds-section">
+  <div class="ds-container services-faq">
+    <div class="services-faq__intro">
+      <h2 class="ds-headline-lg">
+        {t('services_faq_title')} <span class="ds-accent">{t('services_faq_accent')}</span>
+      </h2>
+      <p class="ds-body-md">{t('services_faq_desc')}</p>
+    </div>
+    <Accordion items={faq} name="services-faq" class="services-faq__list" />
+  </div>
+</section>
+
+<ContactSection />
+
+<style>
+  .services-hero {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-xl);
+    align-items: end;
+  }
+
+  .services-hero__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-lg);
+    min-width: 0;
+  }
+
+  .services-hero__text h1 {
+    margin: 0;
+  }
+
+  .services-hero__format {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .services-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .services-faq {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-xl);
+  }
+
+  .services-faq__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .services-faq__intro h2 {
+    margin: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .services-hero {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    }
+
+    .services-faq {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      align-items: start;
+    }
+  }
+</style>

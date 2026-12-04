@@ -1,0 +1,56 @@
+---
+/**
+ * Главная · Избранные проекты.
+ * Три карточки-ссылки: превью из коллекции `projects`, стек в моно, описание.
+ */
+import { getEntry } from 'astro:content';
+import Icon from '../../ui/Icon.astro';
+import SectionHeader from '../../ui/SectionHeader.astro';
+import ProjectCard from '../../project/ProjectCard.astro';
+import { HOME_PROJECT_CARDS } from '../../../data/home';
+import { CONTACTS, localePath, type Lang } from '../../../lib/nav';
+import { getLangFromUrl, useTranslations } from '../../../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url) as Lang;
+const t = useTranslations(lang);
+
+const projects = await Promise.all(
+  HOME_PROJECT_CARDS.map(async (card) => {
+    const entry = await getEntry('projects', `${lang}/${card.slug}`);
+    if (!entry) throw new Error(`Missing selected project: ${lang}/${card.slug}`);
+    return { ...card, entry };
+  }),
+);
+---
+
+<section class="ds-section" id="projects" aria-labelledby="home-projects-title">
+  <div class="ds-container ds-stack ds-stack--xl">
+    <SectionHeader
+      id="home-projects-title"
+      title={t('home_projects_title')}
+      accent={t('home_projects_accent')}
+      actionLabel={t('home_projects_all')}
+      actionHref={localePath(lang, '/project/')}
+    />
+
+    <div class="ds-grid ds-grid--3">
+      {
+        projects.map((project) => (
+          <ProjectCard
+            project={project.entry}
+            lang={lang}
+            name={project.name[lang]}
+            summary={project.summary[lang]}
+            withMedia
+            showCta={false}
+          />
+        ))
+      }
+    </div>
+
+    <a class="ds-link ds-link--muted" href={CONTACTS.appsUrl} target="_blank" rel="noopener noreferrer">
+      {t('home_projects_note')}
+      <Icon name="arrow-up-right" size={14} />
+    </a>
+  </div>
+</section>

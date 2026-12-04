@@ -1,0 +1,58 @@
+---
+/**
+ * Главная · Направления работы.
+ * Три компактные карточки услуг: иконка + срок/цена, название, описание, действие.
+ */
+import Card from '../../ui/Card.astro';
+import Icon from '../../ui/Icon.astro';
+import SectionHeader from '../../ui/SectionHeader.astro';
+import { HOME_SERVICE_CARDS } from '../../../data/home';
+import { localePath, type Lang } from '../../../lib/nav';
+import { getLangFromUrl, useTranslations } from '../../../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url) as Lang;
+const t = useTranslations(lang);
+---
+
+<section class="ds-section" id="services" aria-labelledby="home-services-title">
+  <div class="ds-container ds-stack ds-stack--xl">
+    <SectionHeader
+      id="home-services-title"
+      title={t('home_services_title')}
+      accent={t('home_services_accent')}
+      description={t('home_services_desc')}
+      actionLabel={t('home_services_all')}
+      actionHref={localePath(lang, lang === 'ru' ? '/uslugi/' : '/services/')}
+    />
+
+    <div class="ds-grid ds-grid--3">
+      {
+        HOME_SERVICE_CARDS.map((card) => (
+          <Card variant="action" padding="lg">
+            <div class="home-services__top">
+              <Icon name={card.icon} size={22} class="ds-accent" />
+              <span class="ds-label-sm ds-muted">{card.meta[lang]}</span>
+            </div>
+            <h3 class="ds-title-md ds-card__title">{card.title[lang]}</h3>
+            <p class="ds-body-md">{card.description[lang]}</p>
+            <Fragment slot="footer">
+              <a class="ds-link" href={card.path[lang]}>
+                {card.action[lang]}
+                <Icon name="arrow-right" size={14} />
+              </a>
+            </Fragment>
+          </Card>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .home-services__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gutter-sm);
+  }
+</style>

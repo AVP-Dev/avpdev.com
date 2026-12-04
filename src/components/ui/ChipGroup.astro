@@ -1,0 +1,101 @@
+---
+/**
+ * ChipGroup — интерактивные фильтры-чипы (Проекты, Услуги, Блог, FAQ).
+ *
+ * Контракт (реализован src/scripts/ui/chips.ts, ничего не дублируется на страницах):
+ *  - группа:      data-chip-group="<groupId>"
+ *  - чип:         data-chip="<value>" + aria-pressed
+ *  - фильтруемые: data-filter-group="<groupId>" data-filter-tags="ai,saas"
+ *
+ * Клик по чипу переключает активное состояние, скрывает несовпадающие элементы
+ * и публикует событие `chips:change` с detail { groupId, value }.
+ * «Все» = чип с value="all" (по умолчанию активен).
+ */
+interface Chip {
+  value: string;
+  label: string;
+  count?: number;
+}
+
+interface Props {
+  groupId: string;
+  items: Chip[];
+  active?: string;
+  label: string;
+  class?: string;
+}
+
+const { groupId, items, active = 'all', label, class: className = '' } = Astro.props;
+---
+
+<div
+  class:list={['ds-chips', className]}
+  role="group"
+  aria-label={label}
+  data-chip-group={groupId}
+>
+  {
+    items.map((item) => (
+      <button
+        type="button"
+        class="ds-chip"
+        data-chip={item.value}
+        aria-pressed={item.value === active ? 'true' : 'false'}
+      >
+        <span class="ds-chip__label">{item.label}</span>
+        {typeof item.count === 'number' && <span class="ds-chip__count">{item.count}</span>}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  import '../../scripts/ui/chips';
+</script>
+
+<style>
+  .ds-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .ds-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-gutter-xs);
+    padding: 8px 16px;
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-surface-container);
+    color: var(--ds-color-on-surface-variant);
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-label-lg-size);
+    line-height: var(--ds-label-lg-line);
+    font-weight: var(--ds-label-lg-weight);
+    cursor: pointer;
+    transition: var(--ds-transition-state);
+  }
+
+  .ds-chip:hover {
+    color: var(--ds-color-on-surface);
+    border-color: var(--ds-color-outline);
+  }
+
+  .ds-chip[aria-pressed='true'] {
+    background: var(--ds-color-primary);
+    border-color: var(--ds-color-primary);
+    color: var(--ds-color-on-primary);
+  }
+
+  .ds-chip__count {
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-label-sm-size);
+    opacity: 0.7;
+  }
+
+  .ds-chip:focus-visible {
+    outline: 2px solid var(--ds-color-primary);
+    outline-offset: 3px;
+  }
+</style>

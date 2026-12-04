@@ -1,0 +1,168 @@
+---
+/**
+ * Каталог проектов (страница «Проекты»): hero со статистикой, собственные
+ * продукты и прикладные кейсы с фильтрами.
+ *
+ * Данные — коллекция `projects`; классификация продуктов и групп фильтра —
+ * src/data/projects.ts. Фильтрация работает через общий контракт ChipGroup
+ * (data-chip-group / data-filter-group), без собственного JS на странице.
+ */
+import { getCollection } from 'astro:content';
+import Button from '../../ui/Button.astro';
+import Card from '../../ui/Card.astro';
+import ChipGroup from '../../ui/ChipGroup.astro';
+import SectionHeader from '../../ui/SectionHeader.astro';
+import ProjectCard from '../../project/ProjectCard.astro';
+import { OWN_PRODUCT_SLUGS, PROJECT_FILTER_GROUPS, filterTagsForCategory } from '../../../data/projects';
+import { services } from '../../../data/services';
+import { CONTACTS, localePath, type Lang } from '../../../lib/nav';
+import { getLangFromUrl, useTranslations } from '../../../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url) as Lang;
+const t = useTranslations(lang);
+
+const allProjects = await getCollection('projects', ({ id }) => id.startsWith(`${lang}/`));
+allProjects.sort((a, b) => new Date(b.data.publishDate).valueOf() - new Date(a.data.publishDate).valueOf());
+
+const slugOf = (id: string) => id.replace(/^(ru|en)\//, '').replace(/\.mdx?$/, '');
+
+const ownSlugs: readonly string[] = OWN_PRODUCT_SLUGS;
+
+const ownProjects = ownSlugs.flatMap((slug) => {
+  const found = allProjects.find((project) => slugOf(project.id) === slug);
+  return found ? [found] : [];
+});
+
+const appliedProjects = allProjects.filter((project) => !ownSlugs.includes(slugOf(project.id)));
+
+const chips = [
+  { value: 'all', label: t('projects_all_chip'), count: appliedProjects.length },
+  ...PROJECT_FILTER_GROUPS.map((group) => ({
+    value: group.value,
+    label: group.label[lang],
+    count: appliedProjects.filter((project) =>
+      filterTagsForCategory(project.data.category).includes(group.value),
+    ).length,
+  })),
+];
+
+const stats = [
+  { value: String(ownProjects.length), label: t('projects_stats_products'), accent: true },
+  { value: String(appliedProjects.length), label: t('projects_stats_deployments'), accent: false },
+  { value: String(services.length), label: t('projects_stats_directions'), accent: false },
+];
+---
+
+<section class="ds-section">
+  <div class="ds-container projects-hero">
+    <div class="projects-hero__text">
+      <h1 class="ds-display-lg">
+        {t('projects_h1_lead')} <span class="ds-accent">{t('projects_h1_accent')}</span>
+      </h1>
+      <p class="ds-body-lg">{t('projects_lead')}</p>
+
+      <div class="ds-row">
+        <Button href={localePath(lang, '/brief/')} variant="primary">{t('hero_cta')}</Button>
+        <Button href={CONTACTS.telegramUrl} variant="secondary" target="_blank" icon="send">
+          {t('home_contact_telegram')}
+        </Button>
+      </div>
+    </div>
+
+    <Card padding="lg" class="projects-hero__stats">
+      <div class="ds-grid ds-grid--3 projects-hero__stats-grid">
+        {
+          stats.map((stat) => (
+            <div class="projects-hero__stat">
+              <span class:list={['ds-headline-md', stat.accent && 'ds-accent']}>{stat.value}</span>
+              <span class="ds-body-md">{stat.label}</span>
+            </div>
+          ))
+        }
+      </div>
+    </Card>
+  </div>
+</section>
+
+{
+  ownProjects.length > 0 && (
+    <section class="ds-section" id="own-products">
+      <div class="ds-container ds-stack ds-stack--xl">
+        <SectionHeader
+          title={t('projects_own_title')}
+          accent={t('projects_own_accent')}
+          description={t('projects_own_desc')}
+          actionLabel={t('projects_own_all')}
+          actionHref={CONTACTS.appsUrl}
+        />
+
+        <div class="ds-grid ds-grid--3">
+          {ownProjects.map((project) => (
+            <ProjectCard project={project} lang={lang} withMedia />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<section class="ds-section ds-section--flush" id="projects">
+  <div class="ds-container ds-stack ds-stack--xl">
+    <SectionHeader
+      title={t('projects_applied_title')}
+      accent={t('projects_applied_accent')}
+      description={t('projects_applied_desc')}
+    />
+
+    <ChipGroup groupId="projects" items={chips} label={t('projects_filter_label')} />
+
+    <div class="ds-grid ds-grid--3">
+      {
+        appliedProjects.map((project) => (
+          <ProjectCard
+            project={project}
+            lang={lang}
+            withMedia={project.data.featured}
+            filterGroup="projects"
+          />
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .projects-hero {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-xl);
+    align-items: end;
+  }
+
+  .projects-hero__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-lg);
+    min-width: 0;
+  }
+
+  .projects-hero__text h1 {
+    margin: 0;
+  }
+
+  .projects-hero__stats-grid {
+    gap: var(--ds-gutter-md);
+  }
+
+  .projects-hero__stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  @media (min-width: 1024px) {
+    .projects-hero {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    }
+  }
+</style>

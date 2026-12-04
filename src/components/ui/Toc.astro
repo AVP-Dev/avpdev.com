@@ -1,0 +1,203 @@
+---
+/**
+ * Toc — оглавление документа.
+ *
+ * Desktop: sticky-сайдбар, активный пункт обновляется по позиции чтения.
+ * Mobile:  sticky-плашка с текущим разделом, раскрывает быстрый переход.
+ *
+ * Логика — src/scripts/ui/toc.ts (единая для блога и юридических страниц).
+ */
+interface TocItem {
+  id: string;
+  label: string;
+}
+
+interface Props {
+  items: TocItem[];
+  title: string;
+  mobileTitle: string;
+  class?: string;
+}
+
+const { items, title, mobileTitle, class: className = '' } = Astro.props;
+---
+
+<aside class:list={['ds-toc', className]} data-toc>
+  <!-- Mobile: компактная плашка -->
+  <details class="ds-toc__mobile">
+    <summary class="ds-toc__mobile-summary">
+      <span class="ds-toc__mobile-meta ds-label-sm">{mobileTitle}</span>
+      <span class="ds-toc__mobile-current" data-toc-current>{items[0]?.label ?? ''}</span>
+      <span class="ds-toc__chevron" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </span>
+    </summary>
+    <nav class="ds-toc__mobile-nav" aria-label={title}>
+      {
+        items.map((item) => (
+          <a class="ds-toc__mobile-link ds-body-md" href={`#${item.id}`} data-toc-link={item.id}>
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+  </details>
+
+  <!-- Desktop: sticky-сайдбар -->
+  <nav class="ds-toc__nav" aria-label={title}>
+    <span class="ds-toc__title ds-label-sm">{title}</span>
+    {
+      items.map((item, index) => (
+        <a
+          class="ds-toc__link"
+          href={`#${item.id}`}
+          data-toc-link={item.id}
+          aria-current={index === 0 ? 'true' : undefined}
+        >
+          <span class="ds-toc__index ds-label-sm">{String(index + 1).padStart(2, '0')}</span>
+          <span class="ds-toc__label">{item.label}</span>
+        </a>
+      ))
+    }
+  </nav>
+</aside>
+
+<script>
+  import '../../scripts/ui/toc';
+</script>
+
+<style>
+  .ds-toc {
+    position: relative;
+    min-width: 0;
+  }
+
+  /* --- Mobile --- */
+  .ds-toc__mobile {
+    position: relative;
+    z-index: 20;
+    margin-bottom: 0;
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius);
+    background: var(--ds-color-surface-container);
+  }
+
+  .ds-toc__mobile-summary {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gutter-sm);
+    padding: 10px var(--ds-gutter-md);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .ds-toc__mobile-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ds-toc__mobile-meta {
+    color: var(--ds-color-on-surface-variant);
+    white-space: nowrap;
+  }
+
+  .ds-toc__mobile-current {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-body-md-size);
+    line-height: var(--ds-body-md-line);
+    color: var(--ds-color-on-surface);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-toc__chevron {
+    color: var(--ds-color-on-surface-variant);
+    transition: transform var(--ds-duration-state) var(--ds-ease-state);
+  }
+
+  .ds-toc__mobile[open] .ds-toc__chevron {
+    transform: rotate(180deg);
+  }
+
+  .ds-toc__mobile-nav {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--ds-color-outline-variant);
+    padding: var(--ds-gutter-sm);
+  }
+
+  .ds-toc__mobile-link {
+    padding: 8px var(--ds-gutter-sm);
+    border-radius: var(--ds-radius-sm);
+    color: var(--ds-color-on-surface-variant);
+    text-decoration: none;
+  }
+
+  .ds-toc__mobile-link[aria-current='true'] {
+    color: var(--ds-color-primary);
+    background: var(--ds-color-surface-low);
+  }
+
+  /* --- Desktop --- */
+  .ds-toc__nav {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .ds-toc {
+      height: 100%;
+    }
+
+    .ds-toc__mobile {
+      display: none;
+    }
+
+    .ds-toc__nav {
+      position: sticky;
+      top: 96px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--ds-gutter-xs);
+      padding: var(--ds-gutter-lg);
+      border: 1px solid var(--ds-color-outline-variant);
+      border-radius: var(--ds-radius-card);
+      background: var(--ds-color-surface-container);
+    }
+
+    .ds-toc__title {
+      color: var(--ds-color-on-surface-variant);
+      margin-bottom: var(--ds-gutter-sm);
+      text-transform: uppercase;
+    }
+
+    .ds-toc__link {
+      display: flex;
+      align-items: baseline;
+      gap: var(--ds-gutter-sm);
+      padding: 6px 0;
+      color: var(--ds-color-on-surface-variant);
+      text-decoration: none;
+      font-family: var(--ds-font-body);
+      font-size: var(--ds-body-md-size);
+      line-height: var(--ds-body-md-line);
+      transition: var(--ds-transition-state);
+    }
+
+    .ds-toc__link:hover {
+      color: var(--ds-color-on-surface);
+    }
+
+    .ds-toc__link[aria-current='true'] {
+      color: var(--ds-color-primary);
+    }
+
+    .ds-toc__index {
+      color: inherit;
+      opacity: 0.6;
+    }
+  }
+</style>

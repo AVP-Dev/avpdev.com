@@ -1,94 +1,69 @@
 ---
-import TrustPageShell from '../../components/TrustPageShell.astro';
-import Contact from '../../components/sections/Contact.astro';
+// src/pages/[lang]/contacts.astro
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactsPage from '../../components/sections/contacts/ContactsPage.astro';
 import { TRUST_PAGES } from '../../data/trust-pages';
-import type { Lang } from '../../data/services';
-import { useTranslations } from '../../i18n/utils';
-import { incrementalCacheKey } from '../../utils/incrementalCacheKey';
+import { CONTACTS, type Lang } from '../../lib/nav';
 
 export const prerender = true;
 
 export async function getStaticPaths() {
-	return ['ru', 'en'].map((lang) => ({
-		params: { lang },
-		cacheKey: incrementalCacheKey({ lang }),
-	}));
+	return ['ru', 'en'].map((lang) => ({ params: { lang } }));
 }
 
-const { lang } = Astro.params;
-const currentLang = (lang === 'en' ? 'en' : 'ru') as Lang;
+const { lang } = Astro.params as { lang: Lang };
 const meta = TRUST_PAGES.contacts;
-const t = useTranslations(currentLang);
-
-const channels = [
-	{
-		name: 'Telegram',
-		value: '@AVP_Dev',
-		href: 'https://t.me/AVP_Dev',
-		icon: 'fa-brands fa-telegram',
-	},
-	{
-		name: 'WhatsApp',
-		value: '+375 29 121-73-71',
-		href: 'https://wa.me/375291217371',
-		icon: 'fa-brands fa-whatsapp',
-	},
-	{
-		name: 'Email',
-		value: 'contact@avpdev.com',
-		href: 'mailto:contact@avpdev.com',
-		icon: 'fa-solid fa-envelope',
-	},
-	{
-		name: 'GitHub',
-		value: 'github.com/AVP-Dev',
-		href: 'https://github.com/AVP-Dev',
-		icon: 'fa-brands fa-github',
-	},
-	{
-		name: 'LinkedIn',
-		value: 'linkedin.com/in/avp-dev',
-		href: 'https://www.linkedin.com/in/avp-dev/',
-		icon: 'fa-brands fa-linkedin-in',
-	},
-];
-
 const siteBase = 'https://avpdev.com';
+
 const schema = {
 	'@context': 'https://schema.org',
-	'@type': 'BreadcrumbList',
-	itemListElement: [
+	'@graph': [
 		{
-			'@type': 'ListItem',
-			position: 1,
-			name: currentLang === 'ru' ? 'Главная' : 'Home',
-			item: `${siteBase}/${currentLang}/`,
+			'@type': 'ContactPage',
+			name: meta.seoTitle[lang],
+			description: meta.seoDescription[lang],
+			inLanguage: lang === 'ru' ? 'ru-RU' : 'en-US',
+			url: `${siteBase}/${lang}/contacts/`,
+			mainEntity: {
+				'@type': 'Organization',
+				name: 'AVPdev',
+				email: CONTACTS.email,
+				telephone: CONTACTS.phone,
+				contactPoint: {
+					'@type': 'ContactPoint',
+					email: CONTACTS.email,
+					telephone: CONTACTS.phone,
+					contactType: 'customer service',
+					availableLanguage: ['Russian', 'English'],
+				},
+			},
 		},
 		{
-			'@type': 'ListItem',
-			position: 2,
-			name: meta.crumb[currentLang],
-			item: `${siteBase}/${currentLang}/contacts/`,
+			'@type': 'BreadcrumbList',
+			itemListElement: [
+				{
+					'@type': 'ListItem',
+					position: 1,
+					name: lang === 'ru' ? 'Главная' : 'Home',
+					item: `${siteBase}/${lang}/`,
+				},
+				{
+					'@type': 'ListItem',
+					position: 2,
+					name: meta.crumb[lang],
+					item: `${siteBase}/${lang}/contacts/`,
+				},
+			],
 		},
 	],
 };
 ---
 
-<TrustPageShell meta={meta} lang={currentLang} schema={schema} hideContact>
-	<address class="channels">
-		{channels.map((c) => (
-			<a
-				class="channel-card"
-				href={c.href}
-				target={c.href.startsWith('http') ? '_blank' : undefined}
-				rel={c.href.startsWith('http') ? 'noopener' : undefined}
-			>
-				<i class={c.icon} aria-hidden="true"></i>
-				<span class="channel-name">{c.name}</span>
-				<span class="channel-value">{c.value}</span>
-			</a>
-		))}
-	</address>
-	<p class="trust-p trust-gap">{t('contact_p')}</p>
-	<Contact />
-</TrustPageShell>
+<BaseLayout
+	title={meta.seoTitle[lang]}
+	description={meta.seoDescription[lang]}
+	isTranslationKey={false}
+	schema={schema}
+>
+	<ContactsPage lang={lang} />
+</BaseLayout>

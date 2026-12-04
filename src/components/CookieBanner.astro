@@ -1,16 +1,18 @@
 ---
 // src/components/CookieBanner.astro
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import Icon from './ui/Icon.astro';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
-const cookieText = t('cookie_text').replace('/privacy-policy', `/${lang}/legal/privacy-policy/`);
+// Ссылка на политику уже содержит локаль в i18n (cookie_text) — не переписываем её.
+const cookieText = t('cookie_text');
 ---
 <div id="cookie-banner" class="cookie-banner" role="dialog" aria-live="polite" aria-label={t('cookie_aria_label')}>
     <div class="cookie-content">
         <div class="cookie-icon">
-            <i class="fa-solid fa-cookie-bite"></i>
+            <Icon name="cookie" size={20} />
         </div>
         <p class="cookie-text" set:html={cookieText}></p>
     </div>
@@ -20,91 +22,92 @@ const cookieText = t('cookie_text').replace('/privacy-policy', `/${lang}/legal/p
 <style>
     .cookie-banner {
         position: fixed;
-        bottom: 24px;
-        left: 24px;
-        background: var(--primary-color);
-        backdrop-filter: blur(20px);
-        border: 1px solid var(--glass-border);
-        border-radius: 12px;
-        padding: 12px 16px;
+        bottom: var(--ds-gutter-lg);
+        left: var(--ds-gutter-lg);
+        z-index: var(--ds-z-toast);
         display: flex;
         align-items: center;
-        gap: 16px;
-        z-index: 10001;
-        transform: translateX(-150%);
-        transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
-        box-shadow: var(--card-shadow);
-        max-width: 400px;
+        gap: var(--ds-gutter-md);
+        max-width: 440px;
+        padding: var(--ds-gutter-md) var(--ds-gutter-lg);
+        background: var(--ds-color-surface-container);
+        border: 1px solid var(--ds-color-outline-variant);
+        border-radius: var(--ds-radius-lg);
+        box-shadow: none;
+        backdrop-filter: none;
+        transform: translateY(150%);
+        transition: transform var(--ds-duration-surface) var(--ds-ease-surface);
     }
 
     .cookie-banner.show {
-        transform: translateX(0);
+        transform: translateY(0);
     }
 
     .cookie-content {
         display: flex;
-        align-items: center;
-        gap: 12px;
+        align-items: flex-start;
+        gap: var(--ds-gutter-sm);
+        min-width: 0;
     }
 
     .cookie-icon {
-        color: var(--accent-color-start);
-        font-size: 1.25rem;
-        flex-shrink: 0;
+        display: inline-flex;
+        flex: none;
+        margin-top: 2px;
+        color: var(--ds-color-primary);
     }
 
     .cookie-text {
-        font-size: 0.8rem;
-        font-weight: 500;
-        color: var(--text-color);
-        line-height: 1.4;
         margin: 0;
+        font-family: var(--ds-font-body);
+        font-size: var(--ds-body-md-size);
+        line-height: var(--ds-body-md-line);
+        color: var(--ds-color-on-surface-variant);
     }
 
     :global(.cookie-text a) {
-        color: var(--accent-color-start);
+        color: var(--ds-color-primary);
         text-decoration: underline;
-        font-weight: 700;
+        text-underline-offset: 2px;
+        font-weight: var(--ds-weight-semibold);
     }
 
     .cookie-button {
-        background: var(--text-color);
-        color: var(--bg-color);
-        border: none;
-        padding: 8px 16px;
-        border-radius: 6px;
-        font-size: 0.75rem;
-        font-weight: 800;
+        flex: none;
+        min-height: 40px;
+        padding: 8px 20px;
+        border: 1px solid var(--ds-color-primary);
+        border-radius: var(--ds-radius-full);
+        background: var(--ds-color-primary);
+        color: var(--ds-color-on-primary);
+        font-family: var(--ds-font-body);
+        font-size: var(--ds-label-lg-size);
+        line-height: var(--ds-label-lg-line);
+        font-weight: var(--ds-label-lg-weight);
         cursor: pointer;
-        transition: all 0.2s ease;
+        transition: var(--ds-transition-state);
         white-space: nowrap;
     }
 
     .cookie-button:hover {
-        transform: scale(1.05);
-        opacity: 0.9;
+        background: var(--ds-color-primary-hover);
+        border-color: var(--ds-color-primary-hover);
     }
 
     @media (max-width: 640px) {
         .cookie-banner {
-            bottom: 0;
-            left: 0;
-            right: 0;
+            left: var(--ds-gutter-md);
+            right: var(--ds-gutter-md);
+            bottom: var(--ds-gutter-md);
             max-width: none;
-            border-radius: 12px 12px 0 0;
-            transform: translateY(150%);
-            padding: 16px;
             flex-direction: column;
-            gap: 12px;
-        }
-
-        .cookie-banner.show {
-            transform: translateY(0);
+            align-items: stretch;
+            gap: var(--ds-gutter-md);
+            padding: var(--ds-gutter-md);
         }
 
         .cookie-button {
             width: 100%;
-            padding: 12px;
         }
     }
 </style>

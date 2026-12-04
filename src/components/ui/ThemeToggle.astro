@@ -1,0 +1,39 @@
+---
+/**
+ * ThemeToggle — переключатель Dark/Light.
+ *
+ * Разметка не меняется скриптом (никакой замены иконок в main.ts):
+ * обе иконки в DOM, показ управляется темой через CSS.
+ * Класс `theme-switcher` — публичный хук для существующей темы-логики.
+ */
+import IconButton from './IconButton.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  label: string;
+  class?: string;
+}
+
+const { label, class: className = '' } = Astro.props;
+---
+
+<IconButton label={label} class:list={['theme-switcher', className]} size={36}>
+  <Icon name="sun" size={18} class="theme-glyph theme-glyph--sun" />
+  <Icon name="moon" size={18} class="theme-glyph theme-glyph--moon" />
+  <span class="ds-visually-hidden" data-theme-state></span>
+</IconButton>
+
+<style is:global>
+  /* Тёмная тема (по умолчанию): показываем солнце — «переключить на светлую». */
+  .theme-switcher .theme-glyph--moon {
+    display: none;
+  }
+
+  html.light-theme .theme-switcher .theme-glyph--sun {
+    display: none;
+  }
+
+  html.light-theme .theme-switcher .theme-glyph--moon {
+    display: block;
+  }
+</style>

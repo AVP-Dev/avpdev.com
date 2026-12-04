@@ -1,0 +1,240 @@
+---
+/**
+ * Контакты: прямые каналы связи и форма быстрого сообщения.
+ *
+ * Каналы — из src/lib/nav.ts (единый источник реквизитов), форма — общий
+ * ContactForm (логика в scripts/forms/contactForm.ts).
+ */
+import Breadcrumbs from '../../ui/Breadcrumbs.astro';
+import Button from '../../ui/Button.astro';
+import Card from '../../ui/Card.astro';
+import Icon from '../../ui/Icon.astro';
+import ContactForm from '../shared/ContactForm.astro';
+import { TRUST_PAGES } from '../../../data/trust-pages';
+import { CONTACTS, UTILITY_LINKS, localePath, type Lang } from '../../../lib/nav';
+import { useTranslations } from '../../../i18n/utils';
+import type { IconName } from '../../ui/Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const meta = TRUST_PAGES.contacts;
+
+const channels: Array<{
+  id: string;
+  icon: IconName;
+  label: string;
+  value: string;
+  href: string;
+  external?: boolean;
+  accent?: boolean;
+}> = [
+  {
+    id: 'telegram',
+    icon: 'telegram',
+    label: t('contacts_tg_label'),
+    value: CONTACTS.telegram,
+    href: CONTACTS.telegramUrl,
+    external: true,
+    accent: true,
+  },
+  {
+    id: 'email',
+    icon: 'mail',
+    label: t('contacts_email_label'),
+    value: CONTACTS.email,
+    href: `mailto:${CONTACTS.email}`,
+  },
+  {
+    id: 'phone',
+    icon: 'phone',
+    label: t('contacts_phone_label'),
+    value: CONTACTS.phoneDisplay,
+    href: `tel:${CONTACTS.phone}`,
+  },
+];
+---
+
+<section class="ds-section">
+  <div class="ds-container ds-stack ds-stack--lg">
+    <Breadcrumbs
+      items={[
+        { label: t('breadcrumb_home'), href: localePath(lang, '/') },
+        { label: meta.crumb[lang] },
+      ]}
+    />
+
+    <div class="ds-stack ds-stack--md contacts-hero">
+      <h1 class="ds-display-lg">{meta.h1[lang]}</h1>
+      <p class="ds-body-lg">{meta.intro[lang]}</p>
+    </div>
+  </div>
+</section>
+
+<section class="ds-section ds-section--flush">
+  <div class="ds-container contacts-layout">
+    <div class="contacts-channels">
+      {
+        channels.map((channel) => (
+          <Card
+            variant="interactive"
+            padding="lg"
+            href={channel.href}
+            target={channel.external ? '_blank' : undefined}
+            rel={channel.external ? 'noopener noreferrer' : undefined}
+            class="contacts-channel"
+          >
+            <div class="contacts-channel__main">
+              <span class:list={['contacts-channel__icon', channel.accent && 'contacts-channel__icon--accent']}>
+                <Icon name={channel.icon} size={20} />
+              </span>
+              <span class="contacts-channel__text">
+                <span class:list={['ds-label-sm', channel.accent ? 'ds-accent' : 'ds-muted']}>{channel.label}</span>
+                <span class="ds-title-md ds-card__title">{channel.value}</span>
+              </span>
+            </div>
+            <Icon name="arrow-up-right" size={18} class="ds-muted" />
+          </Card>
+        ))
+      }
+
+      <Card padding="lg" class="contacts-hours">
+        <div class="contacts-hours__head">
+          <span class="ds-label-sm ds-muted">{t('contacts_hours_label')}</span>
+          <span class="ds-label-sm ds-accent">{CONTACTS.timezone}</span>
+        </div>
+        <p class="ds-body-md">{CONTACTS.hours[lang]}</p>
+        <div class="contacts-hours__links">
+          <a class="ds-link ds-link--muted" href={UTILITY_LINKS.github.url} target="_blank" rel="noopener noreferrer">
+            {UTILITY_LINKS.github.label[lang]}
+            <Icon name="arrow-up-right" size={14} />
+          </a>
+          <a class="ds-link ds-link--muted" href={UTILITY_LINKS.apps.url} target="_blank" rel="noopener noreferrer">
+            {UTILITY_LINKS.apps.label[lang]}
+            <Icon name="arrow-up-right" size={14} />
+          </a>
+        </div>
+      </Card>
+    </div>
+
+    <div class="contacts-form">
+      <div class="ds-stack ds-stack--xs">
+        <h2 class="ds-headline-md">{t('contacts_form_title')}</h2>
+        <p class="ds-body-md">{t('contacts_form_hint')}</p>
+      </div>
+
+      <ContactForm />
+
+      <Button href={localePath(lang, '/brief/')} variant="link">
+        {t('contacts_brief_link')}
+        <Icon name="arrow-right" size={14} />
+      </Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contacts-hero {
+    max-width: 720px;
+  }
+
+  .contacts-hero h1 {
+    margin: 0;
+  }
+
+  .contacts-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-xl);
+    align-items: start;
+  }
+
+  .contacts-channels {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-md);
+    min-width: 0;
+  }
+
+  /* Внутри Card контент лежит в .ds-card__body — выстраиваем строкой */
+  .contacts-channel :global(.ds-card__body) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gutter-md);
+  }
+
+  .contacts-channel__main {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-gutter-md);
+    min-width: 0;
+  }
+
+  .contacts-channel__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: var(--ds-radius-full);
+    border: 1px solid var(--ds-color-outline-variant);
+    background: var(--ds-color-surface-high);
+    color: var(--ds-color-on-surface);
+  }
+
+  .contacts-channel__icon--accent {
+    border-color: transparent;
+    background: var(--ds-color-primary-container);
+    color: var(--ds-color-primary);
+  }
+
+  .contacts-channel__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .contacts-channel__text span:last-child {
+    overflow-wrap: anywhere;
+  }
+
+  .contacts-hours {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .contacts-hours__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .contacts-hours__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-gutter-md);
+    padding-top: var(--ds-gutter-xs);
+  }
+
+  .contacts-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-md);
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .contacts-layout {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+</style>

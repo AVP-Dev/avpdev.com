@@ -3,7 +3,7 @@
 // Единая оболочка трастовых страниц: SEO-мета + крошки + H1 + слот + форма связи.
 // RU/EN-паритет: весь текст приходит из src/data/trust-pages.ts по lang.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Breadcrumbs from './Breadcrumbs.astro';
+import Breadcrumbs from './ui/Breadcrumbs.astro';
 import Hero from './sections/Hero.astro';
 import Contact from './sections/Contact.astro';
 import type { TrustPageMeta } from '../data/trust-pages';
@@ -30,8 +30,8 @@ const { meta, lang, schema, hideContact = false } = Astro.props;
 		<Breadcrumbs
 			slot="crumbs"
 			items={[
-				{ name: lang === 'ru' ? 'Главная' : 'Home', href: `/${lang}/` },
-				{ name: meta.crumb[lang] },
+				{ label: lang === 'ru' ? 'Главная' : 'Home', href: `/${lang}/` },
+				{ label: meta.crumb[lang] },
 			]}
 		/>
 	</Hero>

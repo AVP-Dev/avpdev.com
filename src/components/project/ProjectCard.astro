@@ -1,0 +1,103 @@
+---
+/**
+ * ProjectCard — карточка кейса для каталога проектов и подборок на главной.
+ *
+ * `withMedia` — вариант с превью (interactive), без него — компактная карточка
+ * действия (action). Заголовок и описание по умолчанию берутся из i18n по
+ * ключам коллекции; для кураторских подборок можно передать свои name/summary.
+ */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Card from '../ui/Card.astro';
+import Icon from '../ui/Icon.astro';
+import { filterTagsForCategory, shortTitle, stackLabel } from '../../data/projects';
+import { localePath, type Lang } from '../../lib/nav';
+import { useTranslations } from '../../i18n/utils';
+import type { TranslationKey } from '../../env.d.ts';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  lang: Lang;
+  name?: string;
+  summary?: string;
+  withMedia?: boolean;
+  /** Показывать CTA «Изучить проект →» (на кураторских подборках отключаем). */
+  showCta?: boolean;
+  /** Группа фильтров для логики чипов (если карточка фильтруется). */
+  filterGroup?: string;
+  class?: string;
+}
+
+const {
+  project,
+  lang,
+  name,
+  summary,
+  withMedia = false,
+  showCta = true,
+  filterGroup,
+  class: className = '',
+} = Astro.props;
+
+const t = useTranslations(lang);
+const slug = project.id.replace(/^(ru|en)\//, '').replace(/\.mdx?$/, '');
+const href = localePath(lang, `/project/${slug}/`);
+const title = name ?? shortTitle(t(project.data.titleKey as TranslationKey));
+const description = summary ?? t(project.data.descriptionKey as TranslationKey);
+const stack = stackLabel(project.data.stack);
+const tags = filterTagsForCategory(project.data.category).join(',');
+
+const filterAttrs = filterGroup
+  ? { 'data-filter-group': filterGroup, 'data-filter-tags': tags }
+  : {};
+---
+
+<Card
+  variant={withMedia ? 'interactive' : 'action'}
+  padding={withMedia ? 'none' : 'lg'}
+  href={href}
+  class={className}
+  media={withMedia}
+  {...filterAttrs}
+>
+  {
+    withMedia && (
+      <Fragment slot="media">
+        <Image
+          src={project.data.heroImage}
+          alt={project.data.heroImageAlt}
+          widths={[360, 720, 1080]}
+          sizes="(max-width: 768px) 92vw, 32vw"
+          loading="lazy"
+        />
+      </Fragment>
+    )
+  }
+
+  <span class="ds-label-sm ds-accent project-card__stack">{stack}</span>
+  <h3 class="ds-title-md ds-card__title">{title}</h3>
+  <p class="ds-body-md">{description}</p>
+
+  {
+    showCta && (
+      <Fragment slot="footer">
+        <span class="ds-link">
+          {t('projects_card_cta')}
+          <Icon name="arrow-right" size={14} />
+        </span>
+      </Fragment>
+    )
+  }
+</Card>
+
+<style>
+  /* Стек — одна строка с многоточием: иначе перенос сдвигает заголовок
+     и названия карточек в сетке оказываются на разной высоте. */
+  .project-card__stack {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+</style>

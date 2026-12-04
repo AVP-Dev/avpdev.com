@@ -1,0 +1,61 @@
+---
+/**
+ * Финальный CTA и быстрая заявка (главная, услуги).
+ *
+ * Слева — приглашение к разговору и две ссылки (бриф / Telegram).
+ * Справа — общая форма быстрого сообщения (src/components/sections/shared/ContactForm).
+ */
+import Button from '../../ui/Button.astro';
+import ContactForm from './ContactForm.astro';
+import { CONTACTS, localePath, type Lang } from '../../../lib/nav';
+import { getLangFromUrl, useTranslations } from '../../../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url) as Lang;
+const t = useTranslations(lang);
+---
+
+<section class="ds-section ds-section--flush" id="contact" aria-labelledby="home-contact-title">
+  <div class="ds-container home-contact">
+    <div class="home-contact__intro">
+      <h2 id="home-contact-title" class="ds-headline-lg">
+        {t('home_contact_title')} <span class="ds-accent">{t('home_contact_accent')}</span>?
+      </h2>
+      <p class="ds-body-lg">{t('home_contact_lead')}</p>
+
+      <div class="ds-row">
+        <Button href={localePath(lang, '/brief/')} variant="primary">{t('home_contact_brief')}</Button>
+        <Button href={CONTACTS.telegramUrl} variant="secondary" target="_blank" icon="send">
+          {t('home_contact_telegram')}
+        </Button>
+      </div>
+    </div>
+
+    <ContactForm />
+  </div>
+</section>
+
+<style>
+  .home-contact {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-xl);
+    align-items: start;
+  }
+
+  .home-contact__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-lg);
+    min-width: 0;
+  }
+
+  .home-contact__intro h2 {
+    margin: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .home-contact {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+</style>

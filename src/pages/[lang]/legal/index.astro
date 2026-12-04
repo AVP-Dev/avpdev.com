@@ -1,0 +1,66 @@
+---
+// src/pages/[lang]/legal/index.astro
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LegalPage from '../../../components/sections/legal/LegalPage.astro';
+import { getCollection } from 'astro:content';
+import type { Lang } from '../../../lib/nav';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+	return ['ru', 'en'].map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params as { lang: Lang };
+const docs = await getCollection('legal', ({ id }) => id.startsWith(`${lang}/`));
+
+const siteBase = 'https://avpdev.com';
+const schema = {
+	'@context': 'https://schema.org',
+	'@graph': [
+		{
+			'@type': 'CollectionPage',
+			name: lang === 'ru' ? 'Юридические документы' : 'Legal documents',
+			inLanguage: lang === 'ru' ? 'ru-RU' : 'en-US',
+			url: `${siteBase}/${lang}/legal/`,
+		},
+		{
+			'@type': 'BreadcrumbList',
+			itemListElement: [
+				{
+					'@type': 'ListItem',
+					position: 1,
+					name: lang === 'ru' ? 'Главная' : 'Home',
+					item: `${siteBase}/${lang}/`,
+				},
+				{
+					'@type': 'ListItem',
+					position: 2,
+					name: lang === 'ru' ? 'Юридические документы' : 'Legal documents',
+					item: `${siteBase}/${lang}/legal/`,
+				},
+			],
+		},
+		...docs.map((doc) => ({
+			'@type': 'CreativeWork',
+			name: doc.data.title,
+			description: doc.data.description,
+			inLanguage: lang === 'ru' ? 'ru-RU' : 'en-US',
+			url: `${siteBase}/${lang}/legal/${doc.id.split('/').pop()}/`,
+		})),
+	],
+};
+---
+
+<BaseLayout
+	title={lang === 'ru' ? 'Юридические документы | AVPdev' : 'Legal documents | AVPdev'}
+	description={
+		lang === 'ru'
+			? 'Договор-оферта, политика конфиденциальности, условия использования и порядок оплаты AVPdev.'
+			: 'Public offer, privacy policy, terms of use and payment terms of AVPdev.'
+	}
+	isTranslationKey={false}
+	schema={schema}
+>
+	<LegalPage lang={lang} />
+</BaseLayout>
