@@ -356,6 +356,23 @@ const globalOrganizationSchema = {
     <link rel="alternate" hreflang="en" href={enUrl} />
     <link rel="alternate" hreflang="x-default" href={xDefaultUrl} />
 
+    <!-- Выбранный язык запоминается: корень `/` читает cookie `lang` и
+         редиректит туда же, а не по языку системы. Пишем на каждой
+         странице, чтобы прямое открытие ссылки из поиска тоже учитывалось;
+         astro:page-load — из-за клиентских переходов ClientRouter. -->
+    <script is:inline>
+        (() => {
+            const rememberLang = () => {
+                const current = document.documentElement.lang;
+                if (current === 'ru' || current === 'en') {
+                    document.cookie = `lang=${current}; path=/; max-age=31536000; SameSite=Lax`;
+                }
+            };
+            rememberLang();
+            document.addEventListener('astro:page-load', rememberLang);
+        })();
+    </script>
+
     <script is:inline>
         function applyTheme() {
             const isRetro = (() => {
