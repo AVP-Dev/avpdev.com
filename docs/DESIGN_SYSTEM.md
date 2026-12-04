@@ -147,7 +147,8 @@
 | `ui/Accordion.astro` | `items: {id, question, answer, tags?}[]`, `name`, `openId`, `filterGroup` | FAQ, раскрывающиеся блоки |
 | `ui/Toc.astro` | `items`, `title`, `mobileTitle` | Статья блога, юридические документы |
 | `ui/ThemeToggle.astro` | `label` | Шапка (desktop) |
-| `sections/shared/ContactSection.astro` | — (форма + CTA) | Главная, услуги, будущие страницы |
+| `sections/shared/ContactSection.astro` | — (CTA + форма) | Главная, услуги |
+| `sections/shared/ContactForm.astro` | `class?` | Быстрое сообщение: главная, услуги, контакты |
 | `blog/BlogCard.astro` | `post`, `lang`, `withMedia`, `showTags`, `filterGroup` | Лента блога, связанные статьи |
 | `layouts/ArticleLayout.astro` | `post`, `Content`, `headings`, `related`, `schema` | Страница статьи |
 | `project/ProjectCard.astro` | `project`, `lang`, `name`/`summary` (переопределение), `withMedia`, `showCta`, `filterGroup` | Каталог проектов, главная, связанные кейсы |
