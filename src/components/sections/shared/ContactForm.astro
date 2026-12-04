@@ -10,6 +10,7 @@ import Button from '../../ui/Button.astro';
 import Card from '../../ui/Card.astro';
 import Checkbox from '../../ui/Checkbox.astro';
 import Field from '../../ui/Field.astro';
+import FormNotice from '../../ui/FormNotice.astro';
 import { localePath, type Lang } from '../../../lib/nav';
 import { getLangFromUrl, useTranslations } from '../../../i18n/utils';
 
@@ -87,6 +88,8 @@ const turnstileSiteKey = String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x
       <div class="contact-form__turnstile">
         <span class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="auto" data-appearance="always"></span>
       </div>
+
+      <FormNotice kind="turnstile" />
     </div>
   </form>
 </Card>

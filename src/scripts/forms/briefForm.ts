@@ -6,6 +6,8 @@
  * и её можно было переиспользовать/тестировать.
  */
 
+import { hideFormNotice, showFormNotice } from './formNotice';
+
 const bound = new WeakSet<HTMLFormElement>();
 
 const OTHER_INPUT_NAMES = new Set(['site_type_other', 'features_other', 'deadline_custom']);
@@ -234,9 +236,12 @@ function bindBriefForm(form: HTMLFormElement): void {
       return;
     }
 
+    hideFormNotice(form);
+
     const turnstile = form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]');
     if (!turnstile?.value) {
-      window.alert(form.dataset.turnstileAlert ?? '');
+      // Плашка с объяснением и кнопкой «Обновить страницу» вместо alert().
+      showFormNotice(form);
       return;
     }
 

@@ -239,6 +239,40 @@ body {
 .ds-accent { color: var(--ds-color-primary); }
 .ds-muted { color: var(--ds-color-on-surface-variant); }
 .ds-balance { text-wrap: balance; }
+.ds-tabular { font-variant-numeric: tabular-nums; }
+
+/* Капсула-надзаголовок: «УДАЛЁННАЯ РАЗРАБОТКА · UTC+3 · ВЕСЬ МИР» */
+.ds-pill {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 4px 12px;
+  border: 1px solid var(--ds-color-outline-variant);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-surface-container);
+  color: var(--ds-color-primary);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-label-sm-size);
+  line-height: var(--ds-label-sm-line);
+  letter-spacing: var(--ds-label-sm-tracking);
+  font-weight: var(--ds-label-sm-weight);
+  text-transform: uppercase;
+}
+
+/* Технический бейдж: «UTC+3 … UTC+6 · RU» */
+.ds-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border: 1px solid var(--ds-color-outline-variant);
+  border-radius: var(--ds-radius-sm, 6px);
+  background: var(--ds-color-surface-container-low, var(--ds-color-surface-container));
+  color: var(--ds-color-on-surface-variant);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-label-sm-size);
+  line-height: var(--ds-label-sm-line);
+  white-space: nowrap;
+}
 
 /* Ссылка-действие внутри текста/карточки («Все проекты →») */
 .ds-link {

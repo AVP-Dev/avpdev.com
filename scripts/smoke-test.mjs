@@ -34,8 +34,8 @@ const ROUTES = [
   { path: '/en/guarantee/', marker: 'id="contact"' },
   { path: '/ru/payment/', marker: 'payment-steps' },
   { path: '/en/payment/', marker: 'payment-steps' },
-  { path: '/ru/locations/', marker: 'Как устроена удалённая работа' },
-  { path: '/en/locations/', marker: 'How remote work is organised' },
+  { path: '/ru/locations/', marker: 'id="locations-how-title"' },
+  { path: '/en/locations/', marker: 'id="locations-regions-title"' },
 ];
 
 // Удалённые гео-лендинги городов должны отдавать 301 на страницу географии

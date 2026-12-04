@@ -42,6 +42,25 @@ function parseUpdated(value: string | undefined): { time: number; raw: string } 
 }
 
 const docs = await getCollection('legal', ({ id }) => id.startsWith(`${lang}/`));
+
+// Полное оглавление каждого документа для карточки на этой странице:
+// «8. РЕКВИЗИТЫ ИСПОЛНИТЕЛЯ», «7. ЗАКЛЮЧИТЕЛЬНЫЕ ПОЛОЖЕНИЯ» и остальные
+// пункты должны быть видны сразу, а не только внутри документа.
+interface DocSection { number: string; label: string; anchor: string }
+const docSections = new Map<string, DocSection[]>();
+for (const doc of docs) {
+  const slug = doc.id.split('/').pop() ?? '';
+  const sections: DocSection[] = [];
+  const headingRe = /^#{2,3}\s+(\d+)\.\s+(.+?)(?:\s*\{#([\w-]+)\})?\s*$/gm;
+  for (const match of (doc.body ?? '').matchAll(headingRe)) {
+    sections.push({
+      number: match[1],
+      label: match[2].trim(),
+      anchor: match[3] ?? '',
+    });
+  }
+  docSections.set(slug, sections);
+}
 const latestDoc = docs
   .map((doc) => parseUpdated(doc.data.lastUpdated))
   .sort((a, b) => b.time - a.time)[0];
@@ -87,6 +106,25 @@ const tocItems = LEGAL_SECTIONS.map((section) => ({
               {section.paragraphs[lang].map((paragraph) => (
                 <p class="ds-body-md">{paragraph}</p>
               ))}
+              {docSections.get(section.slug ?? '')?.length ? (
+                <div class="legal-card__outline">
+                  <span class="ds-label-sm ds-muted">{t('legal_doc_sections')}</span>
+                  <ol class="legal-outline">
+                    {docSections.get(section.slug ?? '')!.map((item) => (
+                      <li>
+                        <a
+                          class="legal-outline__item"
+                          href={`${localePath(lang, `/legal/${section.slug}/`)}${item.anchor ? `#${item.anchor}` : ''}`}
+                        >
+                          <span class="legal-outline__num ds-tabular">{item.number}</span>
+                          <span class="legal-outline__label">{item.label}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : null}
+
               <div class="legal-card__links">
                 {section.slug && (
                   <a class="ds-link" href={localePath(lang, `/legal/${section.slug}/`)}>
@@ -147,6 +185,52 @@ const tocItems = LEGAL_SECTIONS.map((section) => ({
     display: flex;
     flex-direction: column;
     gap: var(--ds-gutter-sm);
+  }
+
+  .legal-card__outline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-xs);
+    padding-top: var(--ds-gutter-md);
+    border-top: 1px solid var(--ds-color-outline-variant);
+  }
+
+  .legal-outline {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .legal-outline__item {
+    display: flex;
+    align-items: baseline;
+    gap: var(--ds-gutter-sm);
+    padding: 2px 0;
+    color: var(--ds-color-on-surface-variant);
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-body-md-size);
+    line-height: var(--ds-body-md-line);
+    text-decoration: none;
+    transition: var(--ds-transition-state);
+  }
+
+  .legal-outline__item:hover {
+    color: var(--ds-color-on-surface);
+  }
+
+  .legal-outline__num {
+    flex: none;
+    min-width: 1.4em;
+    color: var(--ds-color-primary);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-label-sm-size);
+  }
+
+  .legal-outline__label {
+    min-width: 0;
   }
 
   .legal-card h2 {

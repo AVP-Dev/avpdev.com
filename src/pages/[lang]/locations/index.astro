@@ -1,13 +1,15 @@
 ---
 // src/pages/[lang]/locations/index.astro
 //
-// Единственная страница географии. Заменила 162 гео-лендинга городов:
-// те были noindex, не имели внутренних ссылок и дублировали шаблон на 85%.
-// Здесь — честная страница: где реально есть проекты, как устроена удалённая
-// работа и какие документы оформляются. Индексируется.
+// Единственная страница географии (макет «AVPdev — География работы»).
+// Заменила 162 гео-лендинга городов: те были noindex, не имели внутренних
+// ссылок и дублировали шаблон на 85%. Здесь — левое выравнивание как на
+// остальных страницах, параметры работы, 4 шага и регионы со списком городов.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/ui/Breadcrumbs.astro';
 import ContactSection from '../../../components/sections/shared/ContactSection.astro';
-import { locations } from '../../../data/locations';
+import Icon from '../../../components/ui/Icon.astro';
+import { LOCATION_REGIONS, locations } from '../../../data/locations';
 import { useTranslations } from '../../../i18n/utils';
 import { incrementalCacheKey } from '../../../utils/incrementalCacheKey';
 
@@ -24,61 +26,36 @@ const { lang } = Astro.params;
 const currentLang = (lang || 'ru') as 'ru' | 'en';
 const t = useTranslations(currentLang);
 
-// Названия стран
-const countryNames: Record<string, { ru: string; en: string }> = {
-    'RU': { ru: 'Россия', en: 'Russia' },
-    'BY': { ru: 'Беларусь', en: 'Belarus' },
-    'KZ': { ru: 'Казахстан', en: 'Kazakhstan' },
-    'PL': { ru: 'Польша', en: 'Poland' },
-    'CZ': { ru: 'Чехия', en: 'Czech Republic' },
-    'DE': { ru: 'Германия', en: 'Germany' },
-    'LT': { ru: 'Литва', en: 'Lithuania' },
-    'LV': { ru: 'Латвия', en: 'Latvia' },
-    'EE': { ru: 'Эстония', en: 'Estonia' },
-    'NL': { ru: 'Нидерланды', en: 'Netherlands' },
-    'GB': { ru: 'Великобритания', en: 'United Kingdom' },
-    'FR': { ru: 'Франция', en: 'France' },
-    'ES': { ru: 'Испания', en: 'Spain' },
-    'IT': { ru: 'Италия', en: 'Italy' },
-    'AE': { ru: 'ОАЭ', en: 'United Arab Emirates' },
-    'SG': { ru: 'Сингапур', en: 'Singapore' },
-    'JP': { ru: 'Япония', en: 'Japan' },
-    'US': { ru: 'США', en: 'United States' },
-    'CA': { ru: 'Канада', en: 'Canada' },
-    'AU': { ru: 'Австралия', en: 'Australia' },
+const bySlug = new Map(locations.map((loc) => [loc.slug, loc]));
+
+// Города в регионах — только слаги: названия берём из единственного
+// источника. Ошибка в списке должна ломать сборку, а не тихо исчезать.
+const cityName = (slug: string): string => {
+    const loc = bySlug.get(slug);
+    if (!loc) throw new Error(`locations: неизвестный слаг города «${slug}» в LOCATION_REGIONS`);
+    return currentLang === 'ru' ? loc.name_ru : loc.name_en;
 };
 
-// Привязка стран к регионам
-const regionsMap: Record<string, string> = {
-    'RU': 'cis', 'BY': 'cis', 'KZ': 'cis',
-    'PL': 'europe', 'CZ': 'europe', 'DE': 'europe', 'LT': 'europe', 'LV': 'europe', 'EE': 'europe', 'NL': 'europe', 'GB': 'europe', 'FR': 'europe', 'ES': 'europe', 'IT': 'europe',
-    'AE': 'asia', 'SG': 'asia', 'JP': 'asia',
-    'US': 'americas', 'CA': 'americas', 'AU': 'americas',
-};
+const usedSlugs = LOCATION_REGIONS.flatMap((region) => region.groups.flatMap((group) => group.cities));
+const duplicates = usedSlugs.filter((slug, index) => usedSlugs.indexOf(slug) !== index);
+const missing = locations.map((loc) => loc.slug).filter((slug) => !usedSlugs.includes(slug));
+if (duplicates.length || missing.length) {
+    throw new Error(
+        `locations: рассинхрон LOCATION_REGIONS и locations — дубли: [${duplicates.join(', ')}], не показаны: [${missing.join(', ')}]`,
+    );
+}
 
-const filterTabs = [
-    { id: 'all', label: t('locations_filter_all') },
-    { id: 'cis', label: t('locations_filter_cis') },
-    { id: 'europe', label: t('locations_filter_europe') },
-    { id: 'asia', label: t('locations_filter_asia') },
-    { id: 'americas', label: t('locations_filter_americas') },
+const params = [
+    { icon: 'clock' as const, title: t('locations_param_1_t'), desc: t('locations_param_1_d') },
+    { icon: 'document' as const, title: t('locations_param_2_t'), desc: t('locations_param_2_d') },
+    { icon: 'credit-card' as const, title: t('locations_param_3_t'), desc: t('locations_param_3_d') },
 ];
 
-const groupedLocations = locations.reduce((acc, loc) => {
-    if (!acc[loc.country]) acc[loc.country] = [];
-    acc[loc.country].push(loc);
-    return acc;
-}, {} as Record<string, typeof locations>);
-
-const sortedCountries = Object.keys(groupedLocations).sort((a, b) =>
-    (countryNames[a]?.[currentLang] || a).localeCompare(countryNames[b]?.[currentLang] || b)
-);
-
-const howCards = [
-    { icon: 'fa-clock', title: t('locations_how_1_t'), desc: t('locations_how_1_d') },
-    { icon: 'fa-file-signature', title: t('locations_how_2_t'), desc: t('locations_how_2_d') },
-    { icon: 'fa-comments', title: t('locations_how_3_t'), desc: t('locations_how_3_d') },
-    { icon: 'fa-credit-card', title: t('locations_how_4_t'), desc: t('locations_how_4_d') },
+const steps = [
+    { label: t('locations_how_1_label'), title: t('locations_how_1_t'), desc: t('locations_how_1_d') },
+    { label: t('locations_how_2_label'), title: t('locations_how_2_t'), desc: t('locations_how_2_d') },
+    { label: t('locations_how_3_label'), title: t('locations_how_3_t'), desc: t('locations_how_3_d') },
+    { label: t('locations_how_4_label'), title: t('locations_how_4_t'), desc: t('locations_how_4_d') },
 ];
 
 const siteBase = 'https://avpdev.com';
@@ -99,9 +76,9 @@ const schema = {
                 '@type': 'Organization',
                 '@id': `${siteBase}/#organization`,
                 name: 'AVPdev',
-                areaServed: sortedCountries.map((code) => ({
-                    '@type': 'Country',
-                    name: countryNames[code]?.[currentLang] || code,
+                areaServed: LOCATION_REGIONS.map((region) => ({
+                    '@type': 'Place',
+                    name: region.label[currentLang],
                 })),
             },
         },
@@ -111,13 +88,13 @@ const schema = {
                 {
                     '@type': 'ListItem',
                     position: 1,
-                    name: currentLang === 'ru' ? 'Главная' : 'Home',
+                    name: t('breadcrumb_home'),
                     item: `${siteBase}/${currentLang}/`,
                 },
                 {
                     '@type': 'ListItem',
                     position: 2,
-                    name: currentLang === 'ru' ? 'География' : 'Geography',
+                    name: t('locations_crumb'),
                     item: pageUrl,
                 },
             ],
@@ -132,532 +109,287 @@ const schema = {
     isTranslationKey={false}
     schema={schema}
 >
-    <div class="locations-page">
-        <section class="locations-hero relative">
-            <div id="particles-js"></div>
-            <div class="glow-bg top-glow"></div>
-            <div class="container text-center relative z-10 mx-auto px-4 pt-32 pb-16">
-                <h1 class="font-extrabold mb-6 tracking-tight section-title text-5xl lg:text-6xl">
-                    {t('locations_h1_pre')}<span class="gradient-text">{t('locations_h1_accent')}</span>
-                </h1>
-                <p class="section-subtitle">{t('locations_subtitle')}</p>
+    <section class="ds-section locations-hero">
+        <div class="ds-container ds-stack ds-stack--lg">
+            <Breadcrumbs
+                items={[
+                    { label: t('breadcrumb_home'), href: `/${currentLang}/` },
+                    { label: t('locations_crumb') },
+                ]}
+            />
 
-                <div class="tabs-container">
-                    <div class="tabs-scroll" role="tablist">
-                        {filterTabs.map((tab, idx) => {
-                            if (tab.id !== 'all') {
-                                const hasVisibleCountriesInTab = sortedCountries.some((c) => regionsMap[c] === tab.id);
-                                if (!hasVisibleCountriesInTab) return null;
-                            }
-                            return (
-                                <button
-                                    class={`tab-btn ${idx === 0 ? 'active' : ''}`}
-                                    data-filter={tab.id}
-                                    role="tab"
-                                    aria-selected={idx === 0 ? 'true' : 'false'}
-                                >
-                                    {tab.label}
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="ds-section locations-how" aria-labelledby="locations-how-title">
-            <div class="ds-container">
-                <h2 id="locations-how-title" class="ds-headline-lg">{t('locations_how_title')}</h2>
-                <div class="how-grid">
-                    {howCards.map((card) => (
-                        <article class="how-card">
-                            <i class={`fas ${card.icon}`} aria-hidden="true"></i>
-                            <h3>{card.title}</h3>
-                            <p>{card.desc}</p>
-                        </article>
-                    ))}
-                </div>
-            </div>
-        </section>
-
-        <section class="ds-section locations-list" aria-labelledby="locations-cities-title">
-            <div class="ds-container">
-                <h2 id="locations-cities-title" class="ds-headline-lg">{t('locations_cities_title')}</h2>
-                <p class="ds-body-lg locations-note">{t('locations_cities_note')}</p>
-            </div>
-
-            <div class="locations-grid container mx-auto px-4 relative z-10">
-                <div class="grid layout-grid" id="countries-grid">
-                    {sortedCountries.map((countryCode) => {
-                        const countryName = countryNames[countryCode]?.[currentLang] || countryCode;
-                        const region = regionsMap[countryCode] || 'other';
-                        const cities = [...groupedLocations[countryCode]].sort((a, b) =>
-                            (currentLang === 'ru' ? a.name_ru || a.name_en : a.name_en).localeCompare(
-                                currentLang === 'ru' ? b.name_ru || b.name_en : b.name_en
-                            )
-                        );
-
-                        const VISIBLE_LIMIT = 8;
-                        const visibleCities = cities.slice(0, VISIBLE_LIMIT);
-                        const hiddenCities = cities.slice(VISIBLE_LIMIT);
-                        const hasHidden = hiddenCities.length > 0;
-                        const textShow = t('locations_show_all').replace('{count}', String(cities.length));
-                        const textHide = t('locations_show_less');
-
-                        const cityLabel = (loc: (typeof cities)[number]) =>
-                            (currentLang === 'ru' ? loc.name_ru : loc.name_en) || loc.name_en || loc.name_ru || loc.slug;
-
-                        return (
-                            <article class="country-card card fade-in" data-region={region}>
-                                <h3 class="country-title flex items-center gap-3 border-border-color">
-                                    <span class="country-icon text-accent-color-start text-2xl">
-                                        <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
-                                    </span>
-                                    {countryName}
-                                </h3>
-                                <ul class="cities-list" aria-label={`Cities in ${countryName}`}>
-                                    {visibleCities.map((loc) => (
-                                        <li class="city-pill">
-                                            <span class="city-name">{cityLabel(loc)}</span>
-                                        </li>
-                                    ))}
-                                    {hasHidden &&
-                                        hiddenCities.map((loc) => (
-                                            <li class="city-pill hidden-city-item" style="display: none;">
-                                                <span class="city-name">{cityLabel(loc)}</span>
-                                            </li>
-                                        ))}
-                                </ul>
-                                {hasHidden && (
-                                    <button
-                                        class="toggle-cities-btn mt-5 flex items-center gap-2 self-start w-full justify-center md:w-auto"
-                                        data-text-show={textShow}
-                                        data-text-hide={textHide}
-                                        aria-expanded="false"
-                                    >
-                                        <span>{textShow}</span>
-                                        <i class="fas fa-chevron-down transition-transform duration-300"></i>
-                                    </button>
-                                )}
-                            </article>
-                        );
-                    })}
+            <div class="locations-hero__grid">
+                <div class="locations-hero__text">
+                    <span class="ds-pill">{t('locations_eyebrow')}</span>
+                    <h1 class="ds-display-lg">
+                        {t('locations_h1_pre')}<span class="ds-accent">{t('locations_h1_accent')}</span>
+                    </h1>
+                    <p class="ds-body-lg">{t('locations_subtitle')}</p>
                 </div>
 
-                <div id="no-results" class="hidden text-center py-16">
-                    <p class="text-xl text-text-secondary">{t('locations_no_results')}</p>
-                </div>
+                <aside class="locations-params" aria-labelledby="locations-params-title">
+                    <span id="locations-params-title" class="ds-label-sm ds-accent">
+                        {t('locations_params_title')}
+                    </span>
+                    <ul class="locations-params__list">
+                        {params.map((param) => (
+                            <li class="locations-param">
+                                <Icon name={param.icon} size={20} class="locations-param__icon" aria-hidden="true" />
+                                <span class="locations-param__body">
+                                    <span class="ds-title-md">{param.title}</span>
+                                    <span class="ds-body-md ds-muted">{param.desc}</span>
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </aside>
             </div>
-        </section>
+        </div>
+    </section>
 
-        <ContactSection />
-    </div>
+    <section class="ds-section" aria-labelledby="locations-how-title">
+        <div class="ds-container ds-stack ds-stack--lg">
+            <div class="ds-stack ds-stack--xs">
+                <h2 id="locations-how-title" class="ds-headline-lg">
+                    {t('locations_how_lead')} <span class="ds-accent">{t('locations_how_accent')}</span>
+                </h2>
+                <p class="ds-body-lg ds-muted">{t('locations_how_desc')}</p>
+            </div>
+
+            <div class="locations-steps">
+                {steps.map((step) => (
+                    <article class="locations-step">
+                        <span class="ds-label-sm ds-accent locations-step__label">{step.label}</span>
+                        <h3 class="ds-title-md">{step.title}</h3>
+                        <p class="ds-body-md ds-muted">{step.desc}</p>
+                    </article>
+                ))}
+            </div>
+        </div>
+    </section>
+
+    <section class="ds-section" aria-labelledby="locations-regions-title">
+        <div class="ds-container ds-stack ds-stack--lg">
+            <div class="ds-stack ds-stack--xs">
+                <h2 id="locations-regions-title" class="ds-headline-lg">
+                    {t('locations_regions_lead')} <span class="ds-accent">{t('locations_regions_accent')}</span>
+                </h2>
+                <p class="ds-body-lg ds-muted locations-regions__note">{t('locations_cities_note')}</p>
+            </div>
+
+            <div class="locations-regions">
+                {LOCATION_REGIONS.map((region) => (
+                    <article class="locations-region">
+                        <header class="locations-region__head">
+                            <span class="locations-region__name">
+                                <Icon name="globe" size={20} class="locations-region__icon" aria-hidden="true" />
+                                <h3 class="ds-headline-md">{region.label[currentLang]}</h3>
+                            </span>
+                            <span class="ds-badge ds-tabular">{region.meta}</span>
+                        </header>
+
+                        <div class="locations-region__groups">
+                            {region.groups.map((group) => (
+                                <div class="locations-group">
+                                    <span class="ds-label-lg">{group.label[currentLang]}</span>
+                                    <p class="ds-body-md ds-muted">{group.cities.map(cityName).join(', ')}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </article>
+                ))}
+            </div>
+        </div>
+    </section>
+
+    <ContactSection />
 </BaseLayout>
 
-<script>
-    // Фильтр по регионам + deep-link (?region=cis|europe|asia|americas, #cis)
-    function initFilters() {
-        const tabs = document.querySelectorAll('.tab-btn');
-        const cards = document.querySelectorAll('.country-card');
-        const noResults = document.getElementById('no-results');
-
-        if (!tabs.length || !cards.length) return;
-
-        const VALID_FILTERS = ['all', 'cis', 'europe', 'asia', 'americas'];
-        const ALIAS_MAP: Record<string, string> = {
-            usa: 'americas',
-            us: 'americas',
-            america: 'americas',
-            'america & oceania': 'americas',
-        };
-
-        function normalizeFilter(raw: string | null): string | null {
-            if (!raw) return null;
-            let v = raw.toLowerCase().trim();
-            if (ALIAS_MAP[v]) v = ALIAS_MAP[v];
-            return VALID_FILTERS.includes(v) ? v : null;
-        }
-
-        function getRegionFromUrl(): string | null {
-            try {
-                const params = new URLSearchParams(window.location.search);
-                let raw = params.get('region') || params.get('filter') || '';
-                if (!raw) raw = window.location.hash.replace(/^#/, '');
-                return normalizeFilter(raw);
-            } catch {
-                return null;
-            }
-        }
-
-        function applyFilter(filterValue: string | null, updateUrl = false) {
-            const normalized = normalizeFilter(filterValue) || 'all';
-            let count = 0;
-
-            tabs.forEach((t) => {
-                const isActive = t.getAttribute('data-filter') === normalized;
-                t.classList.toggle('active', isActive);
-                t.setAttribute('aria-selected', isActive ? 'true' : 'false');
-            });
-
-            cards.forEach((card) => {
-                const el = card as HTMLElement;
-                if (normalized === 'all' || el.dataset.region === normalized) {
-                    el.style.display = 'flex';
-                    void el.offsetWidth;
-                    el.classList.add('fade-in');
-                    setTimeout(() => el.classList.add('visible'), 50);
-                    count++;
-                } else {
-                    el.style.display = 'none';
-                    el.classList.remove('visible');
-                }
-            });
-
-            if (noResults) {
-                (noResults as HTMLElement).style.display = count === 0 ? 'block' : 'none';
-            }
-
-            if (updateUrl) {
-                try {
-                    const url = new URL(window.location.href);
-                    if (normalized === 'all') {
-                        url.searchParams.delete('region');
-                        url.searchParams.delete('filter');
-                    } else {
-                        url.searchParams.set('region', normalized);
-                        url.searchParams.delete('filter');
-                    }
-                    url.hash = '';
-                    history.replaceState(null, '', url.toString());
-                } catch {}
-            }
-        }
-
-        tabs.forEach((tab) => {
-            const el = tab as HTMLElement;
-            if (el.dataset.filterListener === 'true') return;
-            el.dataset.filterListener = 'true';
-            tab.addEventListener('click', () => applyFilter(tab.getAttribute('data-filter'), true));
-        });
-
-        const initial = getRegionFromUrl();
-        if (initial && initial !== 'all') {
-            applyFilter(initial, false);
-        } else {
-            requestAnimationFrame(() => {
-                cards.forEach((card) => card.classList.add('visible'));
-            });
-        }
-
-        const toggleBtns = document.querySelectorAll('.toggle-cities-btn');
-        toggleBtns.forEach((btn) => {
-            const newBtn = btn.cloneNode(true) as HTMLElement;
-            btn.parentNode?.replaceChild(newBtn, btn);
-
-            newBtn.addEventListener('click', () => {
-                const card = newBtn.closest('.country-card');
-                if (!card) return;
-
-                const hiddenItems = card.querySelectorAll<HTMLElement>('.hidden-city-item');
-                const isExpanded = newBtn.getAttribute('aria-expanded') === 'true';
-                const textSpan = newBtn.querySelector('span');
-                const icon = newBtn.querySelector('i');
-
-                if (isExpanded) {
-                    hiddenItems.forEach((item) => { item.style.display = 'none'; });
-                    newBtn.setAttribute('aria-expanded', 'false');
-                    if (textSpan) textSpan.textContent = newBtn.getAttribute('data-text-show');
-                    if (icon) icon.style.transform = 'rotate(0deg)';
-                } else {
-                    hiddenItems.forEach((item) => {
-                        item.style.display = '';
-                        item.style.animation = 'fadeInOpacity 0.3s ease-in-out';
-                    });
-                    newBtn.setAttribute('aria-expanded', 'true');
-                    if (textSpan) textSpan.textContent = newBtn.getAttribute('data-text-hide');
-                    if (icon) icon.style.transform = 'rotate(180deg)';
-                }
-            });
-        });
-    }
-
-    document.addEventListener('DOMContentLoaded', initFilters);
-    document.addEventListener('astro:page-load', initFilters);
-</script>
-
 <style>
-    .locations-page {
-        background-color: var(--bg-color);
-        position: relative;
-        overflow-x: hidden;
-    }
-
-    .glow-bg {
-        position: absolute;
-        width: 800px;
-        height: 800px;
-        background: radial-gradient(circle, var(--accent-color-start) 0%, transparent 70%);
-        opacity: 0.15;
-        filter: blur(100px);
-        z-index: 0;
-        pointer-events: none;
-    }
-
-    .top-glow {
-        top: -300px;
-        left: 50%;
-        transform: translateX(-50%);
-        will-change: transform;
-    }
-
-    /* «Как устроена удалённая работа» */
-    .locations-how {
-        padding-top: 2rem;
-    }
-
-    .how-grid {
+    .locations-hero__grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-        gap: 1.5rem;
-        margin-top: 2.5rem;
+        grid-template-columns: 1fr;
+        gap: var(--ds-gutter-xl);
+        align-items: start;
     }
 
-    .how-card {
-        padding: 1.75rem;
+    .locations-hero__text {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--ds-gutter-md);
+        min-width: 0;
+    }
+
+    .locations-hero__text h1 {
+        margin: 0;
+        text-wrap: balance;
+    }
+
+    .locations-hero__text p {
+        margin: 0;
+        max-width: 62ch;
+    }
+
+    /* «Параметры работы» — компактная карточка справа от заголовка */
+    .locations-params {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ds-gutter-md);
+        padding: var(--ds-gutter-lg);
         border: 1px solid var(--ds-color-outline-variant);
-        border-radius: var(--ds-radius-lg, 16px);
+        border-radius: var(--ds-radius-card);
         background: var(--ds-color-surface-container);
     }
 
-    .how-card i {
-        font-size: 1.5rem;
-        color: var(--ds-color-primary);
-        margin-bottom: 1rem;
-    }
-
-    .how-card h3 {
-        font-family: var(--font-heading);
-        font-size: 1.125rem;
-        font-weight: 700;
-        margin-bottom: 0.5rem;
-        color: var(--text-color);
-    }
-
-    .how-card p {
-        color: var(--text-secondary-color);
-        line-height: 1.65;
-        font-size: 0.95rem;
-    }
-
-    .locations-note {
-        max-width: 62ch;
-        margin-top: 1rem;
-        color: var(--text-secondary-color);
-    }
-
-    /* Tabs */
-    .tabs-container {
-        display: flex;
-        justify-content: center;
-        width: 100%;
-        margin-top: 3rem;
-        position: relative;
-        z-index: 20;
-    }
-
-    @media (max-width: 768px) {
-        .tabs-container {
-            justify-content: flex-start;
-            padding: 0 1rem;
-            margin-top: 2rem;
-            overflow: hidden;
-        }
-    }
-
-    .tabs-scroll {
-        display: flex;
-        gap: 0.5rem;
-        padding: 0.4rem;
-        background: rgba(255, 255, 255, 0.03);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid var(--glass-border);
-        border-radius: 999px;
-        overflow-x: auto;
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-        scroll-snap-type: x mandatory;
-        -webkit-overflow-scrolling: touch;
-        margin: 0 auto;
-        max-width: 100%;
-    }
-
-    .tabs-scroll::-webkit-scrollbar {
-        display: none;
-    }
-
-    .tab-btn {
-        background: transparent;
-        border: none;
-        color: var(--text-secondary-color);
-        font-family: var(--font-body);
-        font-weight: 500;
-        font-size: 0.95rem;
-        padding: 0.7rem 1.1rem;
-        border-radius: 999px;
-        cursor: pointer;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        white-space: nowrap;
-        scroll-snap-align: center;
-    }
-
-    @media (max-width: 768px) {
-        .tab-btn {
-            font-size: 0.85rem;
-            padding: 0.6rem 0.9rem;
-        }
-    }
-
-    .tab-btn:hover {
-        color: var(--text-color);
-        background: rgba(255, 255, 255, 0.05);
-    }
-
-    .tab-btn.active {
-        background: var(--accent-gradient);
-        color: var(--card-bg, #0d0d0d);
-        font-weight: 700;
-        box-shadow: 0 4px 15px rgba(var(--accent-color-start-rgb), 0.3);
-    }
-
-    .light-theme .tab-btn.active {
-        color: #fff;
-    }
-
-    /* Grid of country cards */
-    .locations-list {
-        padding-bottom: 4rem;
-    }
-
-    .layout-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-        gap: 2rem;
-        margin-top: 3rem;
-    }
-
-    .country-card {
-        padding: 2rem;
-        height: 100%;
+    .locations-params__list {
         display: flex;
         flex-direction: column;
-    }
-
-    .country-title {
-        font-family: var(--font-heading);
-        font-size: 1.5rem;
-        font-weight: 700;
-        margin-bottom: 0;
-        padding-bottom: 1.25rem;
-        border-bottom: 1px solid var(--border-color);
-        color: var(--text-color);
-    }
-
-    .cities-list {
-        list-style: none;
+        gap: var(--ds-gutter-sm);
+        margin: 0;
         padding: 0;
-        margin-top: 1.5rem;
-        /* Сетка 2×N задана явно: Tailwind в проекте подключён как зависимость,
-           но `@import "tailwindcss"` нет — utility-классы ничего не делают. */
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.75rem;
-        flex-grow: 1;
-        align-content: flex-start;
+        list-style: none;
     }
 
-    /* Города — текст, не ссылки: отдельных гео-страниц больше нет. */
-    .city-pill {
+    .locations-param {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
+        gap: var(--ds-gutter-sm);
+        padding-bottom: var(--ds-gutter-sm);
+        border-bottom: 1px solid var(--ds-color-outline-variant);
+    }
+
+    .locations-param:last-child {
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .locations-param__icon {
+        flex: none;
+        margin-top: 2px;
+        color: var(--ds-color-primary);
+    }
+
+    .locations-param__body {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
         min-width: 0;
-        padding: 0.6rem 0.8rem;
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.03);
     }
 
-    .city-name {
-        color: var(--text-secondary-color);
-        font-size: 0.95rem;
-        font-weight: 500;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+    /* 01 · ВРЕМЯ / 02 · ДОКУМЕНТЫ … */
+    .locations-steps {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--ds-gutter-md);
     }
 
-    .fade-in {
-        opacity: 0;
-        transform: translateY(20px);
-        transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+    .locations-step {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ds-gutter-xs);
+        height: 100%;
+        padding: var(--ds-gutter-lg);
+        border: 1px solid var(--ds-color-outline-variant);
+        border-radius: var(--ds-radius-card);
+        background: var(--ds-color-surface-container);
     }
 
-    .fade-in.visible {
-        opacity: 1;
-        transform: translateY(0);
+    .locations-step__label {
+        font-variant-numeric: tabular-nums;
+        /* «01 · Время» → «01 · ВРЕМЯ», как в макете */
+        text-transform: uppercase;
     }
 
-    .toggle-cities-btn {
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid transparent;
-        color: var(--text-secondary-color);
-        font-family: var(--font-body);
-        font-weight: 500;
-        font-size: 0.95rem;
-        padding: 0.7rem 1.25rem;
-        border-radius: 999px;
-        cursor: pointer;
-        transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+    .locations-step h3 {
+        margin: 0;
     }
 
-    .toggle-cities-btn i {
-        color: var(--accent-color-start);
-        font-size: 0.85rem;
-        opacity: 0.8;
+    .locations-step p {
+        margin: 0;
     }
 
-    .toggle-cities-btn:hover,
-    .toggle-cities-btn:focus-visible {
-        background: rgba(var(--accent-color-start-rgb), 0.08);
-        border-color: rgba(var(--accent-color-start-rgb), 0.3);
-        color: var(--text-color);
-        outline: none;
+    .locations-regions__note {
+        max-width: 70ch;
     }
 
-    @media (max-width: 640px) {
-        .layout-grid {
-            grid-template-columns: 1fr;
+    .locations-regions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--ds-gutter-lg);
+        align-items: stretch;
+    }
+
+    .locations-region {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ds-gutter-md);
+        height: 100%;
+        padding: var(--ds-gutter-lg);
+        border: 1px solid var(--ds-color-outline-variant);
+        border-radius: var(--ds-radius-card);
+        background: var(--ds-color-surface-container);
+    }
+
+    .locations-region__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--ds-gutter-sm);
+        padding-bottom: var(--ds-gutter-sm);
+        border-bottom: 1px solid var(--ds-color-outline-variant);
+    }
+
+    .locations-region__name {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--ds-gutter-xs);
+        min-width: 0;
+    }
+
+    .locations-region__name h3 {
+        margin: 0;
+    }
+
+    .locations-region__icon {
+        flex: none;
+        color: var(--ds-color-primary);
+    }
+
+    .locations-region__groups {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ds-gutter-sm);
+    }
+
+    .locations-group {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .locations-group p {
+        margin: 0;
+    }
+
+    @media (min-width: 768px) {
+        .locations-steps {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
-        .tabs-scroll {
-            width: auto;
-            margin-left: 0;
+        .locations-regions {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
-    .locations-hero {
-        position: relative;
-        overflow: hidden;
-    }
+    @media (min-width: 1024px) {
+        .locations-hero__grid {
+            grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        }
 
-    .locations-hero #particles-js {
-        position: absolute;
-        inset: 0;
-        z-index: 0;
+        .locations-steps {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
     }
 </style>
-
-<!-- Фоновые частицы (как на главной) -->
-<script is:inline src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js" defer></script>
-<script>
-    import '../../../scripts/particles';
-</script>
