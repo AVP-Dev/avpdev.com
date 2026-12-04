@@ -1,6 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-import Cta from '../components/Cta.astro';
+import ContactSection from '../components/sections/shared/ContactSection.astro';
 import GeoHero from '../components/sections/GeoHero.astro';
 import Services from '../components/sections/Services.astro';
 import Portfolio from '../components/sections/Portfolio.astro';
@@ -48,9 +48,7 @@ const isEven = citySlug ? citySlug.length % 2 === 0 : true;
     </div>
   </div>
 
-  <div class="container">
-    <Cta />
-  </div>
+  <ContactSection />
 </BaseLayout>
 
 <style>
