@@ -2968,6 +2968,10 @@ html.retro-mode .retro-dock-player {
 
 .terminal-output {
   flex-grow: 1;
+  /* ASCII-баннер терминала шире мобильного экрана: обрезаем внутри самого
+     терминала, иначе он растягивает страницу по горизонтали. !important —
+     как и у остальных правил терминала, иначе их перебивают базовые стили. */
+  overflow-x: hidden !important;
   overflow-y: auto;
   font-family: var(--font-mono, monospace);
   font-size: 0.82rem;
@@ -3150,6 +3154,7 @@ html.retro-mode .retro-dock-player {
   .terminal-output {
     flex: 1 1 auto !important;
     min-height: 0 !important;
+    overflow-x: hidden !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
     font-size: 0.76rem !important;

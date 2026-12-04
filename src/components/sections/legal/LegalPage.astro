@@ -253,13 +253,12 @@ const tocItems = LEGAL_SECTIONS.map((section) => ({
     padding-top: var(--ds-gutter-sm);
   }
 
-  /* Плашка «Разделы» закрепляется при скролле на мобильных */
   .legal-toc-slot {
-    position: sticky;
-    top: 64px;
-    z-index: 20;
+    display: contents;
+  }
+
+  .legal-layout :global(.ds-toc) {
     order: -1;
-    min-width: 0;
   }
 
   @media (min-width: 1024px) {
@@ -275,9 +274,13 @@ const tocItems = LEGAL_SECTIONS.map((section) => ({
     }
 
     .legal-toc-slot {
-      position: static;
+      display: block;
       order: 1;
       align-self: stretch;
+    }
+
+    .legal-layout :global(.ds-toc) {
+      order: 0;
     }
   }
 </style>

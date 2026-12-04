@@ -256,15 +256,13 @@ const docTabs = LEGAL_SECTIONS.filter((item) => item.slug).map((item) => ({
     gap: var(--ds-gutter-lg);
   }
 
-  /* Мобильные: плашка содержания закреплена, карточка NDA — после текста. */
+  /* Мобильные: карточка NDA — после текста, оглавление само прилипает
+     (см. .ds-toc__mobile в ui/Toc.astro). */
   .legal-sidebar {
     display: contents;
   }
 
   .legal-body :global(.legal-toc) {
-    position: sticky;
-    top: 64px;
-    z-index: 20;
     order: -1;
     min-width: 0;
   }
@@ -283,10 +281,31 @@ const docTabs = LEGAL_SECTIONS.filter((item) => item.slug).map((item) => ({
     }
   }
 
+  /* Раздел документа должен читаться как раздел: крупный заголовок,
+     линия-разделитель и акцентный номер. Иначе пункты сливаются в текст. */
+  .legal-prose :global(h3) {
+    margin: var(--ds-gutter-xl) 0 var(--ds-gutter-sm);
+    padding-top: var(--ds-gutter-md);
+    border-top: 1px solid var(--ds-color-outline-variant);
+    font-size: var(--ds-headline-md-size);
+    line-height: var(--ds-headline-md-line);
+    font-weight: var(--ds-headline-md-weight);
+    color: var(--ds-color-on-surface);
+    /* Якорь не должен прятаться под липкой шапкой при переходе из содержания */
+    scroll-margin-top: 96px;
+  }
+
+  .legal-prose :global(h3:first-child) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
   /* Номер раздела («1.») выделяем акцентным цветом, без лишних 01/02. */
   .legal-prose :global(.legal-h-number) {
     color: var(--ds-color-primary);
-    margin-right: 6px;
+    margin-right: 8px;
+    font-variant-numeric: tabular-nums;
   }
 
   .legal-prose :global(p) {
@@ -341,12 +360,13 @@ const docTabs = LEGAL_SECTIONS.filter((item) => item.slug).map((item) => ({
     .legal-sidebar {
       display: block;
       order: 0;
-      align-self: start;
+      /* stretch, а не start: иначе высота колонки равна высоте самого
+         содержания и sticky внутри неё некуда «ехать» — оглавление
+         уезжает вверх вместе со страницей. */
+      align-self: stretch;
     }
 
     .legal-body :global(.legal-toc) {
-      position: sticky;
-      top: 96px;
       order: 0;
     }
   }
