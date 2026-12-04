@@ -277,6 +277,12 @@ const schema = {
         min-width: 0;
     }
 
+    /* Заголовки параметров — фирменным акцентом: «Минск, UTC+3»,
+       «Договор, счёт, акт и NDA», «USD · EUR · BYN · RUB · USDT». */
+    .locations-param__body :global(.ds-title-md) {
+        color: var(--ds-color-primary);
+    }
+
     /* 01 · ВРЕМЯ / 02 · ДОКУМЕНТЫ … */
     .locations-steps {
         display: grid;
@@ -350,6 +356,8 @@ const schema = {
 
     .locations-region__name h3 {
         margin: 0;
+        /* Названия регионов (СНГ, Европа, Америка и Океания, Азия) — акцентом. */
+        color: var(--ds-color-primary);
     }
 
     .locations-region__icon {
