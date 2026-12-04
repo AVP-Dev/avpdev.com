@@ -5,12 +5,14 @@
 import Icon from '../../ui/Icon.astro';
 import { localePath, type Lang } from '../../../lib/nav';
 import { PAYMENT_PAGE } from '../../../data/legal-pages';
+import { useTranslations } from '../../../i18n/utils';
 
 interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
+const t = useTranslations(lang);
 const data = PAYMENT_PAGE;
 const methods = lang === 'ru' ? data.methods : data.methodsEn;
 ---
@@ -39,7 +41,7 @@ const methods = lang === 'ru' ? data.methods : data.methodsEn;
         {data.regions[lang].map((region) => <li class="payment-chip ds-label-sm">{region}</li>)}
       </ul>
       <a class="ds-link payment-geo-link" href={localePath(lang, '/locations/')}>
-        {lang === 'ru' ? 'География услуг' : 'Service geography'}
+        {t('legal_geo_link')}
         <Icon name="arrow-right" size={14} />
       </a>
     </article>

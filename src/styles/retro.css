@@ -305,8 +305,7 @@ html.retro-mode .nav-links {
   flex-shrink: 1;
 }
 
-html.retro-mode .nav-links a,
-html.retro-mode .nav-dropbtn {
+html.retro-mode .nav-links a {
   font-family: var(--font-mono);
   font-size: 0.82rem;
   font-weight: 700;
@@ -318,8 +317,7 @@ html.retro-mode .nav-dropbtn {
   transition: all 0.25s ease;
 }
 
-html.retro-mode .nav-links a:hover,
-html.retro-mode .nav-dropbtn:hover {
+html.retro-mode .nav-links a:hover {
   color: #00f0ff;
   background: rgba(0, 240, 255, 0.18);
   text-shadow: 0 0 8px #00f0ff;
@@ -1250,52 +1248,6 @@ html.retro-mode nav.container,
 html.retro-mode .nav-links {
   position: relative;
   z-index: 3500 !important;
-}
-
-html.retro-mode .nav-dropdown {
-  position: relative;
-  z-index: 3500 !important;
-}
-
-html.retro-mode .nav-dropdown:hover,
-html.retro-mode .nav-dropdown:focus-within,
-html.retro-mode .nav-dropdown.open {
-  z-index: 3600 !important;
-}
-
-html.retro-mode .nav-dropdown-content {
-  z-index: 3600 !important;
-  background: rgba(10, 8, 22, 0.98) !important;
-  border: 1px solid #00f0ff !important;
-  box-shadow: 
-    0 15px 40px rgba(0, 0, 0, 0.95),
-    0 0 25px rgba(0, 240, 255, 0.4),
-    inset 0 0 15px rgba(255, 0, 127, 0.15) !important;
-  backdrop-filter: blur(24px) !important;
-  border-radius: 12px !important;
-}
-
-html.retro-mode .nav-dropdown .dropdown-item {
-  color: #c9e6ff !important;
-  font-family: var(--font-pixel) !important;
-  font-size: 0.62rem !important;
-  letter-spacing: 0.04em !important;
-  border-radius: 6px !important;
-  transition: all 0.2s ease !important;
-  border: 1px solid transparent !important;
-}
-
-html.retro-mode .nav-dropdown .dropdown-item i {
-  color: #00f0ff !important;
-  text-shadow: 0 0 8px rgba(0, 240, 255, 0.8) !important;
-}
-
-html.retro-mode .nav-dropdown .dropdown-item:hover {
-  background: rgba(0, 240, 255, 0.15) !important;
-  border-color: rgba(0, 240, 255, 0.5) !important;
-  color: #ffe600 !important;
-  box-shadow: 0 0 10px rgba(0, 240, 255, 0.3) !important;
-  transform: translateX(4px) !important;
 }
 
 /* Page top spacing in Retro Mode to account for docked audio player */
