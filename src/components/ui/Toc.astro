@@ -50,7 +50,12 @@ const { items, title, mobileTitle, class: className = '' } = Astro.props;
     <span class="ds-toc__title ds-label-sm">{title}</span>
     {
       items.map((item, index) => (
-        <a class="ds-toc__link" href={`#${item.id}`} data-toc-link={item.id}>
+        <a
+          class="ds-toc__link"
+          href={`#${item.id}`}
+          data-toc-link={item.id}
+          aria-current={index === 0 ? 'true' : undefined}
+        >
           <span class="ds-toc__index ds-label-sm">{String(index + 1).padStart(2, '0')}</span>
           <span class="ds-toc__label">{item.label}</span>
         </a>
