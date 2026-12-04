@@ -19,8 +19,8 @@ const data = PAYMENT_PAGE;
 <LegalPageHero
   crumbs={[
     { label: t('breadcrumb_home'), href: localePath(lang, '/') },
-    { label: lang === 'ru' ? 'Гарантии и оплата' : 'Guarantees and payment', href: localePath(lang, '/guarantee/') },
-    { label: lang === 'ru' ? 'Оплата' : 'Payment' },
+    { label: t('legal_crumb_guarantee'), href: localePath(lang, '/guarantee/') },
+    { label: t('legal_crumb_payment') },
   ]}
   badge={data.badge[lang]}
   titleLead={data.titleLead[lang]}

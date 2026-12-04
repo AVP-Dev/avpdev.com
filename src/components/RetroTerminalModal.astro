@@ -1,7 +1,8 @@
 ---
-import { getLangFromUrl } from '../i18n/utils';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
 
 const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
 ---
 
 <!-- Retro CRT Developer CLI Terminal Modal -->
@@ -61,7 +62,7 @@ const lang = getLangFromUrl(Astro.url);
                     autocapitalize="off" 
                     autocorrect="off" 
                     spellcheck="false" 
-                    aria-label="Terminal command"
+                    aria-label={t('aria_terminal_input')}
                     placeholder="type a command (try 'help' or press Tab)..." 
                 />
                 <span class="terminal-cursor">█</span>
