@@ -1,0 +1,36 @@
+---
+/**
+ * Главная · Часто спрашивают.
+ * Короткий аккордеон из общего FAQ (src/data/faq.ts) + ссылка на полную страницу.
+ */
+import SectionHeader from '../../ui/SectionHeader.astro';
+import Accordion from '../../ui/Accordion.astro';
+import { faqForLang } from '../../../data/faq';
+import { localePath, type Lang } from '../../../lib/nav';
+import { getLangFromUrl, useTranslations } from '../../../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url) as Lang;
+const t = useTranslations(lang);
+
+const ids = ['timeline', 'brief', 'price', 'warranty'];
+const items = faqForLang(lang)
+  .filter((item) => ids.includes(item.id))
+  .map((item) => ({
+    id: `home-faq-${item.id}`,
+    question: item.question,
+    answer: item.answer,
+  }));
+---
+
+<section class="ds-section" id="faq" aria-labelledby="home-faq-title">
+  <div class="ds-container ds-stack ds-stack--xl">
+    <SectionHeader
+      id="home-faq-title"
+      title={t('home_faq_title')}
+      accent={t('home_faq_accent')}
+      actionLabel={t('home_faq_all')}
+      actionHref={localePath(lang, '/faq/')}
+    />
+    <Accordion items={items} name="home-faq" />
+  </div>
+</section>

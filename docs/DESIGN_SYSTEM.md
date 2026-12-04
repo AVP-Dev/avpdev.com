@@ -144,7 +144,7 @@
 | `ui/Checkbox.astro` | `name`, `required`, слот подписи | Согласие с политикой |
 | `ui/ChoiceGroup.astro` | `name`, `legend`, `type`: radio/checkbox, `options`, `other`, `columns` | Бриф: тип проекта, бюджет, сроки, поддержка |
 | `ui/ChipGroup.astro` | `groupId`, `items`, `active`, `label` | Фильтры: проекты, услуги, блог, FAQ |
-| `ui/Accordion.astro` | `items: {id, question, answer}[]`, `name`, `openId` | FAQ, раскрывающиеся блоки |
+| `ui/Accordion.astro` | `items: {id, question, answer, tags?}[]`, `name`, `openId`, `filterGroup` | FAQ, раскрывающиеся блоки |
 | `ui/Toc.astro` | `items`, `title`, `mobileTitle` | Статья блога, юридические документы |
 | `ui/ThemeToggle.astro` | `label` | Шапка (desktop) |
 | `sections/shared/ContactSection.astro` | — (форма + CTA) | Главная, услуги, будущие страницы |

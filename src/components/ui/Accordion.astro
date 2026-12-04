@@ -11,6 +11,8 @@ interface AccordionItem {
   question: string;
   /** HTML-контент (может содержать ссылки/абзацы). */
   answer: string;
+  /** Теги для фильтрации (контракт ChipGroup). */
+  tags?: string[];
 }
 
 interface Props {
@@ -18,15 +20,28 @@ interface Props {
   name?: string;
   openId?: string;
   class?: string;
+  /** Группа фильтров: пункты скрываются через data-filter-tags. */
+  filterGroup?: string;
 }
 
-const { items, name, openId, class: className = '' } = Astro.props;
+const { items, name, openId, filterGroup, class: className = '' } = Astro.props;
+
+const filterAttrs = (item: AccordionItem) =>
+  filterGroup
+    ? { 'data-filter-group': filterGroup, 'data-filter-tags': (item.tags ?? []).join(',') }
+    : {};
 ---
 
 <div class:list={['ds-accordion', className]}>
   {
     items.map((item) => (
-      <details class="ds-accordion__item" name={name} open={item.id === openId} id={item.id}>
+      <details
+        class="ds-accordion__item"
+        name={name}
+        open={item.id === openId}
+        id={item.id}
+        {...filterAttrs(item)}
+      >
         <summary class="ds-accordion__summary">
           <span class="ds-accordion__question ds-title-md">{item.question}</span>
           <span class="ds-accordion__icon" aria-hidden="true">

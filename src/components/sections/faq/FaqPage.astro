@@ -1,0 +1,150 @@
+---
+/**
+ * FAQ: hero с фильтрами по категориям, аккордеон вопросов и sticky-карточка
+ * «Обсудить задачу». Вопросы — src/data/faq.ts, фильтрация — контракт ChipGroup.
+ */
+import Breadcrumbs from '../../ui/Breadcrumbs.astro';
+import Button from '../../ui/Button.astro';
+import Card from '../../ui/Card.astro';
+import ChipGroup from '../../ui/ChipGroup.astro';
+import Accordion from '../../ui/Accordion.astro';
+import Icon from '../../ui/Icon.astro';
+import { FAQ_CATEGORIES, faqForLang } from '../../../data/faq';
+import { TRUST_PAGES } from '../../../data/trust-pages';
+import { CONTACTS, localePath, type Lang } from '../../../lib/nav';
+import { useTranslations } from '../../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const meta = TRUST_PAGES.faq;
+const items = faqForLang(lang);
+
+const chips = [
+  { value: 'all', label: t('faq_all'), count: items.length },
+  ...FAQ_CATEGORIES.map((category) => ({
+    value: category.value,
+    label: category.label[lang],
+    count: items.filter((item) => item.category === category.value).length,
+  })),
+];
+
+const accordionItems = items.map((item) => ({
+  id: `faq-${item.id}`,
+  question: item.question,
+  answer: item.answer,
+  tags: [item.category],
+}));
+---
+
+<section class="ds-section">
+  <div class="ds-container ds-stack ds-stack--lg">
+    <Breadcrumbs
+      items={[
+        { label: t('breadcrumb_home'), href: localePath(lang, '/') },
+        { label: meta.crumb[lang] },
+      ]}
+    />
+
+    <div class="faq-hero">
+      <div class="ds-stack ds-stack--md">
+        <h1 class="ds-display-lg">{meta.h1[lang]}</h1>
+        <p class="ds-body-lg">{meta.intro[lang]}</p>
+      </div>
+
+      <ChipGroup groupId="faq" items={chips} label={t('faq_filter_label')} />
+    </div>
+  </div>
+</section>
+
+<section class="ds-section ds-section--flush">
+  <div class="ds-container faq-layout">
+    <Accordion items={accordionItems} name="faq" filterGroup="faq" class="faq-list" />
+
+    <aside class="faq-aside">
+      <Card padding="lg" class="faq-aside__card">
+        <h2 class="ds-headline-md">{t('faq_sidebar_title')}</h2>
+        <p class="ds-body-md">{t('faq_sidebar_text')}</p>
+
+        <div class="ds-stack ds-stack--sm">
+          <Button href={localePath(lang, '/brief/')} variant="primary" full>
+            {t('home_contact_brief')}
+          </Button>
+          <Button href={CONTACTS.telegramUrl} variant="secondary" target="_blank" icon="send" full>
+            {t('home_contact_telegram')}
+          </Button>
+        </div>
+
+        <div class="faq-aside__contacts">
+          <a class="ds-link ds-link--muted" href={`mailto:${CONTACTS.email}`}>
+            <Icon name="mail" size={14} />
+            {CONTACTS.email}
+          </a>
+          <a class="ds-link ds-link--muted" href={`tel:${CONTACTS.phone}`}>
+            <Icon name="phone" size={14} />
+            {CONTACTS.phoneDisplay}
+          </a>
+        </div>
+      </Card>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .faq-hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-lg);
+  }
+
+  .faq-hero h1 {
+    margin: 0;
+  }
+
+  .faq-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-xl);
+    align-items: start;
+  }
+
+  .faq-list {
+    min-width: 0;
+  }
+
+  .faq-aside {
+    min-width: 0;
+  }
+
+  .faq-aside__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-md);
+  }
+
+  .faq-aside__card h2 {
+    margin: 0;
+  }
+
+  .faq-aside__contacts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-xs);
+    padding-top: var(--ds-gutter-sm);
+    border-top: 1px solid var(--ds-color-outline-variant);
+  }
+
+  @media (min-width: 1024px) {
+    .faq-layout {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    }
+
+    .faq-aside {
+      position: sticky;
+      top: 96px;
+    }
+  }
+</style>
