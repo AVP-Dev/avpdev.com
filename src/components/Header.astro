@@ -54,11 +54,11 @@ const servicesMenu = ['ai', 'saas', 'bots', 'tma', 'shop', 'websites']
     icon: iconForFa(service.features[lang][0]?.icon ?? service.section[lang].icon),
   }));
 
-const appsLabel = lang === 'ru' ? 'Приложения AVP-Dev' : 'AVP-Dev Apps';
-const githubLabel = lang === 'ru' ? 'GitHub AVP-Dev' : 'AVP-Dev on GitHub';
+const appsLabel = t('aria_apps');
+const githubLabel = t('aria_github');
 ---
 
-<a class="ds-skip-link" href="#main-content">{lang === 'ru' ? 'К основному содержанию' : 'Skip to content'}</a>
+<a class="ds-skip-link" href="#main-content">{t('skip_to_content')}</a>
 
 <header class="site-header">
   <div class="ds-container site-header__inner">
@@ -74,6 +74,7 @@ const githubLabel = lang === 'ru' ? 'GitHub AVP-Dev' : 'AVP-Dev on GitHub';
                 href={item.href}
                 aria-current={isActive(item.href) ? 'page' : undefined}
                 aria-haspopup="true"
+                aria-expanded="false"
               >
                 {item.label[lang]}
                 <Icon name="chevron-down" size={14} class="site-header__chevron" />
@@ -254,11 +255,44 @@ const githubLabel = lang === 'ru' ? 'GitHub AVP-Dev' : 'AVP-Dev on GitHub';
   }
 
   .site-header__dropdown-wrap:hover .site-header__dropdown,
-  .site-header__dropdown-wrap:focus-within .site-header__dropdown {
+  .site-header__dropdown-wrap:focus-within .site-header__dropdown,
+  .site-header__dropdown-wrap.open .site-header__dropdown {
     opacity: 1;
     visibility: visible;
     transform: translate(-50%, 0);
     pointer-events: auto;
+  }
+
+  .site-header__dropdown-wrap.open .site-header__chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Тач-устройства: :hover «залипает» после тапа, поэтому меню открывается
+     только явным .open (первый тап), а повторный тап ведёт на страницу. */
+  @media (hover: none) {
+    .site-header__dropdown-wrap:hover .site-header__dropdown,
+    .site-header__dropdown-wrap:focus-within .site-header__dropdown {
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, -6px);
+      pointer-events: none;
+    }
+
+    .site-header__dropdown-wrap:hover .site-header__chevron,
+    .site-header__dropdown-wrap:focus-within .site-header__chevron {
+      transform: none;
+    }
+
+    .site-header__dropdown-wrap.open .site-header__dropdown {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    .site-header__dropdown-wrap.open .site-header__chevron {
+      transform: rotate(180deg);
+    }
   }
 
   .site-header__dropdown-item {

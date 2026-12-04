@@ -227,7 +227,8 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: {
     format: 'directory',
-    inlineStylesheets: 'always'
+    // Кэшируемый CSS-файл вместо инлайна всего бандла (155+ KB) в каждую страницу
+    inlineStylesheets: 'auto'
   },
   server: {
     host: '0.0.0.0',

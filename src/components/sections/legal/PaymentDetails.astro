@@ -1,0 +1,110 @@
+---
+/**
+ * Способы оплаты и география — две карточки с бейджами, как в макете.
+ */
+import Icon from '../../ui/Icon.astro';
+import { localePath, type Lang } from '../../../lib/nav';
+import { PAYMENT_PAGE } from '../../../data/legal-pages';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const data = PAYMENT_PAGE;
+const methods = lang === 'ru' ? data.methods : data.methodsEn;
+---
+
+<section class="ds-section ds-section--flush">
+  <div class="ds-container payment-details">
+    <article class="payment-card">
+      <div class="ds-stack ds-stack--xs">
+        <span class="payment-card__eyebrow ds-label-sm">{data.methodsLabel[lang]}</span>
+        <h2 class="ds-headline-md">{data.methodsTitle[lang]}</h2>
+      </div>
+      <p class="ds-body-md">{data.methodsText[lang]}</p>
+      <ul class="payment-chips">
+        {methods.map((method) => <li class="payment-chip ds-label-sm">{method}</li>)}
+      </ul>
+      <p class="payment-note ds-label-sm">{data.currencies[lang]}</p>
+    </article>
+
+    <article class="payment-card">
+      <div class="ds-stack ds-stack--xs">
+        <span class="payment-card__eyebrow ds-label-sm">{data.geoLabel[lang]}</span>
+        <h2 class="ds-headline-md">{data.geoTitle[lang]}</h2>
+      </div>
+      <p class="ds-body-md">{data.geoText[lang]}</p>
+      <ul class="payment-chips">
+        {data.regions[lang].map((region) => <li class="payment-chip ds-label-sm">{region}</li>)}
+      </ul>
+      <a class="ds-link payment-geo-link" href={localePath(lang, '/locations/')}>
+        {lang === 'ru' ? 'География услуг' : 'Service geography'}
+        <Icon name="arrow-right" size={14} />
+      </a>
+    </article>
+  </div>
+</section>
+
+<style>
+  .payment-details {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-lg);
+  }
+
+  .payment-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-md);
+    padding: var(--ds-gutter-lg);
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius-card);
+    background: var(--ds-color-surface-container);
+    min-width: 0;
+  }
+
+  .payment-card h2,
+  .payment-card p {
+    margin: 0;
+  }
+
+  .payment-card__eyebrow {
+    color: var(--ds-color-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .payment-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-gutter-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .payment-chip {
+    padding: 6px 12px;
+    border: 1px solid var(--ds-color-outline);
+    border-radius: var(--ds-radius-sm);
+    background: var(--ds-color-surface-container-low);
+    color: var(--ds-color-on-surface);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .payment-note {
+    color: var(--ds-color-on-surface-variant);
+  }
+
+  .payment-geo-link {
+    width: fit-content;
+  }
+
+  @media (min-width: 1024px) {
+    .payment-details {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: stretch;
+    }
+  }
+</style>

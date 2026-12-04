@@ -10,6 +10,8 @@ export interface LegalSection {
   id: string;
   eyebrow: Record<Lang, string>;
   title: Record<Lang, string>;
+  /** Короткая подпись для мобильных вкладок. */
+  short?: Record<Lang, string>;
   paragraphs: Record<Lang, string[]>;
   /** Полный документ, если он есть в коллекции `legal`. */
   slug?: string;
@@ -22,6 +24,7 @@ export const LEGAL_SECTIONS: LegalSection[] = [
     id: 'legal-offer',
     eyebrow: { ru: '01 · Договор', en: '01 · Contract' },
     title: { ru: 'Публичная оферта', en: 'Public offer' },
+    short: { ru: 'Оферта', en: 'Offer' },
     slug: 'public-offer',
     paragraphs: {
       ru: [
@@ -38,6 +41,7 @@ export const LEGAL_SECTIONS: LegalSection[] = [
     id: 'legal-privacy',
     eyebrow: { ru: '02 · Данные', en: '02 · Data' },
     title: { ru: 'Политика конфиденциальности', en: 'Privacy policy' },
+    short: { ru: 'Конфиденциальность', en: 'Privacy' },
     slug: 'privacy-policy',
     paragraphs: {
       ru: [
@@ -54,6 +58,7 @@ export const LEGAL_SECTIONS: LegalSection[] = [
     id: 'legal-terms',
     eyebrow: { ru: '03 · Правила', en: '03 · Rules' },
     title: { ru: 'Условия использования', en: 'Terms of use' },
+    short: { ru: 'Условия', en: 'Terms' },
     slug: 'terms-of-service',
     paragraphs: {
       ru: [

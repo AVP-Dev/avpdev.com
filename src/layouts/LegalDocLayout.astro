@@ -1,14 +1,20 @@
 ---
 /**
- * Юридический документ (детальная): крошки, заголовок, дата обновления,
- * markdown-текст в `.ds-prose` и sticky-оглавление по разделам.
- * Оглавление — общий ui/Toc (script scroll-spy).
+ * Юридический документ (детальная страница) по макету:
+ * крошки, переключатель документов, заголовок с акцентом и редакцией,
+ * markdown-текст и липкий сайдбар с содержанием и карточкой NDA.
+ *
+ * Оглавление — общий ui/Toc (scroll-spy + прогресс чтения).
  */
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+import Button from '../components/ui/Button.astro';
+import Card from '../components/ui/Card.astro';
+import Icon from '../components/ui/Icon.astro';
 import Toc from '../components/ui/Toc.astro';
-import { localePath, type Lang } from '../lib/nav';
+import { LEGAL_SECTIONS } from '../data/legal';
+import { CONTACTS, localePath, type Lang } from '../lib/nav';
 import { useTranslations } from '../i18n/utils';
 
 interface Heading {
@@ -28,67 +34,215 @@ const { entry, lang, Content, headings } = Astro.props;
 const t = useTranslations(lang);
 const { title, description, lastUpdated } = entry.data;
 
+const slug = entry.id.split('/').pop() ?? '';
+const section = LEGAL_SECTIONS.find((item) => item.slug === slug);
+const displayTitle = section?.title[lang] ?? title;
+
+// Последнее слово — акцент, как в макете («Публичная оферта»).
+const titleWords = displayTitle.split(' ');
+const titleLead = titleWords.slice(0, -1).join(' ');
+const titleAccent = titleWords.at(-1) ?? displayTitle;
+
+const MONTHS: Record<string, number> = {
+  января: 1, февраля: 2, марта: 3, апреля: 4, мая: 5, июня: 6,
+  июля: 7, августа: 8, сентября: 9, октября: 10, ноября: 11, декабря: 12,
+  january: 1, february: 2, march: 3, april: 4, may: 5, june: 6,
+  july: 7, august: 8, september: 9, october: 10, november: 11, december: 12,
+};
+
+// «4 февраля 2026 г.» → «04.02.2026», как в макете.
+function formatRevision(raw?: string): string {
+  if (!raw) return '';
+  const match = raw.match(/(\d{1,2})\s+([A-Za-zА-Яа-яЁё]+)\s+(\d{4})/);
+  const month = match ? MONTHS[match[2].toLowerCase()] : undefined;
+  if (!match || !month) return raw.replace(/\s*г\.?\s*$/i, '').toUpperCase();
+  return `${match[1].padStart(2, '0')}.${String(month).padStart(2, '0')}.${match[3]}`;
+}
+
+const revision = formatRevision(lastUpdated);
+
 const tocItems = headings
   .filter((heading) => heading.depth >= 2 && heading.depth <= 3)
   .map((heading) => ({
     id: heading.slug,
     label: heading.text.replace(/^\d+[.)]\s*/, '').trim(),
   }));
+
+const docTabs = LEGAL_SECTIONS.filter((item) => item.slug).map((item) => ({
+  title: item.title[lang],
+  short: item.short?.[lang] ?? item.title[lang],
+  href: localePath(lang, `/legal/${item.slug}/`),
+  active: item.slug === slug,
+}));
 ---
 
 <BaseLayout title={title} description={description} isTranslationKey={false}>
-  <section class="ds-section">
-    <div class="ds-container ds-stack ds-stack--lg">
+  <section class="ds-section legal-header">
+    <div class="ds-container ds-stack ds-stack--md">
       <Breadcrumbs
         items={[
           { label: t('breadcrumb_home'), href: localePath(lang, '/') },
-          { label: t('legal_h1') + ' ' + t('legal_h1_accent'), href: localePath(lang, '/legal/') },
-          { label: title },
+          { label: t('legal_crumb'), href: localePath(lang, '/legal/') },
+          { label: displayTitle },
         ]}
       />
 
-      <div class="legal-hero">
-        <h1 class="ds-display-lg">{title}</h1>
+      <nav class="legal-tabs" aria-label={t('legal_crumb')}>
         {
-          lastUpdated && (
-            <p class="ds-label-sm ds-muted">{t('legal_updated')}: {lastUpdated}</p>
+          docTabs.map((tab) => (
+            <a
+              class:list={['legal-tab', tab.active && 'legal-tab--active']}
+              href={tab.href}
+              aria-current={tab.active ? 'page' : undefined}
+            >
+              <span class="legal-tab__full">{tab.title}</span>
+              <span class="legal-tab__short">{tab.short}</span>
+            </a>
+          ))
+        }
+      </nav>
+
+      <div class="legal-title">
+        <h1 class="ds-display-lg">
+          {titleLead} <span class="ds-accent">{titleAccent}</span>
+        </h1>
+        {
+          revision && (
+            <p class="legal-revision ds-label-sm">
+              <span>{t('legal_revision')} {revision}</span>
+              <span class="legal-revision__dot" aria-hidden="true">·</span>
+              <span>AVPDEV.COM</span>
+            </p>
           )
         }
       </div>
     </div>
   </section>
 
-  <section class="ds-section ds-section--flush">
+  <section class="ds-section ds-section--flush legal-section">
     <div class="ds-container legal-body">
       <article class="ds-prose legal-prose" data-reading-content>
         <Content />
       </article>
 
-      {
-        tocItems.length > 1 && (
-          <div class="legal-toc-slot">
+      <div class="legal-sidebar">
+        {
+          tocItems.length > 1 && (
             <Toc
               items={tocItems}
-              title={t('legal_toc_title')}
-              mobileTitle={t('legal_toc_mobile')}
+              title={t('legal_doc_toc')}
+              mobileTitle={t('legal_doc_toc_mobile')}
               progressLabel={t('toc_progress')}
+              class="ds-toc--pill legal-toc"
             />
-          </div>
-        )
-      }
+          )
+        }
+
+        <Card padding="lg" class="legal-nda">
+          <span class="ds-title-md">{t('legal_nda_title')}</span>
+          <p class="ds-body-md">{t('legal_nda_text')}</p>
+          <Button href={CONTACTS.telegramUrl} variant="secondary" full target="_blank" icon="send">
+            {t('legal_nda_cta')}
+          </Button>
+        </Card>
+      </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .legal-hero {
+  .legal-header {
+    padding-bottom: var(--ds-gutter-lg);
+    border-bottom: 1px solid var(--ds-color-outline-variant);
+  }
+
+  .legal-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .legal-tab {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-surface-container);
+    color: var(--ds-color-on-surface-variant);
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-label-sm-size);
+    line-height: var(--ds-label-sm-line);
+    text-decoration: none;
+    transition: var(--ds-transition-state);
+  }
+
+  @media (min-width: 640px) {
+    .legal-tab {
+      padding: 8px 16px;
+      font-size: var(--ds-label-lg-size);
+      line-height: var(--ds-label-lg-line);
+    }
+  }
+
+  .legal-tab:hover {
+    color: var(--ds-color-on-surface);
+    border-color: var(--ds-color-outline);
+  }
+
+  .legal-tab--active {
+    background: var(--ds-color-primary);
+    border-color: var(--ds-color-primary);
+    color: var(--ds-color-on-primary);
+  }
+
+  .legal-tab--active:hover {
+    color: var(--ds-color-on-primary);
+    border-color: var(--ds-color-primary);
+  }
+
+  .legal-tab__short {
+    display: inline;
+  }
+
+  .legal-tab__full {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .legal-tab__short {
+      display: none;
+    }
+
+    .legal-tab__full {
+      display: inline;
+    }
+  }
+
+  .legal-title {
     display: flex;
     flex-direction: column;
     gap: var(--ds-gutter-sm);
   }
 
-  .legal-hero h1 {
+  .legal-title h1 {
     margin: 0;
+    text-wrap: balance;
+  }
+
+  .legal-revision {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-gutter-sm);
+    margin: 0;
+    color: var(--ds-color-on-surface-variant);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .legal-revision__dot {
+    color: var(--ds-color-outline);
   }
 
   .legal-body {
@@ -97,7 +251,12 @@ const tocItems = headings
     gap: var(--ds-gutter-lg);
   }
 
-  .legal-toc-slot {
+  /* Мобильные: плашка содержания закреплена, карточка NDA — после текста. */
+  .legal-sidebar {
+    display: contents;
+  }
+
+  .legal-body :global(.legal-toc) {
     position: sticky;
     top: 64px;
     z-index: 20;
@@ -105,9 +264,45 @@ const tocItems = headings
     min-width: 0;
   }
 
+  .legal-nda {
+    order: 1;
+  }
+
   .legal-prose {
     max-width: none;
     min-width: 0;
+    counter-reset: legal-section;
+  }
+
+  /* Ритм макета: у каждого раздела — номер-надзаголовок и крупный текст. */
+  .legal-prose :global(h3) {
+    counter-increment: legal-section;
+  }
+
+  .legal-prose :global(h3)::before {
+    content: counter(legal-section, decimal-leading-zero);
+    display: block;
+    margin-bottom: 6px;
+    color: var(--ds-color-primary);
+    font-family: var(--ds-font-mono, var(--ds-font-body));
+    font-size: var(--ds-label-sm-size);
+    line-height: var(--ds-label-sm-line);
+    letter-spacing: 0.06em;
+  }
+
+  .legal-prose :global(p) {
+    font-size: var(--ds-body-lg-size);
+    line-height: var(--ds-body-lg-line);
+  }
+
+  .legal-nda {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .legal-nda p {
+    margin: 0;
   }
 
   @media (min-width: 1024px) {
@@ -118,10 +313,26 @@ const tocItems = headings
       align-items: start;
     }
 
-    .legal-toc-slot {
+    .legal-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ds-gutter-md);
+      order: 0;
+      align-self: start;
+      position: sticky;
+      top: 96px;
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .legal-body :global(.legal-toc) {
       position: static;
       order: 0;
-      align-self: stretch;
+    }
+
+    .legal-nda {
+      order: 0;
     }
   }
 </style>

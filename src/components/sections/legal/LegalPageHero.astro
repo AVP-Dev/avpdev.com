@@ -1,0 +1,77 @@
+---
+/**
+ * Герой юридической страницы (гарантии, оплата) по макету:
+ * крошки, бейдж-чип, заголовок с акцентом, лид и опциональная карточка справа.
+ */
+import Breadcrumbs from '../../ui/Breadcrumbs.astro';
+
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  crumbs: Crumb[];
+  badge: string;
+  titleLead: string;
+  titleAccent: string;
+  lead: string;
+}
+
+const { crumbs, badge, titleLead, titleAccent, lead } = Astro.props;
+---
+
+<section class="ds-section legal-hero">
+  <div class="ds-container ds-stack ds-stack--lg">
+    <Breadcrumbs items={crumbs} />
+
+    <div class="legal-hero__grid">
+      <div class="legal-hero__text">
+        <span class="legal-hero__badge ds-label-sm">{badge}</span>
+        <h1 class="ds-display-lg legal-hero__title">
+          {titleLead} <span class="ds-accent">{titleAccent}</span>
+        </h1>
+        <p class="ds-body-lg">{lead}</p>
+      </div>
+
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .legal-hero__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-xl);
+    align-items: start;
+  }
+
+  .legal-hero__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-md);
+  }
+
+  .legal-hero__badge {
+    width: fit-content;
+    padding: 6px 12px;
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-surface-container);
+    color: var(--ds-color-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .legal-hero__title {
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 1024px) {
+    .legal-hero__grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+</style>

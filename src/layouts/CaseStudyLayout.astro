@@ -56,7 +56,7 @@ const stack = stackLabel(project.data.stack);
 const projectPath = localePath(lang, '/project/');
 
 const breadcrumbItems = [
-  { label: lang === 'ru' ? 'Главная' : 'Home', href: localePath(lang, '/') },
+  { label: t('breadcrumb_home'), href: localePath(lang, '/') },
   { label: t('nav_portfolio'), href: projectPath },
   { label: shortTitle(t(titleKey as TranslationKey)) },
 ];

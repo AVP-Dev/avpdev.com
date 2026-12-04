@@ -1,0 +1,117 @@
+#!/usr/bin/env node
+/**
+ * Smoke-test собранного сайта: поднимает `dist/server/entry.mjs` на отдельном
+ * порту и проверяет, что ключевые страницы RU/EN отвечают 200 и содержат
+ * ожидаемую разметку (единый CTA, оглавление, вкладки документов, форма брифа).
+ *
+ * Запуск: bun run test  (нужен предварительный `bunx astro build`).
+ */
+import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import process from 'node:process';
+
+const PORT = process.env.SMOKE_PORT || '4399';
+const BASE = `http://127.0.0.1:${PORT}`;
+const ENTRY = 'dist/server/entry.mjs';
+
+const ROUTES = [
+  { path: '/ru/', marker: 'id="contact"' },
+  { path: '/en/', marker: 'id="contact"' },
+  { path: '/ru/uslugi/', marker: 'id="contact"' },
+  { path: '/en/services/', marker: 'id="contact"' },
+  { path: '/ru/project/', marker: 'ds-card' },
+  { path: '/en/project/', marker: 'ds-card' },
+  { path: '/ru/blog/', marker: 'blog' },
+  { path: '/ru/about/', marker: 'id="contact"' },
+  { path: '/ru/contacts/', marker: 'contact-form-card' },
+  { path: '/ru/brief/', marker: 'data-brief-progress-text' },
+  { path: '/ru/faq/', marker: 'accordion' },
+  { path: '/ru/legal/', marker: 'legal-card' },
+  { path: '/en/legal/', marker: 'legal-card' },
+  { path: '/ru/legal/public-offer/', marker: 'legal-tabs' },
+  { path: '/en/legal/privacy-policy/', marker: 'legal-tabs' },
+  { path: '/ru/guarantee/', marker: 'id="contact"' },
+  { path: '/en/guarantee/', marker: 'id="contact"' },
+  { path: '/ru/payment/', marker: 'payment-steps' },
+  { path: '/en/payment/', marker: 'payment-steps' },
+  { path: '/ru/uslugi/minsk/', marker: 'id="contact"' },
+  { path: '/en/services/minsk/', marker: 'id="contact"' },
+];
+
+if (!existsSync(ENTRY)) {
+  console.error(`✗ ${ENTRY} не найден — сначала выполните: bunx astro build`);
+  process.exit(1);
+}
+
+const server = spawn(process.execPath, [ENTRY], {
+  env: { ...process.env, HOST: '127.0.0.1', PORT },
+  stdio: 'ignore',
+});
+
+let finished = false;
+const stop = () => {
+  if (finished) return;
+  finished = true;
+  server.kill('SIGTERM');
+};
+process.on('exit', stop);
+process.on('SIGINT', () => {
+  stop();
+  process.exit(130);
+});
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function waitForServer() {
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    try {
+      const response = await fetch(`${BASE}/ru/`);
+      if (response.ok) return;
+    } catch {
+      // сервер ещё поднимается
+    }
+    await sleep(250);
+  }
+  throw new Error(`сервер не ответил на ${BASE}/ru/ за 15 секунд`);
+}
+
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+try {
+  await waitForServer();
+
+  const failures = [];
+  for (const route of ROUTES) {
+    try {
+      const response = await fetch(BASE + route.path, { redirect: 'follow' });
+      check(response.status === 200, `статус ${response.status}`);
+      check(
+        (response.headers.get('content-type') || '').includes('text/html'),
+        'не HTML',
+      );
+      const html = await response.text();
+      check(html.includes('<html'), 'нет <html>');
+      check(html.includes(route.marker), `нет маркера ${route.marker}`);
+      console.log(`✓ ${route.path}`);
+    } catch (error) {
+      failures.push(`${route.path}: ${error.message}`);
+      console.error(`✗ ${route.path}: ${error.message}`);
+    }
+  }
+
+  if (failures.length) {
+    console.error(`\nПровалено ${failures.length} из ${ROUTES.length} маршрутов.`);
+    stop();
+    process.exit(1);
+  }
+
+  console.log(`\n✓ Smoke-test пройден: ${ROUTES.length} маршрутов.`);
+  stop();
+  process.exit(0);
+} catch (error) {
+  console.error(`✗ ${error.message}`);
+  stop();
+  process.exit(1);
+}

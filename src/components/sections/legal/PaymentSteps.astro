@@ -1,0 +1,77 @@
+---
+/** Этапы оплаты — четыре карточки, как в макете «Гарантии и оплата». */
+import type { StepItem } from '../../../data/legal-pages';
+import type { Lang } from '../../../data/services';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  lead: string;
+  steps: StepItem[];
+}
+
+const { lang, title, lead, steps } = Astro.props;
+---
+
+<section class="ds-section ds-section--flush">
+  <div class="ds-container ds-stack ds-stack--lg">
+    <div class="ds-stack ds-stack--sm">
+      <h2 class="ds-headline-lg">{title}</h2>
+      <p class="ds-body-lg">{lead}</p>
+    </div>
+
+    <div class="payment-steps">
+      {
+        steps.map((step) => (
+          <article class="payment-step">
+            <span class="payment-step__eyebrow ds-label-sm">{step.eyebrow[lang]}</span>
+            <h3 class="ds-title-md">{step.title[lang]}</h3>
+            <p class="ds-body-md">{step.text[lang]}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .payment-steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-md);
+  }
+
+  .payment-step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+    padding: var(--ds-gutter-lg);
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius-card);
+    background: var(--ds-color-surface-container);
+  }
+
+  .payment-step h3,
+  .payment-step p {
+    margin: 0;
+  }
+
+  .payment-step__eyebrow {
+    color: var(--ds-color-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 640px) {
+    .payment-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .payment-steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

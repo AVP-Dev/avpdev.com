@@ -1,0 +1,32 @@
+---
+/** Страница «Оплата» по макету: герой, этапы расчётов, способы и география. */
+import LegalPageHero from './LegalPageHero.astro';
+import PaymentSteps from './PaymentSteps.astro';
+import PaymentDetails from './PaymentDetails.astro';
+import { PAYMENT_PAGE } from '../../../data/legal-pages';
+import { localePath, type Lang } from '../../../lib/nav';
+import { useTranslations } from '../../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const data = PAYMENT_PAGE;
+---
+
+<LegalPageHero
+  crumbs={[
+    { label: t('breadcrumb_home'), href: localePath(lang, '/') },
+    { label: lang === 'ru' ? 'Гарантии и оплата' : 'Guarantees and payment', href: localePath(lang, '/guarantee/') },
+    { label: lang === 'ru' ? 'Оплата' : 'Payment' },
+  ]}
+  badge={data.badge[lang]}
+  titleLead={data.titleLead[lang]}
+  titleAccent={data.titleAccent[lang]}
+  lead={data.lead[lang]}
+/>
+
+<PaymentSteps lang={lang} title={data.stepsTitle[lang]} lead={data.stepsLead[lang]} steps={data.steps} />
+<PaymentDetails lang={lang} />

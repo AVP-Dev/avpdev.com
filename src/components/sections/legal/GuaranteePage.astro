@@ -1,0 +1,110 @@
+---
+/** Страница «Гарантии» по макету: герой с ключевыми гарантиями и границы гарантии. */
+import LegalPageHero from './LegalPageHero.astro';
+import WarrantyScope from './WarrantyScope.astro';
+import Icon from '../../ui/Icon.astro';
+import { GUARANTEE_PAGE } from '../../../data/legal-pages';
+import { localePath, type Lang } from '../../../lib/nav';
+import { useTranslations } from '../../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const data = GUARANTEE_PAGE;
+---
+
+<LegalPageHero
+  crumbs={[
+    { label: t('breadcrumb_home'), href: localePath(lang, '/') },
+    { label: lang === 'ru' ? 'Гарантии и оплата' : 'Guarantees and payment' },
+  ]}
+  badge={data.badge[lang]}
+  titleLead={data.titleLead[lang]}
+  titleAccent={data.titleAccent[lang]}
+  lead={data.lead[lang]}
+>
+  <aside class="guarantee-card">
+    <span class="guarantee-card__label ds-label-sm">{data.keysLabel[lang]}</span>
+    <ul class="guarantee-list">
+      {
+        data.keys.map((item) => (
+          <li>
+            <Icon name={item.icon} size={20} class="ds-accent guarantee-list__icon" />
+            <div class="guarantee-list__body">
+              <span class="ds-title-md">{item.title[lang]}</span>
+              <p class="ds-body-md">{item.text[lang]}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </aside>
+</LegalPageHero>
+
+<WarrantyScope
+  title={data.warrantyTitle[lang]}
+  lead={data.warrantyLead[lang]}
+  includedTitle={data.includedTitle[lang]}
+  excludedTitle={data.excludedTitle[lang]}
+  included={data.included[lang]}
+  excluded={data.excluded[lang]}
+/>
+
+<style>
+  .guarantee-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-md);
+    padding: var(--ds-gutter-lg);
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius-card);
+    background: var(--ds-color-surface-container);
+  }
+
+  .guarantee-card__label {
+    color: var(--ds-color-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .guarantee-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .guarantee-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-gutter-sm);
+    padding-bottom: var(--ds-gutter-md);
+    border-bottom: 1px solid var(--ds-color-outline-variant);
+  }
+
+  .guarantee-list li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .guarantee-list__icon {
+    flex: none;
+    margin-top: 2px;
+  }
+
+  .guarantee-list__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .guarantee-list__body p {
+    margin: 0;
+  }
+</style>

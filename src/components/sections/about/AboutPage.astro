@@ -25,7 +25,7 @@ const t = useTranslations(lang);
 
 const projects = await getCollection('projects', ({ id }) => id.startsWith(`${lang}/`));
 const years = new Date().getFullYear() - ENGINEERING_START_YEAR;
-const yearsLabel = lang === 'ru' ? `${years}+ лет` : `${years}+ years`;
+const yearsLabel = `${years}+ ${t('unit_years')}`;
 
 const metrics = [
   { value: yearsLabel, label: t('about_metric_experience_label'), accent: true },

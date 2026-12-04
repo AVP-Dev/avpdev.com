@@ -26,6 +26,7 @@
   --ds-retro-gradient: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%);
   --ds-retro-border: #a78bfa;
   --ds-retro-glow: 0 0 20px rgba(139, 92, 246, 0.55);
+  --ds-color-retro-on: #ffffff;
 }
 
 /* --------------------------------------------------------------------------
