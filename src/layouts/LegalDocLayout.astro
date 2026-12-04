@@ -1,0 +1,108 @@
+---
+/**
+ * Юридический документ (детальная): крошки, заголовок, дата обновления,
+ * markdown-текст в `.ds-prose` и sticky-оглавление по разделам.
+ * Оглавление — общий ui/Toc (script scroll-spy).
+ */
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+import Toc from '../components/ui/Toc.astro';
+import { localePath, type Lang } from '../lib/nav';
+import { useTranslations } from '../i18n/utils';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  entry: CollectionEntry<'legal'>;
+  lang: Lang;
+  Content: any;
+  headings: Heading[];
+}
+
+const { entry, lang, Content, headings } = Astro.props;
+const t = useTranslations(lang);
+const { title, description, lastUpdated } = entry.data;
+
+const tocItems = headings
+  .filter((heading) => heading.depth >= 2 && heading.depth <= 3)
+  .map((heading) => ({
+    id: heading.slug,
+    label: heading.text.replace(/^\d+[.)]\s*/, '').trim(),
+  }));
+---
+
+<BaseLayout title={title} description={description} isTranslationKey={false}>
+  <section class="ds-section">
+    <div class="ds-container ds-stack ds-stack--lg">
+      <Breadcrumbs
+        items={[
+          { label: t('breadcrumb_home'), href: localePath(lang, '/') },
+          { label: t('legal_h1') + ' ' + t('legal_h1_accent'), href: localePath(lang, '/legal/') },
+          { label: title },
+        ]}
+      />
+
+      <div class="legal-hero">
+        <h1 class="ds-display-lg">{title}</h1>
+        {
+          lastUpdated && (
+            <p class="ds-label-sm ds-muted">{t('legal_updated')}: {lastUpdated}</p>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section ds-section--flush">
+    <div class="ds-container legal-body">
+      <article class="ds-prose legal-prose">
+        <Content />
+      </article>
+
+      {
+        tocItems.length > 1 && (
+          <Toc
+            items={tocItems}
+            title={t('legal_toc_title')}
+            mobileTitle={t('legal_toc_mobile')}
+          />
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .legal-hero h1 {
+    margin: 0;
+  }
+
+  .legal-body {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-xl);
+    align-items: start;
+  }
+
+  .legal-prose {
+    max-width: none;
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .legal-body {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    }
+  }
+</style>

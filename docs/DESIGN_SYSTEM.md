@@ -150,6 +150,7 @@
 | `sections/shared/ContactSection.astro` | — (CTA + форма) | Главная, услуги |
 | `sections/shared/ContactForm.astro` | `class?` | Быстрое сообщение: главная, услуги, контакты |
 | `blog/BlogCard.astro` | `post`, `lang`, `withMedia`, `showTags`, `filterGroup` | Лента блога, связанные статьи |
+| `layouts/LegalDocLayout.astro` | `entry`, `lang`, `Content`, `headings` | Юридические документы |
 | `layouts/ArticleLayout.astro` | `post`, `Content`, `headings`, `related`, `schema` | Страница статьи |
 | `project/ProjectCard.astro` | `project`, `lang`, `name`/`summary` (переопределение), `withMedia`, `showCta`, `filterGroup` | Каталог проектов, главная, связанные кейсы |
 | `Header.astro` | `translationSlug` | Все страницы |

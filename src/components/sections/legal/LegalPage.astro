@@ -1,0 +1,200 @@
+---
+/**
+ * Юридические документы (индекс): hero, sticky-оглавление и четыре раздела —
+ * оферта, политика, условия и «Гарантии и оплата».
+ *
+ * Тексты трёх документов берутся из коллекции `legal` и рендерятся на одной
+ * странице с якорями. Прямые ссылки `/legal/<slug>/` сохраняются (SEO), а
+ * гарантии и оплата живут на своих страницах — здесь краткое резюме и ссылки.
+ */
+import { getCollection, render } from 'astro:content';
+import Breadcrumbs from '../../ui/Breadcrumbs.astro';
+import Button from '../../ui/Button.astro';
+import Card from '../../ui/Card.astro';
+import Icon from '../../ui/Icon.astro';
+import Toc from '../../ui/Toc.astro';
+import { FACTS } from '../../../data/services';
+import { FOOTER_INFORMATION, localePath, type Lang } from '../../../lib/nav';
+import { useTranslations } from '../../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const docs = await getCollection('legal', ({ id }) => id.startsWith(`${lang}/`));
+
+const order = ['public-offer', 'privacy-policy', 'terms-of-service'] as const;
+
+const sections = await Promise.all(
+  order.map(async (slug, index) => {
+    const entry = docs.find((doc) => doc.id === `${lang}/${slug}`);
+    if (!entry) return null;
+    const { Content } = await render(entry);
+    const footerLink = FOOTER_INFORMATION.find((link) =>
+      link.path?.includes(slug),
+    );
+    return {
+      id: `legal-${slug}`,
+      index: String(index + 1).padStart(2, '0'),
+      title: footerLink?.label[lang] ?? entry.data.title,
+      updated: entry.data.lastUpdated,
+      slug,
+      Content,
+    };
+  }),
+);
+
+const documents = sections.filter((section): section is NonNullable<typeof section> => Boolean(section));
+
+const guaranteeIndex = String(documents.length + 1).padStart(2, '0');
+
+// Toc сам нумерует пункты — в подписях только названия.
+const tocItems = [
+  ...documents.map((doc) => ({ id: doc.id, label: doc.title })),
+  { id: 'legal-guarantee', label: t('legal_open_guarantee') },
+];
+
+const guaranteeHref = localePath(lang, '/guarantee/');
+const paymentHref = localePath(lang, '/payment/');
+---
+
+<section class="ds-section">
+  <div class="ds-container ds-stack ds-stack--lg">
+    <Breadcrumbs
+      items={[
+        { label: t('breadcrumb_home'), href: localePath(lang, '/') },
+        { label: `${t('legal_h1')} ${t('legal_h1_accent')}` },
+      ]}
+    />
+
+    <div class="ds-stack ds-stack--md legal-hero">
+      <h1 class="ds-display-lg">
+        {t('legal_h1')} <span class="ds-accent">{t('legal_h1_accent')}</span>
+      </h1>
+      <p class="ds-body-lg">{t('legal_lead')}</p>
+    </div>
+  </div>
+</section>
+
+<section class="ds-section ds-section--flush">
+  <div class="ds-container legal-layout">
+    <div class="legal-docs">
+      {
+        documents.map((doc) => {
+          const Doc = doc.Content;
+          return (
+            <article class="ds-stack ds-stack--md legal-doc" id={doc.id}>
+              <div class="legal-doc__head">
+                <h2 class="ds-headline-lg">
+                  <span class="ds-label-sm ds-accent">{doc.index}</span> {doc.title}
+                </h2>
+                {doc.updated && <span class="ds-label-sm ds-muted">{t('legal_updated')}: {doc.updated}</span>}
+              </div>
+              <div class="ds-prose">
+                <Doc />
+              </div>
+            </article>
+          );
+        })
+      }
+
+      <article class="ds-stack ds-stack--md legal-doc" id="legal-guarantee">
+        <div class="legal-doc__head">
+          <h2 class="ds-headline-lg">
+            <span class="ds-label-sm ds-accent">{guaranteeIndex}</span> {t('legal_open_guarantee')}
+          </h2>
+        </div>
+
+        <Card padding="lg" class="legal-guarantee-card">
+          <div class="ds-stack ds-stack--xs">
+            <span class="ds-label-sm ds-accent">{FACTS.warranty[lang]}</span>
+            <p class="ds-body-md">{t('legal_guarantee_desc')}</p>
+          </div>
+          <div class="ds-row">
+            <Button href={guaranteeHref} variant="secondary">{t('legal_open_guarantee')}</Button>
+            <Button href={paymentHref} variant="secondary">{t('legal_open_payment')}</Button>
+          </div>
+        </Card>
+      </article>
+    </div>
+
+    <div class="legal-toc-slot">
+      <Toc
+        items={tocItems}
+        title={t('legal_toc_title')}
+        mobileTitle={t('legal_toc_mobile')}
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .legal-hero {
+    max-width: 760px;
+  }
+
+  .legal-hero h1 {
+    margin: 0;
+  }
+
+  .legal-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-xl);
+    align-items: start;
+  }
+
+  .legal-docs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-xl);
+    min-width: 0;
+  }
+
+  .legal-doc {
+    padding-top: var(--ds-gutter-lg);
+    border-top: 1px solid var(--ds-color-outline-variant);
+  }
+
+  .legal-doc:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .legal-doc__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ds-gutter-sm);
+  }
+
+  .legal-doc__head h2 {
+    margin: 0;
+  }
+
+  .legal-guarantee-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-md);
+  }
+
+  /* На мобильных оглавление-плашка идёт первой, на десктопе — правая колонка */
+  .legal-toc-slot {
+    order: -1;
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .legal-layout {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    }
+
+    .legal-toc-slot {
+      order: 0;
+    }
+  }
+</style>
