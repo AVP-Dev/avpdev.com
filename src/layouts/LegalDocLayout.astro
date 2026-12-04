@@ -10,7 +10,6 @@ import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
 import Button from '../components/ui/Button.astro';
-import Card from '../components/ui/Card.astro';
 import Icon from '../components/ui/Icon.astro';
 import Toc from '../components/ui/Toc.astro';
 import { LEGAL_SECTIONS } from '../data/legal';
@@ -133,18 +132,24 @@ const docTabs = LEGAL_SECTIONS.filter((item) => item.slug).map((item) => ({
               title={t('legal_doc_toc')}
               mobileTitle={t('legal_doc_toc_mobile')}
               progressLabel={t('toc_progress')}
-              class="ds-toc--pill legal-toc"
+              class="legal-toc"
             />
           )
         }
+      </div>
+    </div>
+  </section>
 
-        <Card padding="lg" class="legal-nda">
+  <section class="ds-section ds-section--flush legal-nda-section">
+    <div class="ds-container">
+      <div class="legal-nda">
+        <div class="legal-nda__text">
           <span class="ds-title-md">{t('legal_nda_title')}</span>
           <p class="ds-body-md">{t('legal_nda_text')}</p>
-          <Button href={CONTACTS.telegramUrl} variant="secondary" full target="_blank" icon="send">
-            {t('legal_nda_cta')}
-          </Button>
-        </Card>
+        </div>
+        <Button href={CONTACTS.telegramUrl} variant="secondary" target="_blank" icon="send">
+          {t('legal_nda_cta')}
+        </Button>
       </div>
     </div>
   </section>
@@ -264,30 +269,15 @@ const docTabs = LEGAL_SECTIONS.filter((item) => item.slug).map((item) => ({
     min-width: 0;
   }
 
-  .legal-nda {
-    order: 1;
-  }
-
   .legal-prose {
     max-width: none;
     min-width: 0;
-    counter-reset: legal-section;
   }
 
-  /* Ритм макета: у каждого раздела — номер-надзаголовок и крупный текст. */
-  .legal-prose :global(h3) {
-    counter-increment: legal-section;
-  }
-
-  .legal-prose :global(h3)::before {
-    content: counter(legal-section, decimal-leading-zero);
-    display: block;
-    margin-bottom: 6px;
+  /* Номер раздела («1.») выделяем акцентным цветом, без лишних 01/02. */
+  .legal-prose :global(.legal-h-number) {
     color: var(--ds-color-primary);
-    font-family: var(--ds-font-mono, var(--ds-font-body));
-    font-size: var(--ds-label-sm-size);
-    line-height: var(--ds-label-sm-line);
-    letter-spacing: 0.06em;
+    margin-right: 6px;
   }
 
   .legal-prose :global(p) {
@@ -298,11 +288,37 @@ const docTabs = LEGAL_SECTIONS.filter((item) => item.slug).map((item) => ({
   .legal-nda {
     display: flex;
     flex-direction: column;
-    gap: var(--ds-gutter-sm);
+    gap: var(--ds-gutter-md);
+    align-items: flex-start;
+    padding: var(--ds-gutter-lg);
+    border: 1px solid var(--ds-color-outline-variant);
+    border-radius: var(--ds-radius-card);
+    background: var(--ds-color-surface-container);
+  }
+
+  .legal-nda__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-xs);
+    min-width: 0;
   }
 
   .legal-nda p {
     margin: 0;
+  }
+
+  @media (min-width: 768px) {
+    .legal-nda {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ds-gutter-lg);
+    }
+
+    .legal-nda :global(.ds-btn) {
+      flex: none;
+      white-space: nowrap;
+    }
   }
 
   @media (min-width: 1024px) {
@@ -314,24 +330,14 @@ const docTabs = LEGAL_SECTIONS.filter((item) => item.slug).map((item) => ({
     }
 
     .legal-sidebar {
-      display: flex;
-      flex-direction: column;
-      gap: var(--ds-gutter-md);
+      display: block;
       order: 0;
       align-self: start;
-      position: sticky;
-      top: 96px;
-      max-height: calc(100vh - 120px);
-      overflow-y: auto;
-      overscroll-behavior: contain;
     }
 
     .legal-body :global(.legal-toc) {
-      position: static;
-      order: 0;
-    }
-
-    .legal-nda {
+      position: sticky;
+      top: 96px;
       order: 0;
     }
   }
