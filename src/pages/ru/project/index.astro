@@ -2,9 +2,7 @@
 export const prerender = true;
 
 import BaseLayout from "../../../layouts/BaseLayout.astro";
-import Hero from "../../../components/sections/Hero.astro";
-import Portfolio from "../../../components/sections/Portfolio.astro";
-import Contact from "../../../components/sections/Contact.astro";
+import ProjectsCatalog from "../../../components/sections/projects/ProjectsCatalog.astro";
 
 const seoTitle = "Проекты — продукты, Open Source и инженерные кейсы | AVPdev";
 const seoDescription = "Собственные продукты, открытые разработки и прикладные проекты: задачи, архитектура, технологии и результаты.";
@@ -19,11 +17,5 @@ const schema = {
 ---
 
 <BaseLayout title={seoTitle} description={seoDescription} isTranslationKey={false} schema={schema}>
-  <Hero
-    title="Проекты и разработки"
-    subtitle="Собственные продукты, открытый код и прикладные решения."
-    variant="services"
-  />
-  <Portfolio all />
-  <Contact />
+  <ProjectsCatalog />
 </BaseLayout>

@@ -308,3 +308,140 @@ body {
 body.modal-open #cookie-banner {
   z-index: var(--ds-z-header);
 }
+
+/* --------------------------------------------------------------------------
+   7. Prose — длинные тексты из Markdown (кейсы, статьи, документы).
+   Читаемая колонка, таблицы и код без горизонтального скролла страницы.
+   -------------------------------------------------------------------------- */
+.ds-prose {
+  max-width: 74ch;
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-body-lg-size);
+  line-height: var(--ds-body-lg-line);
+  color: var(--ds-color-on-surface-variant);
+}
+
+.ds-prose > :first-child {
+  margin-top: 0;
+}
+
+.ds-prose h2 {
+  margin: 40px 0 12px;
+  font-family: var(--ds-font-headline);
+  font-size: var(--ds-headline-md-size);
+  line-height: var(--ds-headline-md-line);
+  font-weight: var(--ds-headline-md-weight);
+  color: var(--ds-color-on-surface);
+}
+
+.ds-prose h3 {
+  margin: 28px 0 8px;
+  font-family: var(--ds-font-headline);
+  font-size: var(--ds-title-md-size);
+  line-height: var(--ds-title-md-line);
+  font-weight: var(--ds-title-md-weight);
+  color: var(--ds-color-on-surface);
+}
+
+.ds-prose p,
+.ds-prose ul,
+.ds-prose ol,
+.ds-prose blockquote,
+.ds-prose table,
+.ds-prose pre {
+  margin: 0 0 var(--ds-gutter-md);
+}
+
+.ds-prose ul,
+.ds-prose ol {
+  padding-left: 22px;
+}
+
+.ds-prose li + li {
+  margin-top: 6px;
+}
+
+.ds-prose a {
+  color: var(--ds-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ds-prose strong {
+  color: var(--ds-color-on-surface);
+  font-weight: var(--ds-weight-semibold);
+}
+
+.ds-prose code {
+  font-family: var(--ds-font-mono);
+  font-size: 0.9em;
+  padding: 2px 6px;
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-color-surface-low);
+  color: var(--ds-color-on-surface);
+}
+
+.ds-prose pre {
+  padding: var(--ds-gutter-md);
+  border: 1px solid var(--ds-color-outline-variant);
+  border-radius: var(--ds-radius);
+  background: var(--ds-color-surface-container);
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.ds-prose pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.ds-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-body-md-size);
+  line-height: var(--ds-body-md-line);
+}
+
+.ds-prose th,
+.ds-prose td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--ds-color-outline-variant);
+}
+
+.ds-prose th {
+  color: var(--ds-color-on-surface);
+  font-weight: var(--ds-weight-semibold);
+  background: var(--ds-color-surface-low);
+}
+
+.ds-prose blockquote {
+  padding-left: var(--ds-gutter-md);
+  border-left: 2px solid var(--ds-color-primary);
+  color: var(--ds-color-on-surface-variant);
+}
+
+.ds-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--ds-radius-card);
+}
+
+.ds-prose hr {
+  margin: 32px 0;
+  border: 0;
+  border-top: 1px solid var(--ds-color-outline-variant);
+}
+
+@media (max-width: 767px) {
+  /* Таблица скроллится внутри себя — страница не получает горизонтальный скролл */
+  .ds-prose table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}

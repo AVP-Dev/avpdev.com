@@ -95,6 +95,10 @@
 
 Модификаторы: `.ds-accent` (акцентный цвет), `.ds-muted` (вторичный), `.ds-mono`.
 
+Длинные тексты из Markdown (кейсы, статьи, документы) оборачиваются в `.ds-prose`:
+внутри заданы h2/h3, абзацы, списки, ссылки, `pre/code`, таблицы и цитаты.
+Таблицы на мобильных скроллятся внутри блока, страница горизонтальный скролл не получает.
+
 ### 3.3 Отступы и сетка
 
 `--ds-gutter-xs|sm|md|lg|xl` = 4 / 8 / 16 / 24 / 32 px.
@@ -142,6 +146,7 @@
 | `ui/Accordion.astro` | `items: {id, question, answer}[]`, `name`, `openId` | FAQ, раскрывающиеся блоки |
 | `ui/Toc.astro` | `items`, `title`, `mobileTitle` | Статья блога, юридические документы |
 | `ui/ThemeToggle.astro` | `label` | Шапка (desktop) |
+| `project/ProjectCard.astro` | `project`, `lang`, `name`/`summary` (переопределение), `withMedia`, `showCta`, `filterGroup` | Каталог проектов, главная, связанные кейсы |
 | `Header.astro` | `translationSlug` | Все страницы |
 | `MobileNav.astro` | `translationSlug` | Все страницы (bottom sheet) |
 | `Footer.astro` | — | Все страницы |

@@ -3,11 +3,10 @@
  * Главная · Избранные проекты.
  * Три карточки-ссылки: превью из коллекции `projects`, стек в моно, описание.
  */
-import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
-import Card from '../../ui/Card.astro';
 import Icon from '../../ui/Icon.astro';
 import SectionHeader from '../../ui/SectionHeader.astro';
+import ProjectCard from '../../project/ProjectCard.astro';
 import { HOME_PROJECT_CARDS } from '../../../data/home';
 import { CONTACTS, localePath, type Lang } from '../../../lib/nav';
 import { getLangFromUrl, useTranslations } from '../../../i18n/utils';
@@ -19,7 +18,7 @@ const projects = await Promise.all(
   HOME_PROJECT_CARDS.map(async (card) => {
     const entry = await getEntry('projects', `${lang}/${card.slug}`);
     if (!entry) throw new Error(`Missing selected project: ${lang}/${card.slug}`);
-    return { ...card, entry, stack: entry.data.stack.slice(0, 3).join(' • ') };
+    return { ...card, entry };
   }),
 );
 ---
@@ -37,24 +36,14 @@ const projects = await Promise.all(
     <div class="ds-grid ds-grid--3">
       {
         projects.map((project) => (
-          <Card
-            variant="interactive"
-            padding="none"
-            href={localePath(lang, `/project/${project.slug}/`)}
-          >
-            <Fragment slot="media">
-              <Image
-                src={project.entry.data.heroImage}
-                alt={project.entry.data.heroImageAlt}
-                widths={[360, 720]}
-                sizes="(max-width: 768px) 92vw, 32vw"
-                loading="lazy"
-              />
-            </Fragment>
-            <span class="ds-label-sm ds-accent">{project.stack}</span>
-            <h3 class="ds-title-md ds-card__title">{project.name[lang]}</h3>
-            <p class="ds-body-md">{project.summary[lang]}</p>
-          </Card>
+          <ProjectCard
+            project={project.entry}
+            lang={lang}
+            name={project.name[lang]}
+            summary={project.summary[lang]}
+            withMedia
+            showCta={false}
+          />
         ))
       }
     </div>
