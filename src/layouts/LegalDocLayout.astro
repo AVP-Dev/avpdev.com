@@ -60,14 +60,19 @@ const tocItems = headings
 
   <section class="ds-section ds-section--flush">
     <div class="ds-container legal-body">
-      <article class="ds-prose legal-prose">
+      <article class="ds-prose legal-prose" data-reading-content>
         <Content />
       </article>
 
       {
         tocItems.length > 1 && (
           <div class="legal-toc-slot">
-            <Toc items={tocItems} title={t('legal_toc_title')} mobileTitle={t('legal_toc_mobile')} />
+            <Toc
+              items={tocItems}
+              title={t('legal_toc_title')}
+              mobileTitle={t('legal_toc_mobile')}
+              progressLabel={t('toc_progress')}
+            />
           </div>
         )
       }

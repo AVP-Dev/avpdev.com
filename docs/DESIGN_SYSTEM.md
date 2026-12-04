@@ -145,7 +145,7 @@
 | `ui/ChoiceGroup.astro` | `name`, `legend`, `type`: radio/checkbox, `options`, `other`, `columns` | Бриф: тип проекта, бюджет, сроки, поддержка |
 | `ui/ChipGroup.astro` | `groupId`, `items`, `active`, `label` | Фильтры: проекты, услуги, блог, FAQ |
 | `ui/Accordion.astro` | `items: {id, question, answer, tags?}[]`, `name`, `openId`, `filterGroup` | FAQ, раскрывающиеся блоки |
-| `ui/Toc.astro` | `items`, `title`, `mobileTitle` | Статья блога, юридические документы |
+| `ui/Toc.astro` | `items`, `title`, `mobileTitle`, `progressLabel` | Статья блога, юридические документы |
 | `ui/ThemeToggle.astro` | `label` | Шапка (desktop) |
 | `sections/shared/ContactSection.astro` | — (CTA + форма) | Главная, услуги |
 | `sections/shared/ContactForm.astro` | `class?` | Быстрое сообщение: главная, услуги, контакты |
@@ -180,7 +180,7 @@
 | РЕТРО ▶ | `html.retro-mode`, запоминается в `localStorage.theme_mode` | `scripts/main.ts` + `retro.css` |
 | Фильтры-чипы | Клик переносит `aria-pressed`, список фильтруется | `ui/ChipGroup.astro` + `scripts/ui/chips.ts` |
 | Аккордеон | Нативный `<details>`, закрыт по умолчанию | `ui/Accordion.astro` |
-| Оглавление | Desktop sticky + активный пункт по скроллу; Mobile sticky-плашка | `ui/Toc.astro` + `scripts/ui/toc.ts` |
+| Оглавление | Desktop sticky + активный пункт и прогресс чтения; Mobile sticky-плашка с процентом, полосой прогресса и быстрым переходом | `ui/Toc.astro` + `scripts/ui/toc.ts` |
 | Выбор в брифе | radio/checkbox-группы, вариант «Свой» разворачивает поле | реализуется в `brief` по этому контракту |
 
 ### 5.1 Контракт фильтров
