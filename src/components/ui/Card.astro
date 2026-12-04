@@ -67,6 +67,15 @@ const hasFooter = Astro.slots.has('footer');
   }
 
   .ds-card--pad-none { padding: 0; }
+
+  /* pad-none = превью во всю ширину карточки, контент сохраняет внутренние отступы */
+  .ds-card--pad-none .ds-card__body {
+    padding: var(--ds-gutter-md);
+  }
+
+  .ds-card--pad-none .ds-card__footer {
+    padding: 0 var(--ds-gutter-md) var(--ds-gutter-md);
+  }
   .ds-card--pad-md { padding: var(--ds-gutter-md); }
   .ds-card--pad-lg { padding: var(--ds-gutter-lg); }
   .ds-card--pad-xl { padding: var(--ds-gutter-xl); }

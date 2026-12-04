@@ -4,12 +4,12 @@ export const prerender = true;
 
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Hero from "../../components/sections/Hero.astro";
-import SelectedWork from "../../components/sections/SelectedWork.astro";
-import ProjectPreview from "../../components/sections/ProjectPreview.astro";
-import LatestPosts from "../../components/sections/LatestPosts.astro";
-import PracticeShelf from "../../components/sections/PracticeShelf.astro";
-import Contact from "../../components/sections/Contact.astro";
+import HomeHero from "../../components/sections/home/HomeHero.astro";
+import HomeServices from "../../components/sections/home/HomeServices.astro";
+import HomeProjects from "../../components/sections/home/HomeProjects.astro";
+import HomeBlog from "../../components/sections/home/HomeBlog.astro";
+import HomePrinciples from "../../components/sections/home/HomePrinciples.astro";
+import HomeContact from "../../components/sections/home/HomeContact.astro";
 import SuccessModal from "../../components/modals/SuccessModal.astro";
 import ErrorModal from "../../components/modals/ErrorModal.astro";
 import aboutPhoto from "../../assets/images/about-photo.webp";
@@ -60,11 +60,12 @@ const schema = {
 ---
 
 <BaseLayout title={pageTitleKey} description={pageDescKey} schema={schema}>
-  <Hero><ProjectPreview slot="preview" /></Hero>
-  <SelectedWork />
-  <LatestPosts posts={latestPosts} />
-  <PracticeShelf />
-  <Contact />
+  <HomeHero />
+  <HomeServices />
+  <HomeProjects />
+  <HomeBlog posts={latestPosts} />
+  <HomePrinciples />
+  <HomeContact />
 
   <SuccessModal />
   <ErrorModal />

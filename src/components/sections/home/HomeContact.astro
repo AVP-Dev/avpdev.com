@@ -1,0 +1,214 @@
+---
+/**
+ * Главная · Финальный CTA и быстрая заявка.
+ *
+ * Слева — приглашение к разговору и две ссылки (бриф / Telegram).
+ * Справа — форма из примитивов Field/Checkbox/Button.
+ * Логика отправки — общая: src/scripts/forms/contactForm.ts
+ * (валидация, Turnstile, /api/sendMessage, UTM, модалки).
+ */
+import Button from '../../ui/Button.astro';
+import Card from '../../ui/Card.astro';
+import Checkbox from '../../ui/Checkbox.astro';
+import Field from '../../ui/Field.astro';
+import { CONTACTS, localePath, type Lang } from '../../../lib/nav';
+import { getLangFromUrl, useTranslations } from '../../../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url) as Lang;
+const t = useTranslations(lang);
+const turnstileSiteKey = String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA');
+---
+
+<section class="ds-section ds-section--flush" id="contact" aria-labelledby="home-contact-title">
+  <div class="ds-container home-contact">
+    <div class="home-contact__intro">
+      <h2 id="home-contact-title" class="ds-headline-lg">
+        {t('home_contact_title')} <span class="ds-accent">{t('home_contact_accent')}</span>?
+      </h2>
+      <p class="ds-body-lg">{t('home_contact_lead')}</p>
+
+      <div class="ds-row">
+        <Button href={localePath(lang, '/brief/')} variant="primary">{t('home_contact_brief')}</Button>
+        <Button href={CONTACTS.telegramUrl} variant="secondary" target="_blank" icon="send">
+          {t('home_contact_telegram')}
+        </Button>
+      </div>
+    </div>
+
+    <Card padding="xl" class="home-contact__card">
+      <form
+        id="contact-form"
+        class="home-contact__form"
+        novalidate
+        data-turnstile-loading={t('form_turnstile_loading')}
+      >
+        <div class="home-contact__grid">
+          <Field
+            id="contact-name"
+            name="name"
+            label={t('form_name')}
+            placeholder={t('form_placeholder_name')}
+            autocomplete="name"
+            required
+          />
+          <Field
+            id="contact-email"
+            name="contact"
+            label={t('form_email')}
+            placeholder={t('home_form_contact_placeholder')}
+            autocomplete="on"
+            required
+          />
+          <Field
+            id="contact-message"
+            name="message"
+            as="textarea"
+            class="home-contact__message"
+            label={t('home_form_message_label')}
+            placeholder={t('home_form_message_placeholder')}
+            rows={4}
+            required
+          />
+        </div>
+
+        <p id="message-error" class="home-contact__error hidden">{t('form_error_message_short')}</p>
+
+        <div class="home-contact__counter">
+          <span id="char-counter" class="ds-label-sm ds-muted">0 / 2000</span>
+        </div>
+
+        <div class="home-contact__footer">
+          <Checkbox name="consent" id="legal-consent" required>
+            {t('form_consent_prefix')}{' '}
+            <a href={localePath(lang, '/legal/public-offer/')}>{t('form_consent_offer')}</a>{' '}
+            {t('form_consent_and')}{' '}
+            <a href={localePath(lang, '/legal/privacy-policy/')}>{t('form_consent_data')}</a>.
+          </Checkbox>
+
+          <div class="home-contact__submit">
+            <Button type="submit" id="submit-button" icon="arrow-right" iconPosition="end">
+              {t('form_button')}
+            </Button>
+            <span id="form-spinner" class="home-contact__spinner" hidden aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <p id="consent-error" class="home-contact__error hidden">{t('form_consent_required')}</p>
+
+        <div class="home-contact__meta">
+          <span class="home-contact__turnstile">
+            <span class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="auto" data-appearance="interaction-only"></span>
+          </span>
+        </div>
+      </form>
+    </Card>
+  </div>
+</section>
+
+<script>
+  import '../../../scripts/forms/contactForm';
+</script>
+
+<style>
+  .home-contact {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-xl);
+    align-items: start;
+  }
+
+  .home-contact__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-lg);
+    min-width: 0;
+  }
+
+  .home-contact__intro h2 {
+    margin: 0;
+  }
+
+  .home-contact__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-lg);
+  }
+
+  .home-contact__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-md);
+  }
+
+  .home-contact__grid :global(.home-contact__message) {
+    grid-column: 1 / -1;
+  }
+
+  .home-contact__counter {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: calc(var(--ds-gutter-sm) * -1);
+  }
+
+  .home-contact__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gutter-md);
+  }
+
+  .home-contact__submit {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-gutter-sm);
+    margin-left: auto;
+  }
+
+  .home-contact__spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--ds-color-outline);
+    border-top-color: var(--ds-color-primary);
+    border-radius: var(--ds-radius-full);
+    animation: home-contact-spin 0.8s linear infinite;
+  }
+
+  .home-contact__error {
+    margin: 0;
+    color: var(--ds-color-error);
+    font-family: var(--ds-font-body);
+    font-size: var(--ds-label-sm-size);
+    line-height: var(--ds-label-sm-line);
+  }
+
+  .home-contact__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gutter-sm);
+    min-height: 28px;
+  }
+
+  .home-contact__turnstile {
+    display: inline-flex;
+    min-height: 0;
+  }
+
+  @keyframes home-contact-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (min-width: 768px) {
+    .home-contact__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .home-contact {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+</style>

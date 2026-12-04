@@ -1,0 +1,128 @@
+---
+/**
+ * Главная · Hero (дизайн-система).
+ *
+ * Левое выравнивание: H1 с акцентным словом, лид, две CTA.
+ * Справа — карточка флагманского кейса (ссылка на проект).
+ */
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Button from '../../ui/Button.astro';
+import Card from '../../ui/Card.astro';
+import Icon from '../../ui/Icon.astro';
+import RetroHeroHud from '../../retro/RetroHeroHud.astro';
+import RetroSynthwaveGrid from '../../retro/RetroSynthwaveGrid.astro';
+import { HOME_FEATURED_PROJECT } from '../../../data/home';
+import { localePath, type Lang } from '../../../lib/nav';
+import { getLangFromUrl, useTranslations } from '../../../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url) as Lang;
+const t = useTranslations(lang);
+
+const featured = await getEntry('projects', `${lang}/${HOME_FEATURED_PROJECT.slug}`);
+if (!featured) {
+  throw new Error(`Missing featured project: ${lang}/${HOME_FEATURED_PROJECT.slug}`);
+}
+---
+
+<section class="ds-section home-hero" aria-labelledby="home-hero-title">
+  <!-- Ретро-слой: сетка + аркадный HUD (скрыт вне html.retro-mode) -->
+  <RetroSynthwaveGrid />
+
+  <div class="ds-container home-hero__grid">
+    <div class="home-hero__text">
+      <RetroHeroHud />
+      <h1 id="home-hero-title" class="ds-display-lg">
+        {t('home_h1_lead')} <span class="ds-accent">{t('home_h1_accent')}</span>
+      </h1>
+
+      <p class="ds-body-lg home-hero__lead">{t('hero_subtitle')}</p>
+
+      <div class="ds-row home-hero__actions">
+        <Button href={localePath(lang, '/brief/')} variant="primary">{t('home_cta_primary')}</Button>
+        <Button href={localePath(lang, '/project/')} variant="secondary">{t('home_cta_secondary')}</Button>
+      </div>
+    </div>
+
+    <Card
+      variant="interactive"
+      padding="none"
+      href={localePath(lang, `/project/${HOME_FEATURED_PROJECT.slug}/`)}
+      class="home-hero__feature"
+    >
+      <Fragment slot="media">
+        <Image
+          src={featured.data.heroImage}
+          alt={featured.data.heroImageAlt}
+          widths={[480, 800, 1200]}
+          sizes="(max-width: 1024px) 92vw, 40vw"
+          loading="eager"
+        />
+      </Fragment>
+
+      <div class="home-hero__feature-row">
+        <span class="home-hero__feature-text">
+          <span class="ds-title-md ds-card__title">{HOME_FEATURED_PROJECT.name}</span>
+          <span class="ds-body-md">{HOME_FEATURED_PROJECT.summary[lang]}</span>
+        </span>
+        <Icon name="arrow-right" size={20} class="ds-accent" />
+      </div>
+    </Card>
+  </div>
+</section>
+
+<style>
+  .home-hero {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .home-hero__grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ds-gutter-xl);
+    align-items: center;
+  }
+
+  .home-hero__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-gutter-lg);
+    min-width: 0;
+  }
+
+  .home-hero__text h1 {
+    margin: 0;
+  }
+
+  .home-hero__lead {
+    max-width: 60ch;
+    margin: 0;
+  }
+
+  .home-hero__actions {
+    padding-top: var(--ds-gutter-xs);
+  }
+
+  .home-hero__feature-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-gutter-md);
+  }
+
+  .home-hero__feature-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .home-hero__grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+</style>
