@@ -17,7 +17,7 @@ AI is no longer a hyped technology exclusive to tech giants. Today, it is an acc
 
 The easiest entry point with an immediate impact on sales.
 
-* **The Setup:** We integrate a Large Language Model (LLM) into a Telegram bot, WhatsApp, or a website widget. The model is trained on your custom knowledge base, including price lists, shipping terms, return policies, and warranties. A Retrieval-Augmented Generation (RAG) architecture ensures the AI fetches answers strictly from your official documents, eliminating hallucinations and fabricated facts.
+* **The Setup:** We integrate a Large Language Model (LLM) into a Telegram bot, WhatsApp, or a website widget. We connect it to your knowledge base, including price lists, shipping terms, return policies, and warranties. A Retrieval-Augmented Generation (RAG) architecture retrieves relevant information from your documents and provides it to the model as context. This helps ground responses in source material and reduces hallucinations, but cannot eliminate errors entirely.
 * **Real-world Example:** In one of my recent large-scale projects (a production corporate monorepo), simply feeding documents to a model was not enough. The bot queries a vector database using a custom similarity threshold (>0.35) to filter out noise. It then combines these relevant facts with the last 10 messages from the CRM chat history.
 * **🔥 Conversion Impact:** Response time is cut down to seconds. In online marketing, responding to a lead within the first 5 minutes increases conversion rates by nearly 400% compared to a 30-minute delay. AI keeps hot leads engaged, preventing them from bouncing to competitors.
 * **When It Pays Off:** If you receive over 50 incoming queries per day. The bot pays for itself by saving your team's time—equivalent to the headcount cost of 1 to 2 full-time employees.
@@ -60,7 +60,7 @@ Manually processing invoices, bills of lading, contracts, and receipts is a mass
 The most critical aspect often overlooked when deploying AI in business is security—both protecting private corporate data and securing expensive API keys.
 
 **Real Architectural Solution:**
-To ensure absolute isolation in production, we utilize a **two-contour network architecture**:
+To strengthen isolation and data protection in production, we utilize a **two-contour network architecture**:
 * **Contour 1 (Business Logic):** Houses the client-facing admin panel (Next.js 16), public websites, CRM, and the primary PostgreSQL database. It is deployed in the local network (close to users).
 * **Contour 2 (AI Core):** Hosted on an isolated server, it contains the *AI Gateway* (handling API key rotation for OpenAI, Anthropic, DeepSeek, Gemini) and queue workers executing background AI tasks.
 * **The Bridge:** The contours communicate over a secure VPN tunnel using a lightweight Hono microservice. This keeps the AI backend isolated from the public internet and protects the business contour from API key exposure.
