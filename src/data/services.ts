@@ -274,7 +274,7 @@ export const services: ServicePageData[] = [
         },
         faqs: {
             ru: [
-                { q: 'Как ИИ узнает подробности моей компании?', a: 'Мы используем технологию RAG (Retrieval-Augmented Generation). Мы создаем векторную базу данных из ваших документов, и ИИ обращается к ней перед ответом. Он не «галлюцинирует», а использует ваши факты.' },
+                { q: 'Как ИИ узнает подробности моей компании?', a: 'Мы используем технологию RAG (Retrieval-Augmented Generation): создаём поисковый индекс по вашим документам, а перед ответом ИИ извлекает из него релевантные сведения. Это помогает опираться на факты из вашей базы знаний и снижает риск галлюцинаций, но не исключает ошибки полностью.' },
                 { q: 'Безопасно ли передавать наши данные в OpenAI?', a: 'Да. Работаем с GPT (OpenAI), Claude (Anthropic) и Gemini (Google). Для чувствительных данных — Enterprise API или self-hosted open-source модели (Llama, Qwen, Mistral): они гарантируют, что ваши данные не будут использованы для обучения общих моделей.' },
                 { q: 'Сколько времени занимает внедрение?', a: 'Умный AI-бот поддержки в Telegram или на сайт — от 3–5 дней. Сложная RAG-система с корпоративной базой знаний и интеграцией в CRM — от 2 до 4 недель.' },
                 { q: 'С какими мессенджерами вы работаете?', a: 'С любыми, у которых есть открытое API. Чаще всего мы интегрируем AI-ботов в Telegram, WhatsApp, Viber, Instagram Direct и виджеты на самом сайте.' },
@@ -283,7 +283,7 @@ export const services: ServicePageData[] = [
                 { q: 'Как измеряется эффективность ИИ-бота?', a: 'Мы отслеживаем долю автономных ответов без участия человека (в среднем 75-85%), время ответа на сообщение клиента (моментально) и процент успешных закрытий обращений.' },
             ],
             en: [
-                { q: 'How does AI learn about my company details?', a: "We use RAG (Retrieval-Augmented Generation). We create a vector database from your documents, which the AI consults before answering. It doesn't 'hallucinate' but uses your specific facts." },
+                { q: 'How does AI learn about my company details?', a: "We use RAG (Retrieval-Augmented Generation): we create a searchable index of your documents, and the AI retrieves relevant information before answering. This helps ground responses in your knowledge base and reduces hallucinations, but cannot eliminate errors entirely." },
                 { q: 'Is it safe to share our data with OpenAI?', a: 'Yes. We work with GPT (OpenAI), Claude (Anthropic), and Gemini (Google). For sensitive data, we use Enterprise APIs or self-hosted open-source models (Llama, Qwen, Mistral) to ensure your data is never used to train public models.' },
                 { q: 'How long does implementation take?', a: 'Smart AI support bot for Telegram or your website: 3–5 days. Complex RAG system with corporate knowledge base and CRM integration: 2–4 weeks.' },
                 { q: 'Which messaging platforms do you work with?', a: 'We can integrate bots into any platform with an open API. Most commonly: Telegram, WhatsApp, Viber, Instagram Direct, and website widgets.' },
