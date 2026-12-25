@@ -274,14 +274,16 @@ html.retro-mode .section-subtitle {
    4. HEADER & RETRO HUD NAVIGATION
    -------------------------------------------------------------------------- */
 html.retro-mode header.site-header {
+  width: 100%;
+  max-width: none;
   background: rgba(14, 12, 28, 0.92);
-  border: 1px solid rgba(0, 240, 255, 0.5);
+  border: 0;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.5);
   box-shadow: 
     0 0 20px rgba(0, 240, 255, 0.25),
     inset 0 0 15px rgba(255, 0, 127, 0.15);
-  border-radius: 6px;
+  border-radius: 0;
   backdrop-filter: blur(20px);
-  max-width: min(1320px, calc(100% - 2rem));
 }
 
 html.retro-mode .site-header nav {
