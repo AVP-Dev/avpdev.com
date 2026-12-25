@@ -64,4 +64,5 @@ test-results
 
 # Local personal docs & scripts
 docs/LOCAL_SEO_GUIDE.md
+docs/BLOG_PLAN.md
 scripts/check-gsc.ts

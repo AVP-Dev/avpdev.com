@@ -290,7 +290,8 @@ const docTabs = LEGAL_SECTIONS.filter((item) => item.slug).map((item) => ({
     font-size: var(--ds-headline-md-size);
     line-height: var(--ds-headline-md-line);
     font-weight: var(--ds-headline-md-weight);
-    color: var(--ds-color-on-surface);
+    /* Название раздела — фирменным акцентом, как на остальных страницах. */
+    color: var(--ds-color-primary);
     /* Якорь не должен прятаться под липкой шапкой при переходе из содержания */
     scroll-margin-top: 96px;
   }
